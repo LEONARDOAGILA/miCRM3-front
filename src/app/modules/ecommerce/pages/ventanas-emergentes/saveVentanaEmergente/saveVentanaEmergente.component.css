@@ -1,0 +1,297 @@
+/* La ficha de una ventana emergente: a la izquierda los datos, a la derecha la
+   vista previa. Todo con variables del tema, que esta pantalla vive en claro y
+   en oscuro.
+
+   El boceto de la tienda (.vv-header, .vv-menu, .vv-banner, .vv-tarjetas) es el
+   MISMO que el de la ficha de las decoraciones, con el prefijo cambiado: las dos
+   pantallas enseñan algo cayendo encima de la portada, y si se dibujan dos
+   bocetos distintos acaban pareciéndose sólo de lejos. */
+
+.ven-cuerpo {
+  max-height: calc(100vh - 14rem);
+  overflow-y: auto;
+}
+
+.ven-rotulo {
+  display: block;
+  margin-bottom: .25rem;
+  font-size: .75rem;
+  font-weight: 700;
+  color: var(--bs-body-color, #212529);
+}
+
+/* ---------- Las opciones con dibujo (tipo y presentación) ---------- */
+/* Botones y no un combo: son dos, y cambian el resto de la ficha. */
+.ven-opciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+}
+
+.ven-opcion {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .2rem;
+  width: 7.5rem;
+  padding: .45rem .3rem;
+  border: 1px solid var(--bs-border-color, #dee2e6);
+  border-radius: .5rem;
+  background-color: var(--bs-component-bg, #fff);
+  color: var(--bs-component-color, #212529);
+  font-size: .68rem;
+  line-height: 1.1;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color .15s ease-in-out, background-color .15s ease-in-out;
+}
+
+.ven-opcion i {
+  font-size: 1.15rem;
+}
+
+.ven-opcion:hover:not(:disabled) {
+  border-color: var(--bs-primary, #0d6efd);
+}
+
+.ven-opcion.elegido {
+  border-color: var(--bs-primary, #0d6efd);
+  box-shadow: inset 0 0 0 1px var(--bs-primary, #0d6efd);
+  font-weight: 700;
+}
+
+.ven-opcion:disabled {
+  opacity: .55;
+  cursor: default;
+}
+
+.ven-segundos {
+  width: 5rem;
+}
+
+/* ---------- La palanca ---------- */
+/* Igual que en las demás fichas: en las LISTAS el estado es un check cuadrado,
+   y en las fichas una palanca. */
+.palanca {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  padding-left: 0;
+  min-height: auto;
+  cursor: pointer;
+}
+
+.palanca .form-check-input {
+  width: 2.5rem;
+  height: 1.35rem;
+  margin: 0;
+  flex: 0 0 auto;
+  background-color: rgba(108, 117, 125, .35);
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%23fff'/%3e%3c/svg%3e");
+  background-position: left center;
+  background-repeat: no-repeat;
+  background-size: contain;
+  border: none;
+  border-radius: 2rem;
+  transition: background-position .15s ease-in-out, background-color .15s ease-in-out;
+}
+
+.palanca .form-check-input:checked {
+  background-color: var(--bs-success, #198754);
+  background-position: right center;
+}
+
+.palanca .form-check-input:disabled { opacity: .5; }
+
+.palanca .form-check-label {
+  font-size: .75rem;
+  font-weight: 600;
+  color: var(--bs-component-color, #212529);
+  cursor: pointer;
+}
+
+/* ---------- La vista previa ---------- */
+/* Un boceto de la portada con la ventana encima. Fondo claro SIEMPRE, también
+   en modo oscuro: lo que se está enseñando es la tienda, y la tienda es clara. */
+.ven-previa {
+  position: relative;
+  overflow: hidden;
+  height: 22rem;
+  padding: .5rem;
+  border: 1px solid var(--bs-border-color, #dee2e6);
+  border-radius: .5rem;
+  background-color: #f3f4f6;
+}
+
+.ven-previa .vv-header {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  height: 1.6rem;
+  margin-bottom: .35rem;
+  padding: 0 .35rem;
+  border-radius: .25rem;
+  background-color: #c81e1e;
+}
+
+.ven-previa .vv-logo    { width: 2.6rem; height: .7rem; border-radius: .15rem; background-color: rgba(255, 255, 255, .9); }
+.ven-previa .vv-buscador{ flex: 1 1 auto; height: .75rem; border-radius: 1rem; background-color: rgba(255, 255, 255, .75); }
+.ven-previa .vv-carrito { width: .8rem; height: .8rem; border-radius: 50%; background-color: rgba(255, 255, 255, .9); }
+
+.ven-previa .vv-menu {
+  height: .6rem;
+  margin-bottom: .4rem;
+  border-radius: .15rem;
+  background-color: #9ca3af;
+}
+
+.ven-previa .vv-banner {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: .3rem;
+  height: 5.5rem;
+  margin-bottom: .45rem;
+  padding: .6rem;
+  border-radius: .3rem;
+  background: linear-gradient(135deg, #d1d5db, #e5e7eb);
+}
+
+.ven-previa .vv-linea  { display: block; width: 45%; height: .45rem; border-radius: .2rem; background-color: #9ca3af; }
+.ven-previa .vv-linea.larga { width: 70%; height: .7rem; }
+.ven-previa .vv-boton  { display: block; width: 3.2rem; height: .8rem; border-radius: .2rem; background-color: #c81e1e; }
+
+.ven-previa .vv-tarjetas {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: .4rem;
+}
+
+.ven-previa .vv-tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: .25rem;
+  padding: .3rem;
+  border-radius: .3rem;
+  background-color: #fff;
+}
+
+.ven-previa .vv-foto   { display: block; height: 2.6rem; border-radius: .2rem; background-color: #e5e7eb; }
+.ven-previa .vv-precio { display: block; width: 55%; height: .4rem; border-radius: .2rem; background-color: #c81e1e; }
+.ven-previa .vv-tarjeta .vv-linea { width: 85%; height: .35rem; }
+
+/* ---------- La ventana encima del boceto ---------- */
+/* LA CAPA ES LO QUE DISTINGUE LAS DOS PRESENTACIONES, y es lo mismo que hace la
+   tienda: centrada deja ver la página detrás en oscuro; a toda la pantalla la
+   tapa entera y el fondo es negro. */
+.ven-previa .vv-capa {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1.2rem;
+  background-color: rgba(17, 24, 39, .55);
+}
+
+.ven-previa .vv-capa--completa {
+  padding: 0;
+  background-color: #000;
+}
+
+.ven-previa .vv-ventana {
+  position: relative;
+  max-width: 100%;
+  max-height: 100%;
+  overflow: hidden;
+  border-radius: .4rem;
+  box-shadow: 0 .6rem 1.5rem rgba(0, 0, 0, .45);
+  background-color: #fff;
+}
+
+/* A toda la pantalla no hay caja: el fichero ocupa el hueco entero */
+.ven-previa .vv-ventana--completa {
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+  box-shadow: none;
+  background-color: #000;
+}
+
+/* `contain` y no `cover`: un anuncio recortado pierde justo lo que dice. Es lo
+   mismo que hace la tienda. */
+.ven-previa .vv-medio {
+  display: block;
+  max-width: 100%;
+  max-height: 19rem;
+  object-fit: contain;
+}
+
+.ven-previa .vv-ventana--completa .vv-medio {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+}
+
+/* Todavía sin fichero: el hueco dice que falta, en vez de no enseñar nada */
+.ven-previa .vv-vacio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .3rem;
+  width: 12rem;
+  height: 8rem;
+  background-color: var(--bs-gray-200, #e9ecef);
+  color: var(--bs-gray-600, #6c757d);
+  font-size: .75rem;
+}
+
+.ven-previa .vv-vacio i {
+  font-size: 1.6rem;
+}
+
+.ven-previa .vv-ventana--completa .vv-vacio {
+  width: 100%;
+  height: 100%;
+}
+
+/* Los botones que verá el cliente: aquí sólo se enseñan, no hacen nada.
+   El altavoz va a la izquierda de la ✕, en el mismo sitio que en la tienda. */
+.ven-previa .vv-cerrar,
+.ven-previa .vv-sonido {
+  position: absolute;
+  top: .4rem;
+  display: grid;
+  place-items: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 50%;
+  font-size: .7rem;
+  color: #fff;
+  background-color: rgba(17, 24, 39, .65);
+}
+
+.ven-previa .vv-cerrar { right: .4rem; }
+.ven-previa .vv-sonido { right: 2.1rem; }
+
+/* SALTAR: en la esquina de la CAPA, no de la caja, igual que en la tienda. Se
+   va de todas las que queden; la ✕ cierra sólo ésta. */
+.ven-previa .vv-saltar {
+  position: absolute;
+  right: .6rem;
+  bottom: .6rem;
+  display: inline-flex;
+  align-items: center;
+  gap: .25rem;
+  padding: .2rem .55rem;
+  border: 1px solid rgba(255, 255, 255, .75);
+  border-radius: 2rem;
+  color: #fff;
+  background-color: rgba(17, 24, 39, .45);
+  font-size: .55rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  line-height: 1;
+}

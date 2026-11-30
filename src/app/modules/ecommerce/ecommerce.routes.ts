@@ -7,11 +7,14 @@ import { EcommerceHomeComponent } from './pages/home/home.component';
 import { AllPaginasInformativasComponent } from './pages/paginasInformativas/allPaginasInformativas/allPaginasInformativas.component';
 import { EditEncabezadoComponent } from './pages/encabezado/editEncabezado/editEncabezado.component';
 import { EditPieComponent } from './pages/pie/editPie/editPie.component';
+import { EditFichaProductoComponent } from './pages/fichaProducto/editFichaProducto/editFichaProducto.component';
 import { AllCategoriasWebComponent } from './pages/categorias/allCategoriasWeb/allCategoriasWeb.component';
 import { AllMarcasWebComponent } from './pages/marcas/allMarcasWeb/allMarcasWeb.component';
 import { CuerpoPrincipalComponent } from './pages/cuerpo/cuerpo-principal/cuerpo-principal.component';
 import { ModeladoComponent } from './pages/modelado/modelado.component';
 import { GrupoProductosComponent } from './pages/grupo-productos/grupo-productos.component';
+import { AllDecoracionesComponent } from './pages/decoraciones/allDecoraciones/allDecoraciones.component';
+import { AllVentanasEmergentesComponent } from './pages/ventanas-emergentes/allVentanasEmergentes/allVentanasEmergentes.component';
 
 // ============================================================================
 // MÓDULO ECOMMERCE: la administración de la página web.
@@ -68,6 +71,16 @@ export const ECOMMERCE_ROUTES: Routes = [
       {
         path: 'editPie',
         component: EditPieComponent,
+        canActivate: [AuthGuard],
+        resolve: { access: AccessResolver },
+      },
+
+      // Como se ve la ficha del producto: varios disenos con sus fechas, sus
+      // seis bloques y sus cintas. Sin id, como el pie: cual se edita se
+      // elige en la lista de la pantalla
+      {
+        path: 'editFichaProducto',
+        component: EditFichaProductoComponent,
         canActivate: [AuthGuard],
         resolve: { access: AccessResolver },
       },
@@ -136,6 +149,35 @@ export const ECOMMERCE_ROUTES: Routes = [
       {
         path: 'allMarcasWeb',
         component: AllMarcasWebComponent,
+        canActivate: [AuthGuard],
+        resolve: { access: AccessResolver },
+      },
+
+      // Las decoraciones de temporada: nieve en diciembre, corazones en
+      // febrero. Traídas del proyecto de la oficina el 29/11/2026.
+      //
+      // SÓLO SALE UNA en la tienda aunque varias estén en fecha, y lo decide la
+      // base: por eso la lista marca cuál está saliendo ahora y por eso el
+      // orden de las filas no es estética.
+      {
+        path: 'allDecoraciones',
+        component: AllDecoracionesComponent,
+        canActivate: [AuthGuard],
+        resolve: { access: AccessResolver },
+      },
+
+      // Las ventanas emergentes: la publicidad que salta al entrar. Traída de
+      // «Publicidad de inicio» del proyecto de la oficina el 29/11/2026.
+      //
+      // SALEN VARIAS, una detrás de otra y en el orden de la lista, y cada una
+      // elige si se enseña centrada o a toda la pantalla. Allá sale UNA sola.
+      //
+      // El `path` lleva guiones y no camelCase como la mayoría: el programa
+      // sale de este tramo tal cual (VENTANAS-EMERGENTES), y el menú tiene que
+      // decir exactamente lo mismo.
+      {
+        path: 'ventanas-emergentes',
+        component: AllVentanasEmergentesComponent,
         canActivate: [AuthGuard],
         resolve: { access: AccessResolver },
       },

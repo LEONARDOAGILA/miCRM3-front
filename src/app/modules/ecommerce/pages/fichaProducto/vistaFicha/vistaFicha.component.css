@@ -1,0 +1,225 @@
+/* ============================================================
+   LA PREVIA DE LA FICHA
+
+   Los valores de RESERVA son los de la tienda: una ficha a la que
+   no se le tocó nada tiene que verse como se ve de verdad. Los
+   colores del diseño los pone el componente en línea, y lo que no
+   se eligió se queda con lo de aquí.
+   ============================================================ */
+
+:host {
+  display: block;
+}
+
+.vf-marco {
+  overflow: hidden;
+  padding: 14px;
+  border: 1px solid var(--bs-border-color, #dee2e6);
+  border-radius: .5rem;
+  /* Blanco siempre, también en el tema oscuro: la ficha de la tienda es
+     blanca, y mirarla sobre un fondo negro diría otra cosa */
+  background-color: #ffffff;
+}
+
+.vf-lienzo {
+  /* Sin `transform-origin`: `zoom` no transforma, encoge de verdad */
+  margin: 0 auto;
+}
+
+.vf-columna {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  font-family: 'Inter', system-ui, sans-serif;
+  color: #1d1d1f;
+}
+
+.vf-bloque {
+  /* Sin margen: el hueco lo pone el `gap` de la columna, igual que en la
+     tienda. Así reordenar no cambia los espacios */
+  min-width: 0;
+}
+
+/* ---------- Referencia y marca ---------- */
+.vf-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+}
+
+.vf-ref { color: #6b7280; }
+.vf-ref strong { color: #1d1d1f; font-weight: 600; }
+
+.vf-marca {
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: #e31b23;
+}
+
+/* ---------- El nombre ---------- */
+.vf-titulo {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+/* ---------- Los precios ---------- */
+.vf-precios {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.vf-precio {
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: #1d1d1f;
+}
+
+.vf-tachado {
+  font-size: 18px;
+  color: #737373;
+}
+
+/* ---------- La forma de pago ---------- */
+.vf-pago {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  font-size: 15px;
+  color: #6b7280;
+}
+
+.vf-pago__rotulo {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+.vf-pago b {
+  font-size: 19px;
+  color: #1d1d1f;
+}
+
+/* ---------- Las cintas ---------- */
+.vf-cintas {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.vf-cinta {
+  position: relative;
+  padding: 12px 14px;
+  border-top: 0 solid transparent;
+  border-bottom: 0 solid transparent;
+  border-radius: .5rem;
+  background-color: #f1f3f5;
+}
+
+/* La chapa de «esto desfila»: en la previa la cinta se queda quieta */
+.vf-cinta__chapa {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  font-size: 10px;
+  color: rgba(0, 0, 0, .35);
+}
+
+.vf-cinta__filas {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.vf-cinta__fila {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+
+.vf-cinta__frase {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  line-height: 1.3;
+}
+
+.vf-cinta__frase strong { font-weight: 700; }
+
+.vf-cinta__iconos {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.vf-cinta__icono ::ng-deep svg,
+.vf-cinta__icono ::ng-deep img {
+  width: var(--vf-icono-alto, 24px);
+  height: var(--vf-icono-alto, 24px);
+}
+
+.vf-cinta__logo {
+  height: var(--vf-icono-alto, 24px);
+  width: auto;
+}
+
+/* ---------- Los botones ---------- */
+.vf-botones {
+  display: flex;
+  gap: 12px;
+}
+
+.vf-botones.is-apilados {
+  flex-direction: column;
+}
+
+.vf-boton {
+  flex: 1 1 0;
+  padding: 13px 16px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.vf-boton--uno {
+  background-color: #e31b23;
+  border-color: #e31b23;
+  color: #ffffff;
+}
+
+.vf-boton--dos {
+  background-color: #ffffff;
+  border-color: #e31b23;
+  color: #e31b23;
+}
+
+/* ---------- Lo que no se vería ---------- */
+/* ATENUADO Y RAYADO: con «Ver ocultos» hay que distinguir de un vistazo lo
+   que el cliente ve de lo que no, y la transparencia sola se confunde con un
+   color claro elegido a propósito */
+.is-oculto {
+  opacity: .45;
+  background-image: repeating-linear-gradient(
+    135deg,
+    transparent 0 6px,
+    rgba(0, 0, 0, .08) 6px 12px
+  );
+}
+
+.vf-vacio {
+  margin: 0;
+  font-size: 12px;
+  font-style: italic;
+  color: #9ca3af;
+}

@@ -75,3 +75,25 @@
 .col-imagen__acciones label {
   cursor: pointer;
 }
+
+/* ===== La muestra del ancho ===== */
+/* Tres palabras no se comparan: la barra enseña el reparto de un vistazo */
+.col-ancho__muestra {
+  display: flex;
+  margin-top: .4rem;
+  height: .5rem;
+  border-radius: .25rem;
+  background-color: var(--bs-tertiary-bg, #f1f3f5);
+  overflow: hidden;
+}
+
+.col-ancho__barra {
+  display: block;
+  height: 100%;
+  background-color: var(--bs-app-theme, var(--bs-primary, #0d6efd));
+  transition: width .15s ease;
+}
+
+.col-ancho__muestra[data-ancho="angosta"] .col-ancho__barra { width: 25%; }
+.col-ancho__muestra[data-ancho="normal"]  .col-ancho__barra { width: 33%; }
+.col-ancho__muestra[data-ancho="ancha"]   .col-ancho__barra { width: 50%; }

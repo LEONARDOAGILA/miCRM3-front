@@ -110,12 +110,20 @@ export class EcommerceHomeComponent implements OnInit, OnDestroy {
       descripcion: 'La franja superior, el buscador, el menú y el aviso de crédito',
     },
     {
+      url: 'ecommerce/editFichaProducto',
+      clave: 'ficha',
+      label: 'FICHA DEL PRODUCTO',
+      icon: 'fa-tags',
+      color: 'bg-indigo',
+      descripcion: 'El orden, los colores y las cintas de la columna de compra',
+    },
+    {
       url: 'ecommerce/editPie',
       clave: 'pie',
       label: 'PIE DE PÁGINA',
       icon: 'fa-table-columns',
       color: 'bg-indigo',
-      descripcion: 'Las redes sociales y las columnas de enlaces del pie',
+      descripcion: 'Varios pies con sus fechas: columnas, enlaces, párrafos, imágenes y colores',
     },
 
     // ---------- Lo que se lee y dónde estamos ----------
@@ -186,6 +194,24 @@ export class EcommerceHomeComponent implements OnInit, OnDestroy {
       icon: 'fa-basket-shopping',
       color: 'bg-warning',
       descripcion: 'Secciones de productos armados a mano: «Los más vendidos», «Ofertas de navidad»',
+    },
+
+    // ---------- Decoraciones ----------
+    {
+      url: 'ecommerce/allDecoraciones',
+      clave: 'decoraciones',
+      label: 'DECORACIONES',
+      icon: 'fa-snowflake',
+      color: 'bg-info',
+      descripcion: 'Nieve, confeti o corazones sobre la tienda en las fechas que se elijan',
+    },
+    {
+      url: 'ecommerce/ventanas-emergentes',
+      clave: 'ventanas',
+      label: 'VENTANAS EMERGENTES',
+      icon: 'fa-window-restore',
+      color: 'bg-info',
+      descripcion: 'La publicidad que salta al entrar: imágenes o vídeos, varias en orden',
     },
   ];
 
@@ -283,8 +309,19 @@ export class EcommerceHomeComponent implements OnInit, OnDestroy {
       case 'encabezado':
         return plural(d.enlaces, 'enlace', 'enlaces')
              + (d.ocultos ? `, ${d.ocultos} ${d.ocultos === 1 ? 'oculto' : 'ocultos'}` : '');
+      // LAS DEL PIE QUE MANDA HOY, no las de todos: desde el 29/11/2026 hay
+      // varios pies, y sumar los de todos contaría cinco copias de lo mismo.
+      // Cuántos hay se dice aparte, que es lo que no se puede deducir.
       case 'pie':
-        return `${plural(d.columnas, 'columna', 'columnas')} con ${plural(d.enlaces, 'enlace', 'enlaces')}`;
+        return `${plural(d.columnas, 'columna', 'columnas')} con `
+             + `${plural(d.elementos, 'elemento', 'elementos')}`
+             + (d.pies > 1 ? `, de ${d.pies} pies` : '');
+      // LAS DEL DISEÑO QUE MANDA HOY, no las de todos: con varios diseños,
+      // sumarlos contaría cinco copias de lo mismo
+      case 'ficha':
+        return plural(d.cintas, 'cinta', 'cintas')
+             + (d.ocultos ? `, ${d.ocultos} bloque${d.ocultos === 1 ? '' : 's'} oculto${d.ocultos === 1 ? '' : 's'}` : '')
+             + (d.disenos > 1 ? `, de ${d.disenos} diseños` : '');
       case 'paginas':
         return plural(d.total, 'página', 'páginas')
              + (d.ocultas ? `, ${d.ocultas} ${d.ocultas === 1 ? 'oculta' : 'ocultas'}` : '');
@@ -306,6 +343,23 @@ export class EcommerceHomeComponent implements OnInit, OnDestroy {
         return d.grupos === 0
           ? 'Todavía ninguno'
           : `${plural(d.grupos, 'grupo', 'grupos')} con ${plural(d.productos, 'producto', 'productos')}`;
+      case 'ventanas':
+        // «SALEN N HOY» AQUÍ SÍ SE PUEDE DECIR, al contrario que en las
+        // decoraciones: salen todas las que estén en fecha, una detrás de otra,
+        // y el servidor cuenta las que de verdad están saliendo (incluido el
+        // respaldo, los días sin campaña).
+        return d.total === 0
+          ? 'Todavía ninguna'
+          : plural(d.total, 'ventana', 'ventanas')
+            + (d.videos ? ` (${d.videos} con vídeo)` : '')
+            + (d.hoy ? `, ${d.hoy} saliendo hoy` : ', ninguna saliendo hoy');
+      case 'decoraciones':
+        // «En fecha» y no «saliendo»: pueden tocarle las fechas a varias y la
+        // tienda dibuja UNA sola, así que decir «3 saliendo» sería mentira.
+        return d.total === 0
+          ? 'Todavía ninguna'
+          : plural(d.total, 'decoración', 'decoraciones')
+            + (d.en_fecha ? `, ${d.en_fecha} en fecha` : ', ninguna en fecha');
       default:
         return '—';
     }

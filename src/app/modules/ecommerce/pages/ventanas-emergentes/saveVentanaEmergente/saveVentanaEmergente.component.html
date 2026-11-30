@@ -1,0 +1,321 @@
+<!-- Cabecera oscura en los dos temas: dentro de ella NO se usan variables del
+     tema, o en claro el texto desaparece. -->
+<div class="modal-header bg-gray-800 text-white">
+  <h5 class="modal-title">
+    <i class="fa-solid fa-window-restore me-2"></i>{{ titulo }}
+  </h5>
+  <button type="button" class="btn-close btn-close-white" aria-label="Cerrar"
+          (click)="activeModal.dismiss()"></button>
+</div>
+
+<div class="modal-body ven-cuerpo">
+  <form [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+    <div class="row g-4">
+
+      <!-- ================= Qué se enseña y cuándo ================= -->
+      <div class="col-lg-6">
+        <div class="row g-3">
+
+          <div class="col-12">
+            <app-campoTexto [control]="cNombre" label="Nombre"
+                            placeholder="Ej. Black Friday 2026"
+                            [maxLength]="100"></app-campoTexto>
+          </div>
+
+          <!-- QUÉ ES: imagen o vídeo. Botones y no un combo porque son dos y
+               cambian el resto de la ficha. -->
+          <div class="col-12">
+            <span class="ven-rotulo">Qué se enseña</span>
+            <div class="ven-opciones" role="radiogroup" aria-label="Tipo">
+              @for (t of catalogos.tipos; track t.id) {
+                <button type="button" class="ven-opcion"
+                        [class.elegido]="form.controls['tipo'].value === t.id"
+                        [disabled]="esView"
+                        [attr.aria-pressed]="form.controls['tipo'].value === t.id"
+                        (click)="elegirTipo(t.id)">
+                  <i class="fa {{ iconosTipo[t.id] || 'fa-file' }}" aria-hidden="true"></i>
+                  <span>{{ t.nombre }}</span>
+                </button>
+              } @empty {
+                <span class="text-muted small">No se pudieron cargar los tipos.</span>
+              }
+            </div>
+          </div>
+
+          <!-- EL FICHERO. Se sube al elegirlo y se aplica al guardar: es lo que
+               permite verlo en la previa antes de decidir. -->
+          <div class="col-12">
+            <span class="ven-rotulo">{{ esVideo ? 'Vídeo' : 'Imagen' }}</span>
+            @if (!esView) {
+              <div>
+                <input #fichero type="file" class="d-none" [accept]="aceptaFichero"
+                       (change)="subirFichero(fichero)">
+                <button type="button" class="btn btn-outline-primary btn-sm"
+                        [disabled]="subiendo" (click)="fichero.click()">
+                  <i class="fa fa-upload me-1" aria-hidden="true"></i>
+                  {{ subiendo ? 'Subiendo…' : (tieneFichero ? 'Cambiar fichero' : 'Subir fichero') }}
+                </button>
+              </div>
+            }
+            @if (!tieneFichero && enviado) {
+              <small class="text-danger d-block">
+                {{ esVideo ? 'Suba el vídeo de la ventana.' : 'Suba la imagen de la ventana.' }}
+              </small>
+            }
+            <small class="text-muted d-block mt-1">
+              {{ extensionesLegibles }}, hasta {{ pesoMaximoMb }} MB. Sirve para computadora y
+              celular (se ajusta solo); para pantalla completa conviene algo apaisado y grande.
+            </small>
+          </div>
+
+          <!-- CÓMO SE ENSEÑA: lo que la oficina no tiene -->
+          <div class="col-12">
+            <span class="ven-rotulo">Cómo se enseña</span>
+            <div class="ven-opciones" role="radiogroup" aria-label="Cómo se enseña">
+              @for (p of catalogos.presentaciones; track p.id) {
+                <button type="button" class="ven-opcion"
+                        [class.elegido]="form.controls['presentacion'].value === p.id"
+                        [disabled]="esView"
+                        [attr.aria-pressed]="form.controls['presentacion'].value === p.id"
+                        (click)="elegirPresentacion(p.id)">
+                  <i class="fa {{ iconosPresentacion[p.id] || 'fa-window-restore' }}" aria-hidden="true"></i>
+                  <span>{{ p.nombre }}</span>
+                </button>
+              } @empty {
+                <span class="text-muted small">No se pudieron cargar las presentaciones.</span>
+              }
+            </div>
+            <small class="text-muted d-block">
+              En celular las dos ocupan casi toda la pantalla: la diferencia se nota en
+              computadora.
+            </small>
+          </div>
+
+          <div class="col-md-6">
+            <app-combo formControlName="alcance" [items]="catalogos.alcances"
+                       bindLabel="nombre" bindValue="id" label="Dónde sale"></app-combo>
+          </div>
+
+          <!-- Lo que sólo tiene sentido en un vídeo: una imagen ni se repite
+               ni suena. -->
+          @if (esVideo) {
+            <div class="col-md-6">
+              <label class="form-check form-switch palanca mb-0">
+                <input class="form-check-input" type="checkbox" role="switch"
+                       formControlName="repetir">
+                <span class="form-check-label">Repetir el vídeo</span>
+              </label>
+
+              <label class="form-check form-switch palanca mb-0 mt-2">
+                <input class="form-check-input" type="checkbox" role="switch"
+                       formControlName="sonido">
+                <span class="form-check-label">Este vídeo tiene sonido</span>
+              </label>
+            </div>
+
+            <!-- POR QUÉ NO ARRANCA CON SONIDO. Se dice aquí, donde está la
+                 palanca, y no en un manual: es la pregunta que va a hacer
+                 cualquiera que marque la casilla y luego no oiga nada. -->
+            <div class="col-12">
+              <small class="text-muted d-block">
+                <i class="fa fa-circle-info me-1" aria-hidden="true"></i>
+                El vídeo <b>siempre empieza sin sonido</b>: ningún navegador deja que un vídeo
+                con sonido arranque solo. Con esta casilla marcada, la tienda le pone un
+                <b>botón de altavoz</b> y el cliente lo enciende de un clic (y el vídeo vuelve
+                a empezar para que no se pierda el principio). Desmárcala si el vídeo no lleva
+                audio: si no, ese botón no haría nada.
+              </small>
+            </div>
+          }
+
+          <!-- A dónde lleva al pulsarla -->
+          <div class="col-12">
+            <app-campoTexto [control]="cEnlace" label="A dónde lleva (opcional)"
+                            placeholder="/shop o https://…"
+                            [maxLength]="250"></app-campoTexto>
+            <label class="form-check form-switch palanca mb-0">
+              <input class="form-check-input" type="checkbox" role="switch"
+                     formControlName="enlace_nueva">
+              <span class="form-check-label">Abrir en una pestaña nueva</span>
+            </label>
+            <small class="text-muted d-block">
+              Déjalo vacío si la ventana sólo informa. Vale una ruta de la tienda
+              (<b>/shop</b>) o una dirección completa (<b>https://…</b>).
+            </small>
+          </div>
+
+          <!-- Un solo campo en la base (`segundos`: NULL o un número), dos
+               cosas en pantalla, porque no se eligen igual. -->
+          <div class="col-12">
+            <span class="ven-rotulo">Cómo se cierra</span>
+            <div class="form-check">
+              <input class="form-check-input" type="radio" id="ven_modo_cerrar"
+                     formControlName="modo" value="cerrar">
+              <label class="form-check-label small" for="ven_modo_cerrar">
+                Hasta que el cliente la cierre
+              </label>
+            </div>
+            <div class="form-check d-flex align-items-center gap-2 flex-wrap">
+              <input class="form-check-input" type="radio" id="ven_modo_segundos"
+                     formControlName="modo" value="segundos">
+              <label class="form-check-label small" for="ven_modo_segundos">Se cierra sola a los</label>
+              <input type="number" class="form-control form-control-sm ven-segundos"
+                     formControlName="segundos" step="1" aria-label="Segundos"
+                     [attr.min]="catalogos.segundos_min" [attr.max]="catalogos.segundos_max"
+                     [class.is-invalid]="segundosInvalidos && (enviado || form.controls['segundos'].touched)">
+              <label class="form-check-label small" for="ven_modo_segundos">segundos</label>
+            </div>
+            @if (segundosInvalidos && (enviado || form.controls['segundos'].touched)) {
+              <small class="text-danger d-block">
+                Entre {{ catalogos.segundos_min }} y {{ catalogos.segundos_max }} segundos.
+              </small>
+            }
+            @if (esVideo && form.controls['modo'].value === 'cerrar' && !form.controls['repetir'].value) {
+              <small class="text-muted d-block">
+                Un vídeo que no se repite se cierra solo al acabar.
+              </small>
+            }
+          </div>
+
+          <!-- EL RESPALDO: no es «sale siempre», es «sale los días sin
+               campaña», y por eso no lleva fechas. -->
+          <div class="col-12">
+            <label class="form-check form-switch palanca mb-0">
+              <input class="form-check-input" type="checkbox" role="switch"
+                     formControlName="predeterminada">
+              <span class="form-check-label">
+                <i class="fa fa-star text-warning me-1" aria-hidden="true"></i>Usarla de respaldo
+              </span>
+            </label>
+            <small class="text-muted d-block">
+              Sale <b>sólo los días en que ninguna otra está en fecha</b>. No lleva fechas, y
+              puede haber varias de respaldo: entonces salen todas, en el orden de la lista.
+            </small>
+          </div>
+
+          <!-- Las fechas: el respaldo no las tiene -->
+          @if (!esRespaldo) {
+            <div class="col-sm-6">
+              <label class="ven-rotulo" for="ven_desde">Desde</label>
+              <input id="ven_desde" type="date" class="form-control" formControlName="desde"
+                     [class.is-invalid]="enviado && !!errorFechas">
+            </div>
+            <div class="col-sm-6">
+              <label class="ven-rotulo" for="ven_hasta">Hasta</label>
+              <input id="ven_hasta" type="date" class="form-control" formControlName="hasta"
+                     [class.is-invalid]="enviado && !!errorFechas">
+            </div>
+          }
+
+          @if (errorFechas) {
+            <div class="col-12 mt-1">
+              <small class="text-danger d-block">{{ errorFechas }}</small>
+            </div>
+          }
+          @else if (rangoLegible) {
+            <div class="col-12 mt-1">
+              <small class="text-muted d-block">Saldrá: <strong>{{ rangoLegible }}</strong></small>
+            </div>
+          }
+
+          <div class="col-12">
+            <label class="form-check form-switch palanca mb-0">
+              <input class="form-check-input" type="checkbox" role="switch"
+                     formControlName="activo">
+              <span class="form-check-label">Activa</span>
+            </label>
+            <small class="text-muted d-block">Si la apaga, se guarda pero no sale en la tienda.</small>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= Vista previa ================= -->
+      <!-- Un boceto de la tienda con la ventana encima, como la va a enseñar:
+           centrada o a toda la pantalla. El vídeo se reproduce SIN SONIDO y
+           repitiendo, igual que en la tienda. -->
+      <div class="col-lg-6">
+        <span class="ven-rotulo">Vista previa</span>
+
+        <div class="ven-previa" aria-hidden="true">
+          <!-- El boceto de la página de detrás -->
+          <div class="vv-header">
+            <span class="vv-logo"></span>
+            <span class="vv-buscador"></span>
+            <span class="vv-carrito"></span>
+          </div>
+          <div class="vv-menu"></div>
+          <div class="vv-banner">
+            <span class="vv-linea larga"></span>
+            <span class="vv-linea"></span>
+            <span class="vv-boton"></span>
+          </div>
+          <div class="vv-tarjetas">
+            @for (t of [1, 2, 3, 4]; track t) {
+              <span class="vv-tarjeta">
+                <span class="vv-foto"></span>
+                <span class="vv-linea"></span>
+                <span class="vv-precio"></span>
+              </span>
+            }
+          </div>
+
+          <!-- La ventana encima -->
+          <div class="vv-capa" [class.vv-capa--completa]="esPantallaCompleta">
+            <div class="vv-ventana" [class.vv-ventana--completa]="esPantallaCompleta">
+              @if (ficheroUrl; as url) {
+                @if (esVideo) {
+                  <!-- [src] y no src: así cambiar de fichero recarga el vídeo -->
+                  <video class="vv-medio" [src]="url" autoplay muted loop playsinline></video>
+                } @else {
+                  <img class="vv-medio" [src]="url" alt="">
+                }
+              } @else {
+                <div class="vv-vacio">
+                  <i class="fa {{ esVideo ? 'fa-film' : 'fa-image' }}"></i>
+                  <span>{{ esVideo ? 'Sin vídeo' : 'Sin imagen' }}</span>
+                </div>
+              }
+              <!-- Los dos botones que verá el cliente. Aquí sólo se enseñan:
+                   la previa del CRM va muda a propósito, que nadie quiere que
+                   el navegador se ponga a hablar al abrir una ficha. -->
+              @if (esVideo && form.controls['sonido'].value) {
+                <span class="vv-sonido" title="El cliente enciende el sonido aquí">
+                  <i class="fa fa-volume-xmark" aria-hidden="true"></i>
+                </span>
+              }
+              <span class="vv-cerrar" title="El cliente puede cerrarla">✕</span>
+            </div>
+
+            <!-- SALTAR va en la capa, no en la caja: es un botón de la tienda y
+                 no parte del anuncio. Se va de TODAS las que queden, mientras
+                 que la ✕ cierra sólo ésta. -->
+            <span class="vv-saltar" title="Se va de todas las que queden, no sólo de ésta">
+              Saltar <i class="fa fa-chevron-right" aria-hidden="true"></i>
+            </span>
+          </div>
+        </div>
+
+        <small class="text-muted d-block mt-1">
+          @if (esPantallaCompleta) {
+            A toda la pantalla: tapa la tienda entera hasta que se cierre.
+          } @else {
+            Ventana centrada: la tienda se ve detrás, en oscuro.
+          }
+          @if (form.controls['enlace'].value) { Al pulsarla se va a <b>{{ form.controls['enlace'].value }}</b>. }
+        </small>
+      </div>
+    </div>
+  </form>
+</div>
+
+<div class="modal-footer">
+  <button type="button" class="btn btn-danger" (click)="activeModal.dismiss()">
+    <i class="fa fa-times"></i> Salir
+  </button>
+  @if (!esView) {
+    <button type="button" class="btn btn-primary" [disabled]="guardando || subiendo"
+            (click)="guardar()">
+      <i class="fa fa-save"></i> {{ guardando ? 'Guardando…' : 'Guardar' }}
+    </button>
+  }
+</div>

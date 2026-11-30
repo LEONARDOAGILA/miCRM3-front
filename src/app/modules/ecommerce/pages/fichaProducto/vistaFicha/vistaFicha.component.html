@@ -1,0 +1,115 @@
+<!-- ============================================================
+     LA COLUMNA DE COMPRA, COMO SE VERÁ EN LA TIENDA
+
+     Con un producto de ejemplo: lo que se mira aquí es la pinta,
+     y con un producto de verdad la pantalla acabaría discutiendo
+     si ése tiene cuota o está en oferta.
+
+     El marco no necesita alto: el lienzo va con `zoom`, que sí
+     ocupa sitio de verdad y crece con el contenido.
+     ============================================================ -->
+
+<div class="vf-marco" #marco>
+  <div class="vf-lienzo" [style.width.px]="anchoColumna" [style.zoom]="escala">
+    <div class="vf-columna">
+
+      @for (b of bloques; track b.id) {
+      <div class="vf-bloque" [class.is-oculto]="oculto(b)">
+        @switch (b.tipo) {
+
+        @case ('referencia') {
+        <div class="vf-meta">
+          <span class="vf-ref" [ngStyle]="estiloRef">REF: <strong>{{ ejemplo.codigo }}</strong></span>
+          <span class="vf-marca" [ngStyle]="estiloMarca">{{ ejemplo.marca }}</span>
+        </div>
+        }
+
+        @case ('titulo') {
+        <h3 class="vf-titulo" [ngStyle]="estiloTitulo">{{ ejemplo.nombre }}</h3>
+        }
+
+        @case ('precio') {
+        <div class="vf-precios">
+          <span class="vf-precio" [ngStyle]="estiloPrecio">{{ ejemplo.precio }}</span>
+          @if (hayTachado) {
+          <del class="vf-tachado" [ngStyle]="estiloTachado">{{ ejemplo.antes }}</del>
+          }
+        </div>
+        }
+
+        @case ('forma_pago') {
+        <p class="vf-pago" [ngStyle]="estiloPago">
+          <span class="vf-pago__rotulo">Crédito Directo &mdash; cuotas desde</span>
+          <b [ngStyle]="estiloCuota">{{ ejemplo.cuota }}</b>
+        </p>
+        }
+
+        @case ('cintas') {
+        @if (cintas.length) {
+        <div class="vf-cintas">
+          @for (c of cintas; track c.id) {
+          <div class="vf-cinta" [class.is-oculto]="!c.visible" [ngStyle]="estiloCinta(c)">
+            @if (c.movimiento) {
+            <!-- En la previa NO se mueve: al lado de los campos que se están
+                 escribiendo sería imposible de leer. Se dice con la chapa -->
+            <span class="vf-cinta__chapa" title="En la tienda desfila">
+              <i class="fa-solid fa-arrows-left-right"></i>
+            </span>
+            }
+
+            <div class="vf-cinta__filas">
+              @for (fila of c.filas; track $index) {
+              <div class="vf-cinta__fila">
+                @for (pieza of fila; track $index) {
+
+                @if (pieza.tipo === 'frase') {
+                <span class="vf-cinta__frase" [ngStyle]="estiloFrase(pieza)">
+                  @for (t of pieza.trozos; track $index) {
+                  @if (t.negrita) {<strong>{{ t.texto }}</strong>} @else {<span>{{ t.texto }}</span>}
+                  }
+                </span>
+                } @else {
+                <span class="vf-cinta__iconos" [style.--vf-icono-alto.px]="pieza.alto">
+                  @for (i of pieza.iconos; track $index) {
+                  @if (i.imagen_url) {
+                  <img class="vf-cinta__logo" [src]="i.imagen_url" alt="">
+                  } @else {
+                  <span class="vf-cinta__icono" [style.color]="i.color">
+                    <app-iconoTienda [nombre]="i.icono || ''" />
+                  </span>
+                  }
+                  }
+                </span>
+                }
+
+                }
+                @if (!fila.length) {
+                <span class="vf-vacio">Fila vacía</span>
+                }
+              </div>
+              }
+            </div>
+          </div>
+          }
+        </div>
+        } @else {
+        <p class="vf-vacio">Sin cintas</p>
+        }
+        }
+
+        @case ('botones') {
+        <div class="vf-botones" [class.is-apilados]="botonesApilados">
+          <span class="vf-boton vf-boton--uno" [ngStyle]="estiloBoton1">Añadir al carrito</span>
+          <span class="vf-boton vf-boton--dos" [ngStyle]="estiloBoton2">Comprar ahora</span>
+        </div>
+        }
+
+        }
+      </div>
+      } @empty {
+      <p class="vf-vacio">Este diseño no tiene bloques que enseñar.</p>
+      }
+
+    </div>
+  </div>
+</div>

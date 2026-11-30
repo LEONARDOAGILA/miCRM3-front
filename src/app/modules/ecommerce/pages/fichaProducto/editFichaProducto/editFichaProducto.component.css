@@ -1,0 +1,1047 @@
+/* ============================================================
+   LA PANTALLA DE LA FICHA DEL PRODUCTO
+
+   El tablero, la lista, las fichas y los chips son los MISMOS
+   del pie y del encabezado, renombrados: las tres pantallas
+   hacen lo mismo —una lista de campañas a la izquierda y la que
+   se edita a la derecha—, y verlas distintas obligaría a
+   aprenderlas tres veces.
+   ============================================================ */
+
+/* ---------- Lo que dice cada fila ---------- */
+:host ::ng-deep .pie-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: .25rem;
+  padding: .05rem .45rem;
+  border-radius: 999px;
+  font-size: .7rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+:host ::ng-deep .pie-chip--abre {
+  background-color: rgba(var(--bs-app-theme-rgb, 0, 172, 172), .12);
+  color: var(--bs-app-theme, #00acac);
+}
+
+:host ::ng-deep .pie-chip--aviso {
+  background-color: rgba(var(--bs-warning-rgb, 255, 193, 7), .18);
+  color: #b54708;
+}
+
+:host ::ng-deep .pie-chip--si {
+  background-color: rgba(var(--bs-success-rgb, 25, 135, 84), .14);
+  color: var(--bs-success, #198754);
+}
+
+:host ::ng-deep .pie-chip--no {
+  background-color: rgba(var(--bs-secondary-rgb, 108, 117, 125), .16);
+  color: var(--bs-secondary-color, #6c757d);
+}
+
+:host ::ng-deep .pie-destino {
+  font-size: .75rem;
+  color: var(--bs-secondary-color, #6c757d);
+}
+
+/* El icono de la fila: el dibujo de la tienda y, al lado, su nombre */
+:host ::ng-deep .pie-icono {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  margin-right: .35rem;
+  vertical-align: -3px;
+}
+
+:host ::ng-deep .pie-icono svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+:host ::ng-deep .pie-icono__nombre {
+  font-size: .75rem;
+  color: var(--bs-secondary-color, #6c757d);
+}
+
+/* La estrella del destacado, al lado de su texto */
+:host ::ng-deep .pie-estrella {
+  color: var(--bs-warning, #ffc107);
+  font-size: .7rem;
+}
+
+/* ---------- Paginación, calcada de las otras pantallas ---------- */
+.pagination-controls {
+  gap: .5rem;
+}
+
+.pagination-buttons {
+  display: flex;
+  align-items: center;
+}
+
+.pagination-buttons .btn {
+  min-width: 32px;
+}
+
+/* El indicador de página va dentro del btn-group como un botón «muerto»:
+   hereda el borde y la altura de los demás y queda alineado con ellos */
+.pagination-page-badge.disabled {
+  opacity: 1;
+  pointer-events: none;
+  white-space: nowrap;
+  font-size: .75rem;
+}
+
+.pagination-info b {
+  font-weight: 600;
+}
+
+.menus-plegados {
+  white-space: nowrap;
+}
+
+.menus-plegados i {
+  font-size: .6875rem;
+  opacity: .8;
+}
+
+/* btn-white del tema es blanco fijo; en oscuro se pasa a la superficie del
+   tema para que el grupo no destaque como un bloque blanco */
+[data-bs-theme="dark"] .pagination-buttons .btn-white {
+  background-color: var(--bs-component-bg, #1e293b);
+  border-color: var(--bs-border-color, #334155);
+  color: var(--bs-body-color, #e2e8f0);
+}
+
+@media (max-width: 575.98px) {
+  .pagination-controls {
+    flex-direction: column;
+    align-items: stretch;
+    text-align: center;
+  }
+
+  .pagination-buttons {
+    justify-content: center;
+  }
+
+  .pagination-buttons .btn {
+    padding: .2rem .4rem;
+    font-size: .7rem;
+  }
+
+  .pagination-info {
+    font-size: .7rem;
+  }
+}
+
+/* Las fechas de un enlace, en la rejilla del menú */
+:host ::ng-deep .pie-fechas {
+  font-size: .72rem;
+  color: var(--bs-secondary-color, #6c757d);
+}
+
+:host ::ng-deep .pie-chip--info {
+  background-color: rgba(var(--bs-info-rgb, 13, 202, 240), .16);
+  color: #0b7285;
+}
+
+/* ============================================================
+   EL TABLERO DE TRES COLUMNAS
+   ============================================================
+
+   HUBO UNA TERCERA, «Estilos», de 26rem. Se fue el 20/11/2026: lo suyo se
+   edita tocando el boceto, y su ancho es ahora del boceto.
+
+   EL ANCHO SOBRANTE ES PARA LA ÚLTIMA: la lista no mejora por ser más ancha
+   y el boceto —y la rejilla del menú— sí. `minmax(0, 1fr)` y no `1fr` a
+   secas: dentro va la rejilla, y sin eso una fila larga estira la columna y
+   desborda el panel. */
+.pie-tablero {
+  display: grid;
+  grid-template-columns: 19rem minmax(0, 1fr);
+  gap: .75rem;
+  align-items: start;
+}
+
+.pie-tablero--sin-lista {
+  grid-template-columns: 34px minmax(0, 1fr);
+}
+
+/* De tablet para abajo se apilan: en 900 px la lista dejaría el boceto del
+   ancho de un móvil */
+@media (max-width: 1199.98px) {
+  .pie-tablero,
+  .pie-tablero--sin-lista {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.pie-col {
+  display: flex;
+  flex-direction: column;
+  gap: .5rem;
+  min-width: 0;
+}
+
+.pie-col--lista {
+  padding: .5rem;
+  border: 1px solid var(--bs-border-color, #dee2e6);
+  border-radius: .375rem;
+  background-color: var(--bs-component-bg, #fff);
+}
+
+/* ---------- La tira de cuando está plegada ----------
+   ES LA MISMA QUE LA DE PRODUCTOS (allProductos): una tira vertical con el
+   nombre escrito de abajo arriba, su flecha y una chapita. Quien plegó la
+   columna de categorías allá reconoce ésta sin tener que mirarla dos veces.
+
+   La tira NO es decorativa: es el botón de volver a abrir, y la chapa dice
+   cuántos hay —o que queda algo sin guardar—, porque una columna plegada
+   que esconde algo sin decirlo es una trampa. */
+.pie-col--lista.is-plegada {
+  padding: 0;
+  overflow: hidden;
+}
+
+.pie-tira {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .5rem;
+
+  width: 100%;
+  height: 100%;
+  padding: .5rem 0;
+
+  border: 0;
+  background: none;
+  cursor: pointer;
+  color: var(--bs-secondary-color, #6c757d);
+  transition: background-color .15s ease, color .15s ease;
+}
+
+.pie-tira:hover {
+  background-color: rgba(var(--bs-body-color-rgb, 33, 37, 41), .06);
+  color: var(--bs-body-color, #212529);
+}
+
+.pie-tira__texto {
+  /* De abajo arriba, como las pestañas laterales de la referencia */
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-size: .75rem;
+  font-weight: 600;
+  letter-spacing: .04em;
+  white-space: nowrap;
+}
+
+.pie-tira__flecha {
+  font-size: .75rem;
+}
+
+.pie-tira__chapa {
+  min-width: 18px;
+  padding: 1px 4px;
+  border-radius: 999px;
+  background-color: var(--bs-app-theme, #00acac);
+  color: #fff;
+  font-size: .625rem;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.pie-col__cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+}
+
+.pie-col__titulo {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  font-size: .8rem;
+  font-weight: 600;
+}
+
+.pie-col__titulo b {
+  padding: 0 .35rem;
+  border-radius: 999px;
+  font-size: .7rem;
+  color: var(--bs-secondary-color, #6c757d);
+  background-color: var(--bs-tertiary-bg, #f1f3f5);
+}
+
+.pie-col__botones {
+  display: inline-flex;
+  gap: .25rem;
+}
+
+.pie-col__cuerpo {
+  display: flex;
+  flex-direction: column;
+  gap: .5rem;
+  max-height: 70vh;
+  overflow-y: auto;
+}
+
+/* ----- Una ficha de la lista ----- */
+.pie-ficha {
+  display: flex;
+  align-items: flex-start;
+  gap: .4rem;
+  padding: .5rem;
+  border: 1px solid var(--bs-border-color, #dee2e6);
+  border-radius: .375rem;
+  cursor: pointer;
+  transition: border-color .15s ease-out;
+}
+
+.pie-ficha:hover {
+  border-color: var(--bs-primary, #348fe2);
+}
+
+.pie-ficha.is-elegida {
+  border-color: var(--bs-primary, #348fe2);
+  box-shadow: 0 0 0 1px var(--bs-primary, #348fe2) inset;
+}
+
+.pie-ficha.is-apagada .pie-ficha__textos {
+  opacity: .6;
+}
+
+.pie-ficha--nueva {
+  flex-direction: column;
+  align-items: stretch;
+  border-style: dashed;
+  cursor: default;
+}
+
+.pie-ficha__botones {
+  display: flex;
+  gap: .25rem;
+  margin-top: .3rem;
+}
+
+.pie-ficha__textos {
+  display: flex;
+  flex-direction: column;
+  gap: .1rem;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.pie-ficha__nombre {
+  font-size: .82rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.pie-ficha__cuando {
+  font-size: .68rem;
+  color: var(--bs-secondary-color, #6c757d);
+}
+
+/* La estrella: apagada es gris y se puede pulsar; puesta es amarilla y no */
+.pie-ficha__estrella {
+  padding: 0;
+  border: 0;
+  font-size: .8rem;
+  color: var(--bs-border-color, #dee2e6);
+  background: none;
+}
+
+.pie-ficha__estrella:hover:not(:disabled) {
+  color: #f0b13b;
+}
+
+.pie-ficha__estrella.is-puesta {
+  color: #f0b13b;
+}
+
+.pie-ficha__acciones {
+  display: flex;
+  align-items: center;
+  gap: .25rem;
+}
+
+.pie-ficha__palanca {
+  padding: 0;
+  border: 0;
+  font-size: 1rem;
+  color: var(--bs-secondary-color, #6c757d);
+  background: none;
+}
+
+.pie-ficha__palanca.is-on {
+  color: var(--bs-success, #198754);
+}
+
+.pie-ficha__candado {
+  font-size: .7rem;
+  color: var(--bs-secondary-color, #6c757d);
+}
+
+/* ============================================================
+   EL CENTRO: LA CABECERA Y LA VISTA PREVIA
+   ============================================================ */
+.pie-centro__cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+}
+
+/* Ya sólo lleva el nombre y sus chapas: las fechas se fueron a la fila de
+   las pestañas */
+.pie-centro__quien {
+  display: flex;
+  flex-direction: column;
+  gap: .15rem;
+  min-width: 0;
+}
+
+.pie-centro__nombre {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .4rem;
+  font-size: .95rem;
+  font-weight: 600;
+}
+
+/* El nombre se escribe donde se lee: un campo sin caja, que sólo se dibuja
+   al pasar por encima. Es un título, no un formulario.
+
+   Y LLEVA UN LÁPIZ, que asoma con el ratón encima: un título que además es
+   un campo no se distingue de uno que no lo es, y nadie prueba a pulsarlo. */
+.pie-centro__editable {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.pie-centro__lapiz {
+  position: absolute;
+  right: .45rem;
+  font-size: .7rem;
+  opacity: 0;
+  pointer-events: none;
+  color: var(--bs-secondary-color, #6c757d);
+  transition: opacity .12s ease;
+}
+
+.pie-centro__editable:hover .pie-centro__lapiz,
+.pie-centro__editable:focus-within .pie-centro__lapiz {
+  opacity: .8;
+}
+
+.pie-centro__campo {
+  min-width: 12rem;
+  padding: .1rem 1.5rem .1rem .35rem;
+  border: 1px solid transparent;
+  border-radius: .25rem;
+  font-size: .95rem;
+  font-weight: 600;
+  color: var(--bs-body-color, #212529);
+  background-color: transparent;
+}
+
+.pie-centro__campo:hover {
+  border-color: var(--bs-border-color, #dee2e6);
+}
+
+.pie-centro__campo:focus {
+  outline: none;
+  border-color: var(--bs-primary, #348fe2);
+  background-color: var(--bs-body-bg, #fff);
+}
+
+.pie-centro__campo:disabled {
+  color: var(--bs-secondary-color, #6c757d);
+}
+
+/* Las fechas viven al final de la fila de las pestañas (20/11/2026): son dos
+   datos, no una sección, y arriba se llevaban una fila entera.
+
+   `margin-left: auto` las manda al borde derecho; el `padding-bottom` las
+   levanta un pelo para que no se claven en la línea de las pestañas. */
+.pie-centro__fechas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .35rem;
+  margin-left: auto;
+  padding-bottom: .25rem;
+}
+
+.pie-centro__fechas label {
+  margin: 0;
+  font-size: .625rem;
+  font-weight: 600;
+  letter-spacing: .02em;
+  color: var(--bs-secondary-color, #6c757d);
+}
+
+.pie-centro__fechas input {
+  width: auto;
+  min-width: 10.5rem;
+  font-size: .72rem;
+}
+
+/* La explicación cabe en el icono: la frase entera partía la fila en dos */
+.pie-centro__pista {
+  flex: 0 0 auto;
+  font-size: .72rem;
+  color: var(--bs-secondary-color, #6c757d);
+  cursor: help;
+}
+
+.pie-centro__botones {
+  display: flex;
+  gap: .35rem;
+}
+
+/* La fila de las pestañas: la barra de la casa a la izquierda y las fechas
+   al final. SIN `border-bottom` AQUÍ: la línea la dibuja la propia barra
+   (un ::after dentro del <ul>, para que la pestaña activa pueda taparla), y
+   con las dos saldría una raya de dos píxeles bajo las pestañas y de uno
+   bajo las fechas. */
+.pie-centro__pestanas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: .25rem 1rem;
+}
+
+/* La barra se lleva todo el ancho que dejen las fechas: su línea es la que
+   hace de base de la fila */
+.pie-centro__tabs {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+
+/* En pantalla estrecha las fechas bajan solas y se pegan a la izquierda:
+   apiladas a la derecha quedarían colgando de la nada */
+@media (max-width: 991.98px) {
+  .pie-centro__fechas {
+    margin-left: 0;
+    width: 100%;
+    padding-top: .35rem;
+  }
+}
+
+
+.form-card__body {
+  padding: 1rem .875rem .25rem;
+}
+
+.pie-asa {
+  cursor: grab;
+  color: var(--bs-secondary-color, #6c757d);
+  font-size: .8125rem;
+}
+
+.pie-asa:active { cursor: grabbing; }
+
+.pie-columna__fantasma {
+  min-height: 2.25rem;
+  border: 1px dashed var(--bs-app-theme, #00acac);
+  border-radius: .375rem;
+  background-color: rgba(var(--bs-app-theme-rgb, 0, 172, 172), .08);
+}
+
+.pie-columna__botones { margin-left: auto; display: flex; gap: .25rem; }
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: .25rem;
+  padding: .1rem .4rem;
+  border-radius: 1rem;
+  font-size: .6875rem;
+  font-weight: 600;
+}
+
+.chip-muted {
+  color: var(--bs-secondary-color, #6c757d);
+  background-color: rgba(var(--bs-body-color-rgb, 33, 37, 41), .08);
+}
+
+.chip-aviso {
+  color: var(--bs-warning-text-emphasis, #997404);
+  background-color: var(--bs-warning-bg-subtle, #fff3cd);
+}
+
+.campo-hint {
+  display: flex;
+  align-items: flex-start;
+  gap: .4rem;
+  margin: .35rem 0 .75rem;
+  font-size: .7rem;
+  line-height: 1.35;
+  /* Un gris más flojo se quedaba en 4,35:1 sobre el panel oscuro,
+     por debajo de lo que se lee en letra de .7rem. */
+  color: rgba(var(--bs-body-color-rgb, 33, 37, 41), .85);
+}
+
+.campo-hint i {
+  flex: 0 0 auto;
+  margin-top: .1rem;
+  color: var(--bs-app-theme, var(--bs-primary, #0d6efd));
+}
+
+.btn-editar,
+.btn-ver,
+.btn-borrar {
+  padding: .15rem .4rem;
+  font-size: .75rem;
+  line-height: 1.2;
+  border: 0;
+  background: transparent;
+}
+
+.btn-ver,
+.btn-borrar {
+  padding: .15rem .4rem;
+  font-size: .75rem;
+  line-height: 1.2;
+  border: 0;
+  background: transparent;
+}
+
+.btn-borrar {
+  padding: .15rem .4rem;
+  font-size: .75rem;
+  line-height: 1.2;
+  border: 0;
+  background: transparent;
+}
+
+/* ============================================================
+   LO QUE TRAJO EL PIE DE VARIOS PIES (29/11/2026)
+
+   El tablero, la lista, las fichas y los chips son los MISMOS del
+   encabezado, renombrados: las dos pantallas hacen lo mismo —una
+   lista de campañas a la izquierda y la que se edita a la
+   derecha—, y verlas distintas obligaba a aprenderlas dos veces.
+   ============================================================ */
+
+/* ---------- Una ficha de la lista: lo que el encabezado no tiene ---------- */
+.pie-ficha__cuenta {
+  font-size: .66rem;
+  color: var(--bs-secondary-color, #6c757d);
+}
+
+.pie-ficha__ayuda {
+  margin: .3rem 0 0;
+  font-size: .66rem;
+  line-height: 1.3;
+  color: var(--bs-secondary-color, #6c757d);
+}
+
+/* El predeterminado no lleva fechas, así que en su sitio va la explicación */
+.pie-centro__fechas-no {
+  display: flex;
+  align-items: flex-start;
+  gap: .35rem;
+  margin: .35rem 0 0;
+  font-size: .68rem;
+  line-height: 1.35;
+  color: var(--bs-secondary-color, #6c757d);
+}
+
+.pie-centro__fechas-no i {
+  margin-top: .15rem;
+  color: var(--bs-app-theme, #00acac);
+}
+
+/* ============================================================
+   LA VISTA PREVIA
+   Siempre arriba y plegable. El marco lo pinta el componente de
+   la previa; aquí va sólo su barra.
+   ============================================================ */
+.pie-previa {
+  display: flex;
+  flex-direction: column;
+  gap: .35rem;
+  padding: .5rem 0;
+}
+
+.pie-previa__barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .35rem .75rem;
+}
+
+.pie-previa__plegar {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: .8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pie-previa__plegar i {
+  font-size: .7rem;
+  color: var(--bs-secondary-color, #6c757d);
+}
+
+/* La ayuda se queda en el medio y se parte sola: es lo primero que sobra
+   cuando el panel se estrecha */
+.pie-previa__ayuda {
+  flex: 1 1 14rem;
+  min-width: 0;
+  font-size: .68rem;
+  line-height: 1.3;
+  color: var(--bs-secondary-color, #6c757d);
+}
+
+.pie-previa__ocultos {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  margin: 0;
+  font-size: .72rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* ============================================================
+   LOS COLORES
+   En rejilla y no en fila: son siete, y en una fila el último
+   acababa debajo sin alinearse con nada.
+   ============================================================ */
+.pie-colores {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  gap: .75rem;
+}
+
+.pie-colores__uno {
+  display: flex;
+  flex-direction: column;
+  gap: .15rem;
+}
+
+.pie-colores__ayuda {
+  font-size: .66rem;
+  line-height: 1.25;
+  color: var(--bs-secondary-color, #6c757d);
+}
+
+.pie-letra {
+  display: flex;
+  flex-direction: column;
+  gap: .25rem;
+  align-items: flex-start;
+}
+
+/* ============================================================
+   UN ELEMENTO DE UNA COLUMNA
+
+   Sustituye a `.pie-enlace`, que valía cuando dentro de una
+   columna sólo había enlaces. Ahora hay cuatro tipos y hasta tres
+   niveles, así que la fila lleva su dibujo del tipo y un detalle
+   debajo que dice por qué algo no se va a ver.
+   ============================================================ */
+.pie-elemento {
+  border-top: 1px dashed var(--bs-border-color, #dee2e6);
+}
+
+.pie-elemento:first-child { border-top: 0; }
+
+.pie-elemento__fila {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  padding: .35rem .5rem .35rem 1.75rem;
+}
+
+/* Lo que no se vería en la tienda, atenuado. No escondido: hay que poder
+   verlo para volver a encenderlo */
+.pie-elemento__fila--oculta { opacity: .65; }
+
+.pie-elemento__icono {
+  flex: 0 0 auto;
+  width: 1rem;
+  text-align: center;
+  font-size: .8rem;
+  color: var(--bs-secondary-color, #6c757d);
+}
+
+.pie-elemento__textos {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.pie-elemento__texto {
+  font-size: .8rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pie-elemento__detalle {
+  font-size: .66rem;
+  color: var(--bs-secondary-color, #6c757d);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- Los sub-enlaces ----------
+   Metidos y con una guía a la izquierda: con tres niveles y sin la guía no se
+   sabe de quién cuelga cada uno */
+.pie-subs {
+  margin-left: 2.25rem;
+  border-left: 2px solid var(--bs-border-color, #dee2e6);
+}
+
+.pie-elemento--sub .pie-elemento__fila {
+  padding-left: 1.25rem;
+}
+
+/* ---------- El chip de «programado» ---------- */
+.chip-info {
+  background-color: rgba(var(--bs-info-rgb, 73, 182, 212), .18);
+  color: #0b6b86;
+}
+
+/* ---------- El rótulo de un bloque ---------- */
+.seccion-rotulo {
+  display: block;
+  margin-bottom: .25rem;
+  font-size: .6875rem;
+  font-weight: 600;
+  letter-spacing: .02em;
+  color: var(--bs-secondary-color, #6c757d);
+}
+
+.seccion-rotulo span { font-weight: 400; text-transform: none; opacity: .8; }
+
+
+/* ============================================================
+   LO QUE ES SÓLO DE ESTA PANTALLA
+
+   Un bloque y una cinta se pintan igual: una cabecera con su asa,
+   su nombre y sus botones, y un cuerpo que se abre. Es un
+   acordeón, no una lista de fichas: con seis bloques y diez
+   cintas abiertas a la vez no se encontraría nada.
+   ============================================================ */
+
+.ficha-bloque,
+.ficha-cinta {
+  margin-bottom: .5rem;
+  border: 1px solid var(--bs-border-color, #dee2e6);
+  border-radius: .5rem;
+  background-color: var(--bs-component-bg, #fff);
+}
+
+.ficha-bloque__cabecera {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .5rem .6rem;
+}
+
+/* Escondido: atenuado, no quitado. Hay que poder verlo para encenderlo */
+.ficha-bloque__cabecera.is-oculto {
+  opacity: .6;
+}
+
+.ficha-bloque__icono {
+  flex: 0 0 auto;
+  width: 1.1rem;
+  text-align: center;
+  color: var(--bs-app-theme, #00acac);
+}
+
+/* El título ES el botón de abrir: un triángulo de 16 px al lado de un texto
+   que no hace nada es el que nadie encuentra */
+.ficha-bloque__titulo {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ficha-bloque__textos {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.ficha-bloque__textos b { font-size: .82rem; }
+
+.ficha-bloque__textos small {
+  font-size: .68rem;
+  color: var(--bs-secondary-color, #6c757d);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Cerrado con llave y no escondido: así se sabe que no falta el botón, es que
+   ese bloque no se puede esconder */
+.ficha-bloque__candado {
+  padding: 0 .35rem;
+  color: var(--bs-secondary-color, #6c757d);
+  opacity: .7;
+}
+
+.ficha-bloque__cuerpo {
+  padding: .25rem .75rem .75rem 2.3rem;
+  border-top: 1px dashed var(--bs-border-color, #dee2e6);
+}
+
+/* ---------- Los colores y los números ---------- */
+.ficha-colores {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: .5rem;
+  margin-bottom: .5rem;
+}
+
+.ficha-numeros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: .75rem;
+  margin-bottom: .5rem;
+}
+
+.ficha-numero {
+  display: flex;
+  flex-direction: column;
+  width: 9rem;
+}
+
+.ficha-casilla {
+  display: flex;
+  align-items: flex-start;
+  gap: .4rem;
+  max-width: 20rem;
+  font-size: .78rem;
+}
+
+.ficha-casilla input { margin-top: .15rem; }
+
+/* ============================================================
+   LAS FILAS Y LAS PIEZAS DE UNA CINTA
+   ============================================================ */
+
+.ficha-fila {
+  margin-bottom: .5rem;
+  padding: .4rem;
+  border: 1px dashed var(--bs-border-color, #dee2e6);
+  border-radius: .4rem;
+}
+
+.ficha-fila__cabecera {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  margin-bottom: .35rem;
+  font-size: .72rem;
+  font-weight: 600;
+  color: var(--bs-secondary-color, #6c757d);
+}
+
+.ficha-fila__botones {
+  display: flex;
+  gap: .25rem;
+  margin-left: auto;
+}
+
+/* Las piezas, UNA AL LADO DE OTRA: es como se van a ver en la cinta, y en
+   columna no se entendería por qué se pueden arrastrar entre filas */
+.ficha-piezas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+  min-height: 2.5rem;
+}
+
+.ficha-pieza {
+  flex: 1 1 16rem;
+  min-width: 0;
+  padding: .4rem;
+  border: 1px solid var(--bs-border-color, #dee2e6);
+  border-radius: .4rem;
+  background-color: var(--bs-tertiary-bg, #f8f9fa);
+}
+
+.ficha-pieza__cabecera {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  margin-bottom: .35rem;
+  font-size: .72rem;
+}
+
+.ficha-pieza__pie {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: .5rem;
+  margin-top: .35rem;
+}
+
+.ficha-trozo {
+  display: flex;
+  align-items: center;
+  gap: .25rem;
+  margin-bottom: .25rem;
+}
+
+.ficha-trozo input { flex: 1 1 auto; min-width: 0; }
+
+.ficha-icono {
+  display: flex;
+  align-items: flex-end;
+  gap: .35rem;
+  margin-bottom: .35rem;
+}
+
+.ficha-icono__selector { flex: 0 0 8.5rem; }
+
+.ficha-icono__logo {
+  width: 2rem;
+  height: 2rem;
+  object-fit: contain;
+  border: 1px solid var(--bs-border-color, #dee2e6);
+  border-radius: .3rem;
+  background-color: #fff;
+}
+
+.ficha-icono__nombre {
+  flex: 1 1 auto;
+  font-size: .72rem;
+  color: var(--bs-secondary-color, #6c757d);
+}
+
+/* El <input type="file"> va escondido dentro de la etiqueta */
+.ficha-icono label { cursor: pointer; }

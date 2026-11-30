@@ -1,8 +1,10 @@
 <!-- ============================================================
      EL PIE DE LA TIENDA
 
-     Dos pestañas, como el encabezado: las redes se revisan juntas y se
-     guardan con un botón; las columnas se arrastran y se guardan solas.
+     La misma distribución que el encabezado: a la izquierda la
+     lista de pies (con su estrella y su palanca) y a la derecha
+     el que se está editando, con la vista previa siempre arriba
+     y las pestañas debajo.
      ============================================================ -->
 
 <ol class="breadcrumb lista-breadcrumb">
@@ -14,16 +16,19 @@
        [noButton]="false"
        [noButtonCollapse]="true"
        [closeRoute]="'/ecommerce/home'"
-       icono="window-minimize">
+       icono="window-minimize"
+       (panelReloaded)="cargar()">
 
   <div header class="panel-acciones">
+    @if (modelo) {
+      <button type="button" class="btn btn-sm btn-outline-light"
+              title="Quién tocó este pie" (click)="verAuditoria('pie', modelo.id)">
+        <i class="fa fa-clock-rotate-left"></i>
+      </button>
+    }
     <button type="button" class="btn btn-sm btn-outline-light"
-            title="Papelera del pie" (click)="abrirPapelera()">
+            title="Papelera de este pie" (click)="abrirPapelera()">
       <i class="fa fa-trash-can"></i>
-    </button>
-    <button type="button" class="btn btn-sm btn-outline-light"
-            title="Volver a cargar" [disabled]="cargando" (click)="cargar()">
-      <i class="fa fa-rotate" [class.fa-spin]="cargando"></i>
     </button>
   </div>
 
@@ -34,498 +39,951 @@
     </div>
   } @else {
 
-    <app-tab-panel
-      [pestanas]="pestanas"
-      [activa]="pestana"
-      [conPanel]="true"
-      (cambiada)="pestana = $any($event)">
+    <div class="pie-tablero" [class.pie-tablero--sin-lista]="listaPlegada">
 
-      <!-- ================= REDES ================= -->
-      @if (pestana === 'redes') {
-        <panel headerClass="bg-gray-800"
-               [title]="'Redes sociales (' + redes.length + ')'" noButton="true"
-               noBody="true" panelClass="mb-0" icono="share-nodes" fondoGris="true">
+      <!-- ================= IZQUIERDA: LOS PIES ================= -->
+      <aside class="pie-col pie-col--lista" [class.is-plegada]="listaPlegada">
 
-          <!-- Añadir: las siete de siempre de un clic, y «Otro» en blanco -->
-          @if (puedeEditar) {
-            <div header class="panel-acciones">
-              <div class="btn-group btn-group-sm" ngbDropdown placement="bottom-end">
-                <button type="button" class="btn btn-xs btn-outline-light" ngbDropdownToggle>
-                  <i class="fa fa-plus"></i> Añadir
+        <!-- PLEGADA: una tira vertical con su nombre, la misma del encabezado.
+             La tira NO es decorativa: es el botón de volver a abrirla, y lleva
+             la cuenta para que una columna plegada no parezca vacía. -->
+        @if (listaPlegada) {
+          <button type="button" class="pie-tira" title="Ver los pies"
+                  (click)="listaPlegada = false">
+            <i class="fa fa-angles-right pie-tira__flecha"></i>
+            <span class="pie-tira__texto">Pies</span>
+            @if (pies.length) {
+              <span class="pie-tira__chapa">{{ pies.length }}</span>
+            }
+          </button>
+        } @else {
+
+          <div class="pie-col__cabecera">
+            <span class="pie-col__titulo">
+              <i class="fa-solid fa-list"></i> Pies <b>{{ pies.length }}</b>
+            </span>
+            <span class="pie-col__botones">
+              @if (puedeCrear) {
+                <button type="button" class="btn btn-xs btn-white" title="Nuevo pie"
+                        [disabled]="trabajando" (click)="nombreNuevo = ''">
+                  <i class="fa fa-plus"></i>
                 </button>
-                <div ngbDropdownMenu class="pie-red-menu">
-                  @for (s of sugeridas; track s.icono) {
-                    <button type="button" ngbDropdownItem (click)="anadirRed(s)">
-                      <app-iconoTienda class="pie-red-menu__dibujo" [nombre]="s.icono" />
-                      {{ s.nombre }}
-                    </button>
-                  }
-                  <div class="dropdown-divider"></div>
-                  <button type="button" ngbDropdownItem (click)="anadirRed()">
-                    <i class="fa fa-pen-to-square fa-fw"></i> Otro…
-                  </button>
-                </div>
+              }
+              <button type="button" class="btn btn-xs btn-white" title="Plegar la columna"
+                      (click)="listaPlegada = true">
+                <i class="fa fa-angles-left"></i>
+              </button>
+            </span>
+          </div>
+
+          <!-- Con dos o tres no hace falta, pero una tienda con campañas de
+               todo el año acaba teniendo quince -->
+          @if (pies.length > 4) {
+            <input type="text" class="form-control form-control-sm pie-col__buscar"
+                   [(ngModel)]="buscarPie" [ngModelOptions]="{ standalone: true }"
+                   placeholder="Buscar pie…">
+          }
+
+          <!-- El que se está creando: nace COPIANDO al que está abierto,
+               porque uno en blanco sale sin columnas y sin redes -->
+          @if (nombreNuevo !== null) {
+            <div class="pie-ficha pie-ficha--nueva">
+              <input type="text" class="form-control form-control-sm"
+                     [(ngModel)]="nombreNuevo" [ngModelOptions]="{ standalone: true }"
+                     maxlength="60" placeholder="Ej.: Pie de Navidad"
+                     (keydown.enter)="crearPie()" (keydown.escape)="nombreNuevo = null">
+              <p class="pie-ficha__ayuda">
+                Nace copiando «{{ modelo?.nombre }}»: sus columnas, sus elementos y sus colores.
+              </p>
+              <div class="pie-ficha__botones">
+                <button type="button" class="btn btn-xs btn-primary"
+                        [disabled]="trabajando || !nombreNuevo?.trim()"
+                        (click)="crearPie()">Crear</button>
+                <button type="button" class="btn btn-xs btn-white"
+                        [disabled]="trabajando" (click)="nombreNuevo = null">Cancelar</button>
               </div>
             </div>
           }
 
-          <ng-container outsideBody>
-            <div class="form-card__body">
+          <div class="pie-col__cuerpo">
+            @for (p of piesFiltrados; track p.id) {
+              <div class="pie-ficha"
+                   [class.is-elegida]="esElQueEdito(p)"
+                   [class.is-apagada]="!p.activo"
+                   role="button" tabindex="0"
+                   (click)="elegirPie(p)" (keydown.enter)="elegirPie(p)">
 
-              <!-- El texto va dentro de UN <span>: `.campo-hint` es flex, así
-                   que cada trozo suelto sería un item distinto -->
-              <p class="campo-hint">
-                <i class="fa-solid fa-circle-info"></i>
-                <span>
-                  El <b>título</b> sale en la tienda encima de los iconos, en el
-                  sitio donde antes iba el logotipo. Cada fila elige su dibujo
-                  de entre los que la tienda sabe pintar, y se arrastra por el
-                  asa para cambiar el orden. Una fila <b>apagada</b> puede
-                  quedarse a medias; encendida se le pide todo, porque va a
-                  salir.
-                </span>
-              </p>
+                <!-- La estrella marca el predeterminado Y sirve para nombrarlo:
+                     es el mismo gesto que en la lista de encabezados -->
+                <button type="button" class="pie-ficha__estrella"
+                        [class.is-puesta]="p.principal"
+                        [title]="p.principal ? 'Es el predeterminado' : 'Hacerlo predeterminado'"
+                        [disabled]="!puedeEditar || trabajando || p.principal"
+                        (click)="hacerPredeterminado(p); $event.stopPropagation()">
+                  <i class="fa-solid fa-star"></i>
+                </button>
 
-              <form [formGroup]="form" novalidate>
+                <div class="pie-ficha__textos">
+                  <span class="pie-ficha__nombre">{{ p.nombre }}</span>
+                  <span class="pie-ficha__cuando">{{ cuandoSeVe(p) }}</span>
+                  <span class="pie-ficha__cuenta">
+                    {{ p.columnas }} columna(s) · {{ p.elementos }} elemento(s)
+                  </span>
 
-                <!-- ---------- El título de la sección y cómo se ve ---------- -->
-                <div class="pie-titulo-redes">
-
-                  <div class="pie-titulo-redes__campos">
-                    <app-campoTexto
-                      class="pie-titulo-redes__texto"
-                      [control]="$any(form.controls['titulo_redes'])"
-                      label="TÍTULO DE LA SECCIÓN"
-                      placeholder="Síguenos"
-                      [maxLength]="60"
-                      [trimEspacios]="true">
-                    </app-campoTexto>
-
-                    <app-campoNumeroEntero
-                      class="pie-titulo-redes__tamano"
-                      [control]="ctrlTamano"
-                      label="TAMAÑO (px)"
-                      placeholder="16"
-                      [maxLength]="2">
-                    </app-campoNumeroEntero>
-
-                    <app-campoColor class="pie-titulo-redes__color"
-                                    idCampo="color-titulo-redes"
-                                    [valor]="colorTitulo"
-                                    [propio]="hayColorTitulo"
-                                    porDefecto="El blanco del pie"
-                                    etiqueta="COLOR"
-                                    [paleta]="paletaTitulo"
-                                    [deshabilitado]="!puedeEditar"
-                                    [apilado]="true"
-                                    (cambia)="ponerColorTitulo($event)" />
-                  </div>
-
-                  <!-- La letra: las tres que la tienda carga, cada botón
-                       escrito con la suya para que se elija mirando -->
-                  <div class="pie-titulo-redes__letra">
-                    <span class="pie-titulo-redes__etiqueta">LETRA</span>
-                    <div class="btn-group btn-group-sm">
-                      <button type="button" class="btn"
-                              [ngClass]="!ctrlFuente.value ? 'btn-primary' : 'btn-white'"
-                              [disabled]="!puedeEditar"
-                              (click)="ponerFuente(null)">
-                        La del pie
-                      </button>
-                      @for (f of fuentes; track f.id) {
-                        <button type="button" class="btn"
-                                [ngClass]="ctrlFuente.value === f.id ? 'btn-primary' : 'btn-white'"
-                                [style.font-family]="f.css"
-                                [disabled]="!puedeEditar"
-                                (click)="ponerFuente(f.id)">
-                          {{ f.nombre }}
-                        </button>
-                      }
-                    </div>
-                  </div>
-
-                  <!-- La muestra, sobre el fondo del pie: un título claro
-                       sobre blanco no dice nada de cómo se va a leer -->
-                  <div class="pie-titulo-redes__muestra">
-                    <span class="pie-titulo-redes__muestra-etiqueta">Así se verá</span>
-                    <span class="pie-titulo-redes__muestra-texto"
-                          [style.font-size.px]="ctrlTamano.value || 16"
-                          [style.color]="colorTitulo"
-                          [style.font-family]="cssFuente">
-                      {{ form.controls['titulo_redes'].value || 'Síguenos' }}
-                    </span>
-                  </div>
-                </div>
-
-                <!-- ---------- Los enlaces ---------- -->
-                @if (redes.length === 0) {
-                  <p class="text-muted mb-0">
-                    No hay ningún enlace todavía. Añade el primero con el botón de arriba.
-                  </p>
-                }
-
-                <div formArrayName="redes"
-                     cdkDropList
-                     [cdkDropListDisabled]="!puedeEditar"
-                     (cdkDropListDropped)="soltarRed($event)">
-
-                  @for (red of redes.controls; track red; let i = $index) {
-                    <div class="pie-red" [formGroupName]="i" cdkDrag
-                         [class.pie-red--on]="ctrlRedActivo(i).value">
-
-                      <div class="pie-red__fantasma" *cdkDragPlaceholder></div>
-
-                      @if (puedeEditar) {
-                        <span class="pie-asa" cdkDragHandle title="Arrastra para cambiar el orden">
-                          <i class="fa-solid fa-grip-vertical"></i>
-                        </span>
-                      }
-
-                      <app-campoIconoTienda class="pie-red__icono"
-                        [formControlName]="'icono'">
-                      </app-campoIconoTienda>
-
-                      <app-campoTexto
-                        class="pie-red__nombre-campo"
-                        [control]="$any(controlRed(i).controls['nombre'])"
-                        label="NOMBRE"
-                        placeholder="Facebook"
-                        [maxLength]="40"
-                        [trimEspacios]="true">
-                      </app-campoTexto>
-
-                      <app-campoTexto
-                        class="pie-red__campo"
-                        [control]="$any(controlRed(i).controls['enlace'])"
-                        label="DIRECCIÓN"
-                        placeholder="https://www.facebook.com/tu-pagina"
-                        [maxLength]="250"
-                        [trimEspacios]="true">
-                      </app-campoTexto>
-
-                      <app-checkbox class="pie-red__switch palanca"
-                        [control]="ctrlRedActivo(i)"
-                        [label]="ctrlRedActivo(i).value ? 'Visible' : 'Oculta'"
-                        [id]="'ck-red-' + i">
-                      </app-checkbox>
-
-                      @if (puedeEditar) {
-                        <button type="button" class="btn btn-xs btn-borrar pie-red__quitar"
-                                title="Quitar este enlace"
-                                (click)="quitarRed(i)">
-                          <i class="fa fa-trash-can"></i>
-                        </button>
-                      }
-                    </div>
+                  @if (p.manda) {
+                    <span class="pie-chip pie-chip--si"><i class="fa fa-eye"></i> En la tienda ahora</span>
+                  } @else if (p.estado === 'programado') {
+                    <span class="pie-chip pie-chip--info"><i class="fa fa-clock"></i> Programado</span>
+                  } @else if (p.estado === 'terminado') {
+                    <span class="pie-chip pie-chip--aviso"><i class="fa fa-hourglass-end"></i> Terminado</span>
+                  } @else if (!p.activo) {
+                    <span class="pie-chip pie-chip--no"><i class="fa fa-eye-slash"></i> Apagado</span>
                   }
                 </div>
-              </form>
 
-              @if (puedeEditar) {
-                <div class="d-flex justify-content-end mt-3">
-                  <button type="button" class="btn btn-primary"
-                          [disabled]="guardando" (click)="guardarRedes()">
-                    <i class="fa fa-save"></i> {{ guardando ? 'Guardando…' : 'Guardar redes' }}
-                  </button>
+                <span class="pie-ficha__acciones" (click)="$event.stopPropagation()">
+                  @if (p.principal) {
+                    <!-- Cerrado con llave, no escondido: así se sabe que no es
+                         que falte el botón, es que ése no se toca -->
+                    <span class="pie-ficha__candado"
+                          title="El predeterminado no se apaga ni se borra: nombra predeterminado a otro primero">
+                      <i class="fa-solid fa-lock"></i>
+                    </span>
+                  } @else {
+                    @if (puedeEditar) {
+                      <button type="button" class="pie-ficha__palanca"
+                              [class.is-on]="p.activo"
+                              [title]="p.activo ? 'Encendido' : 'Apagado'"
+                              [disabled]="trabajando" (click)="alternarPie(p)">
+                        <i class="fa-solid" [ngClass]="p.activo ? 'fa-toggle-on' : 'fa-toggle-off'"></i>
+                      </button>
+                    }
+                    @if (puedeEliminar) {
+                      <button type="button" class="btn btn-xs btn-borrar" title="Borrar este pie"
+                              [disabled]="trabajando" (click)="borrarPie(p)">
+                        <i class="fa fa-trash-can"></i>
+                      </button>
+                    }
+                  }
+                </span>
+              </div>
+            } @empty {
+              <p class="text-muted small mb-0 px-2">Ningún pie con ese nombre.</p>
+            }
+          </div>
+        }
+      </aside>
+
+      <!-- ================= Y EL QUE SE ESTÁ EDITANDO ================= -->
+      <section class="pie-col pie-col--centro">
+
+        @if (!modelo) {
+          <p class="text-muted text-center py-5 mb-0">
+            <i class="fa-solid fa-hand-pointer fa-2x d-block mb-2"></i>
+            Elija un pie de la lista, o cree uno con <b>+</b>.
+          </p>
+        } @else {
+
+          <!-- ===== LA CABECERA: QUIÉN ES Y CUÁNDO SE VE ===== -->
+          <div class="pie-centro__cabecera">
+            <div class="pie-centro__quien" [formGroup]="datosForm">
+              <div class="pie-centro__nombre">
+                <!-- EL NOMBRE SE ESCRIBE DONDE SE LEE, como en el encabezado:
+                     es un título, no un formulario, y por eso lleva el lápiz.
+                     Sin él nadie prueba a pulsarlo. -->
+                <span class="pie-centro__editable">
+                  <input class="pie-centro__campo" formControlName="nombre" maxlength="60"
+                         placeholder="Ej.: Pie de Navidad"
+                         title="Pulsa para cambiarle el nombre"
+                         aria-label="Cómo se llama este pie aquí dentro">
+                  <i class="fa-solid fa-pen pie-centro__lapiz" aria-hidden="true"></i>
+                </span>
+
+                @if (modelo.principal) {
+                  <span class="pie-chip pie-chip--abre"><i class="fa-solid fa-star"></i> Predeterminado</span>
+                }
+                @if (modelo.manda) {
+                  <span class="pie-chip pie-chip--si"><i class="fa fa-eye"></i> En la tienda ahora</span>
+                } @else {
+                  <span class="pie-chip pie-chip--no">{{ textoEstado(modelo.estado) }}</span>
+                }
+                @if (hayCambios) {
+                  <span class="pie-chip pie-chip--aviso">
+                    <i class="fa fa-triangle-exclamation"></i> Cambios sin guardar
+                  </span>
+                }
+              </div>
+
+              <!-- LAS FECHAS, al lado del nombre: son de CUÁNDO manda este pie,
+                   y van con él. El predeterminado no las lleva —es el de
+                   reserva—, así que ahí se dice en vez de enseñarlas. -->
+              @if (modelo.principal) {
+                <p class="pie-centro__fechas-no">
+                  <i class="fa-solid fa-circle-info"></i>
+                  El predeterminado no lleva fechas: vale siempre, y por eso es
+                  el que sale cuando ninguna campaña está en fecha.
+                </p>
+              } @else {
+                <div class="pie-centro__fechas">
+                  <label for="pie-desde">Desde</label>
+                  <input id="pie-desde" type="datetime-local"
+                         class="form-control form-control-sm" formControlName="desde">
+                  <label for="pie-hasta">Hasta</label>
+                  <input id="pie-hasta" type="datetime-local"
+                         class="form-control form-control-sm" formControlName="hasta">
+                  <span class="pie-centro__pista" tabindex="0"
+                        title="Vacías, este pie vale siempre y gana el predeterminado. Con fechas se enciende y se apaga solo. El encendido y la estrella se cambian en la lista de la izquierda.">
+                    <i class="fa-solid fa-circle-info"></i>
+                    <span class="visually-hidden">
+                      Vacías vale siempre; con fechas se enciende y se apaga solo.
+                    </span>
+                  </span>
                 </div>
               }
-
             </div>
-          </ng-container>
-        </panel>
-      }
 
-      <!-- ================= COLUMNAS ================= -->
-      @if (pestana === 'columnas') {
-        <panel headerClass="bg-gray-800"
-               [title]="'Columnas del pie (' + columnas.length + ')'"
-               noButton="true" noBody="true" panelClass="mb-0"
-               icono="table-columns" fondoGris="true">
-
-          <div header class="panel-acciones">
-            @if (puedeCrear) {
-              <button type="button" class="btn btn-xs btn-outline-light"
-                      [disabled]="trabajando" (click)="nuevaColumna()">
-                <i class="fa fa-plus"></i> Nueva columna
+            <div class="pie-centro__botones">
+              <button type="button" class="btn btn-sm btn-white"
+                      [disabled]="guardando || !hayCambios" (click)="cargar()">
+                <i class="fa fa-rotate-left"></i> Descartar
               </button>
+              @if (puedeEditar) {
+                <button type="button" class="btn btn-sm btn-primary"
+                        [disabled]="guardando || !datosForm.dirty"
+                        title="Guarda el nombre y las fechas; lo de las pestañas tiene su propio botón"
+                        (click)="guardarDatos()">
+                  <i class="fa fa-save"></i> {{ guardando ? 'Guardando…' : 'Guardar datos' }}
+                </button>
+              }
+            </div>
+          </div>
+
+          <!-- ===== LA VISTA PREVIA =====
+               SIEMPRE ARRIBA y no en una pestaña: aquí la previa no es el
+               editor sino la comprobación de lo que se toca abajo, así que
+               esconderla al cambiar de pestaña sería esconder justo lo que hay
+               que mirar. Se puede plegar, para cuando la columna queda corta. -->
+          <div class="pie-previa">
+            <div class="pie-previa__barra">
+              <button type="button" class="pie-previa__plegar"
+                      [title]="previaPlegada ? 'Ver la vista previa' : 'Plegar la vista previa'"
+                      (click)="previaPlegada = !previaPlegada">
+                <i class="fa-solid" [ngClass]="previaPlegada ? 'fa-chevron-right' : 'fa-chevron-down'"></i>
+                <span>Vista previa</span>
+              </button>
+
+              <span class="pie-previa__ayuda">
+                Así se verá en la tienda. Lo de <b>Marca</b>, <b>Colores</b> y
+                <b>Derechos</b> se dibuja mientras se escribe; las columnas y
+                los elementos, al guardarse.
+              </span>
+
+              <label class="pie-previa__ocultos" title="Enseñar también lo que no se vería, rayado">
+                <input type="checkbox" class="form-check-input"
+                       [(ngModel)]="verOcultos" [ngModelOptions]="{ standalone: true }">
+                Ver ocultos
+              </label>
+            </div>
+
+            @if (!previaPlegada) {
+              <app-vista-pie [pie]="vista" [verOcultos]="verOcultos" />
             }
           </div>
 
-          <ng-container outsideBody>
-            <div class="form-card__body">
+          <!-- ===== LAS PESTAÑAS ===== -->
+          <app-tab-panel
+            [pestanas]="pestanas"
+            [activa]="pestana"
+            [conPanel]="true"
+            (cambiada)="pestana = $any($event)">
 
-              <!-- El texto va dentro de UN <span>: `.campo-hint` es flex, así
-                   que cada trozo suelto sería un item distinto -->
-              <p class="campo-hint">
-                <i class="fa-solid fa-circle-info"></i>
-                <span>
-                  Se arrastra para cambiar el orden y se guarda solo. El título
-                  de la columna no es un enlace; todo lo de dentro sí necesita
-                  su dirección. Con el lápiz
-                  <i class="fa fa-pen"></i> de una columna también se le pone
-                  una <b>imagen</b>, que sale en la tienda en vez de sus
-                  enlaces.
-                </span>
-              </p>
+            <!-- ================= MARCA Y REDES ================= -->
+            @if (pestana === 'marca') {
+              <panel headerClass="bg-gray-800"
+                     [title]="'Caja de marca y redes (' + redes.length + ')'" noButton="true"
+                     noBody="true" panelClass="mb-0" icono="share-nodes" fondoGris="true">
 
-              @if (columnas.length === 0) {
-                <p class="text-muted mb-0">El pie no tiene columnas todavía.</p>
-              }
+                @if (puedeEditar) {
+                  <div header class="panel-acciones">
+                    <div class="btn-group btn-group-sm" ngbDropdown placement="bottom-end">
+                      <button type="button" class="btn btn-xs btn-outline-light" ngbDropdownToggle>
+                        <i class="fa fa-plus"></i> Añadir
+                      </button>
+                      <div ngbDropdownMenu class="pie-red-menu">
+                        @for (s of sugeridas; track s.icono) {
+                          <button type="button" ngbDropdownItem (click)="anadirRed(s)">
+                            <app-iconoTienda class="pie-red-menu__dibujo" [nombre]="s.icono" />
+                            {{ s.nombre }}
+                          </button>
+                        }
+                        <div class="dropdown-divider"></div>
+                        <button type="button" ngbDropdownItem (click)="anadirRed()">
+                          <i class="fa fa-pen-to-square fa-fw"></i> Otro…
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                }
 
-              <ng-container [ngTemplateOutlet]="bloqueColumnas"
-                            [ngTemplateOutletContext]="{ lista: columnas, zona: 'arriba' }" />
+                <ng-container outsideBody>
+                  <div class="form-card__body">
 
-            </div>
-          </ng-container>
-        </panel>
-      }
+                    <!-- El texto va dentro de UN <span>: `.campo-hint` es flex,
+                         así que cada trozo suelto sería un item distinto -->
+                    <p class="campo-hint">
+                      <i class="fa-solid fa-circle-info"></i>
+                      <span>
+                        Es el primer bloque del pie: el <b>título</b>, una
+                        <b>descripción</b> corta y los iconos de las redes. No es
+                        una columna —tiene su propio sitio en la tienda—, y por
+                        eso las redes no son una «franja de iconos». Una fila
+                        <b>apagada</b> puede quedarse a medias; encendida se le
+                        pide todo, porque va a salir.
+                      </span>
+                    </p>
 
+                    <form [formGroup]="form" novalidate>
 
-      <!-- ================= LA FRANJA DE ABAJO =================
-           Lo que va debajo de las columnas y encima del borde del pie. Hasta
-           el 08/11/2026 eran dos galerías de medios de pago escritas en el
-           código de la tienda, y no había forma de tocarlas desde aquí. -->
-      @if (pestana === 'abajo') {
+                      <div class="pie-titulo-redes">
+                        <div class="pie-titulo-redes__campos">
+                          <app-campoTexto
+                            class="pie-titulo-redes__texto"
+                            [control]="$any(form.controls['titulo_redes'])"
+                            label="TÍTULO DE LA SECCIÓN"
+                            placeholder="Síguenos"
+                            [maxLength]="60"
+                            [trimEspacios]="true">
+                          </app-campoTexto>
 
-        <!-- ---------- Los derechos reservados ---------- -->
-        <panel headerClass="bg-gray-800"
-               title="Derechos reservados"
-               noButton="true" noBody="true" panelClass="mb-3"
-               icono="editar" fondoGris="true">
+                          <app-campoNumeroEntero
+                            class="pie-titulo-redes__tamano"
+                            [control]="ctrlTamano"
+                            label="TAMAÑO (px)"
+                            placeholder="16"
+                            [maxLength]="2">
+                          </app-campoNumeroEntero>
 
-          <ng-container outsideBody>
-            <div class="form-card__body">
-              <form [formGroup]="formDerechos" novalidate>
-                <div class="row g-3">
+                          <app-campoColor class="pie-titulo-redes__color"
+                                          idCampo="color-titulo-redes"
+                                          [valor]="colorTitulo"
+                                          [propio]="hayColorTitulo"
+                                          porDefecto="El del pie"
+                                          etiqueta="COLOR"
+                                          [paleta]="paleta"
+                                          [deshabilitado]="!puedeEditar"
+                                          [apilado]="true"
+                                          (cambia)="ponerColorTitulo($event)" />
+                        </div>
 
-                  <div class="col-12 col-lg-6">
-                    <app-campoTexto
-                      [control]="$any(formDerechos.controls['texto'])"
-                      label="LA LÍNEA DE ABAJO DEL TODO"
-                      placeholder="Todos los derechos reservados Almacenes España © {anio}"
-                      [maxLength]="200"
-                      [trimEspacios]="true">
-                    </app-campoTexto>
+                        <div class="pie-titulo-redes__letra">
+                          <span class="pie-titulo-redes__etiqueta">LETRA DEL TÍTULO</span>
+                          <div class="btn-group btn-group-sm">
+                            <button type="button" class="btn"
+                                    [ngClass]="!ctrlFuente.value ? 'btn-primary' : 'btn-white'"
+                                    [disabled]="!puedeEditar"
+                                    (click)="ponerFuente(null)">
+                              La del pie
+                            </button>
+                            @for (f of fuentes; track f.id) {
+                              <button type="button" class="btn"
+                                      [ngClass]="ctrlFuente.value === f.id ? 'btn-primary' : 'btn-white'"
+                                      [style.font-family]="f.css"
+                                      [disabled]="!puedeEditar"
+                                      (click)="ponerFuente(f.id)">
+                                {{ f.nombre }}
+                              </button>
+                            }
+                          </div>
+                        </div>
+                      </div>
+
+                      <!-- La descripción: el texto corto de debajo del título -->
+                      <div class="mt-3">
+                        <app-campoTexto
+                          [control]="$any(form.controls['descripcion'])"
+                          label="DESCRIPCIÓN (OPCIONAL)"
+                          placeholder="Tu tienda de confianza desde 1998."
+                          [maxLength]="500"
+                          [trimEspacios]="true">
+                        </app-campoTexto>
+                        <p class="campo-hint">
+                          <i class="fa-solid fa-circle-info"></i>
+                          <span>Sale debajo del título y encima de los iconos.</span>
+                        </p>
+                      </div>
+
+                      <!-- ---------- Los enlaces de las redes ---------- -->
+                      @if (redes.length === 0) {
+                        <p class="text-muted mb-0">
+                          No hay ningún enlace todavía. Añade el primero con el botón de arriba.
+                        </p>
+                      }
+
+                      <div formArrayName="redes"
+                           cdkDropList
+                           [cdkDropListDisabled]="!puedeEditar"
+                           (cdkDropListDropped)="soltarRed($event)">
+
+                        @for (red of redes.controls; track red; let i = $index) {
+                          <div class="pie-red" [formGroupName]="i" cdkDrag
+                               [class.pie-red--on]="ctrlRedActivo(i).value">
+
+                            <div class="pie-red__fantasma" *cdkDragPlaceholder></div>
+
+                            @if (puedeEditar) {
+                              <span class="pie-asa" cdkDragHandle
+                                    title="Arrastra para cambiar el orden">
+                                <i class="fa-solid fa-grip-vertical"></i>
+                              </span>
+                            }
+
+                            <app-campoIconoTienda class="pie-red__icono"
+                              [formControlName]="'icono'">
+                            </app-campoIconoTienda>
+
+                            <app-campoTexto
+                              class="pie-red__nombre-campo"
+                              [control]="$any(controlRed(i).controls['nombre'])"
+                              label="NOMBRE"
+                              placeholder="Facebook"
+                              [maxLength]="40"
+                              [trimEspacios]="true">
+                            </app-campoTexto>
+
+                            <app-campoTexto
+                              class="pie-red__campo"
+                              [control]="$any(controlRed(i).controls['enlace'])"
+                              label="DIRECCIÓN"
+                              placeholder="https://www.facebook.com/tu-pagina"
+                              [maxLength]="250"
+                              [trimEspacios]="true">
+                            </app-campoTexto>
+
+                            <app-checkbox class="pie-red__switch palanca"
+                              [control]="ctrlRedActivo(i)"
+                              [label]="ctrlRedActivo(i).value ? 'Visible' : 'Oculta'"
+                              [id]="'ck-red-' + i">
+                            </app-checkbox>
+
+                            @if (puedeEditar) {
+                              <button type="button" class="btn btn-xs btn-borrar pie-red__quitar"
+                                      title="Quitar este enlace" (click)="quitarRed(i)">
+                                <i class="fa fa-trash-can"></i>
+                              </button>
+                            }
+                          </div>
+                        }
+                      </div>
+                    </form>
+
+                    @if (puedeEditar) {
+                      <div class="d-flex justify-content-end mt-3">
+                        <button type="button" class="btn btn-primary"
+                                [disabled]="guardando" (click)="guardarMarca()">
+                          <i class="fa fa-save"></i> {{ guardando ? 'Guardando…' : 'Guardar marca y redes' }}
+                        </button>
+                      </div>
+                    }
+                  </div>
+                </ng-container>
+              </panel>
+            }
+
+            <!-- ================= COLORES Y LETRA ================= -->
+            @if (pestana === 'colores') {
+              <panel headerClass="bg-gray-800"
+                     [title]="'Colores y letra (' + coloresPuestos + ' de ' + camposColor.length + ' elegidos)'"
+                     noButton="true" noBody="true" panelClass="mb-0"
+                     icono="palette" fondoGris="true">
+
+                <ng-container outsideBody>
+                  <div class="form-card__body">
 
                     <p class="campo-hint">
                       <i class="fa-solid fa-circle-info"></i>
                       <span>
-                        Donde escribas <code>&#123;anio&#125;</code> la tienda pone el año que
-                        sea, así que no hay que volver cada enero a corregirlo.
+                        Lo que <b>no se toque</b> lo pone la tienda. No es lo
+                        mismo que ponerlo en blanco: lo que se deja sin elegir
+                        sigue al diseño cuando el diseño cambie, y lo escrito a
+                        mano se queda clavado en el color de hoy. Mira arriba
+                        cómo va quedando.
                       </span>
                     </p>
+
+                    <div class="pie-colores">
+                      @for (c of camposColor; track c.campo) {
+                        <div class="pie-colores__uno">
+                          <app-campoColor
+                            [idCampo]="'color-pie-' + c.campo"
+                            [valor]="valorColor(c.campo)"
+                            [propio]="hayColor(c.campo)"
+                            porDefecto="El de la tienda"
+                            [etiqueta]="c.etiqueta"
+                            [paleta]="paleta"
+                            [deshabilitado]="!puedeEditar"
+                            [apilado]="true"
+                            (cambia)="ponerColor(c.campo, $event)" />
+                          <small class="pie-colores__ayuda">{{ c.ayuda }}</small>
+                        </div>
+                      }
+                    </div>
+
+                    <!-- La letra de TODO el pie -->
+                    <div class="pie-letra mt-3">
+                      <span class="pie-titulo-redes__etiqueta">LETRA DEL PIE</span>
+                      <div class="btn-group btn-group-sm flex-wrap">
+                        <button type="button" class="btn"
+                                [ngClass]="!ctrlLetraPie.value ? 'btn-primary' : 'btn-white'"
+                                [disabled]="!puedeEditar"
+                                (click)="ponerLetraPie(null)">
+                          La de la tienda
+                        </button>
+                        @for (f of fuentes; track f.id) {
+                          <button type="button" class="btn"
+                                  [ngClass]="ctrlLetraPie.value === f.id ? 'btn-primary' : 'btn-white'"
+                                  [style.font-family]="f.css"
+                                  [disabled]="!puedeEditar"
+                                  (click)="ponerLetraPie(f.id)">
+                            {{ f.nombre }}
+                          </button>
+                        }
+                      </div>
+                      <p class="campo-hint">
+                        <i class="fa-solid fa-circle-info"></i>
+                        <span>
+                          Son las letras que la tienda <b>ya carga</b>. Elegir
+                          una que no esté sería pedirle al navegador del cliente
+                          algo que nadie le ha mandado, y saldría la que tuviera
+                          a mano.
+                        </span>
+                      </p>
+                    </div>
+
+                    @if (puedeEditar) {
+                      <div class="d-flex justify-content-end mt-3">
+                        <button type="button" class="btn btn-primary"
+                                [disabled]="guardando" (click)="guardarColores()">
+                          <i class="fa fa-save"></i> {{ guardando ? 'Guardando…' : 'Guardar colores y letra' }}
+                        </button>
+                      </div>
+                    }
                   </div>
+                </ng-container>
+              </panel>
+            }
 
-                  <div class="col-12 col-lg-3">
-                    <app-campoTexto
-                      [control]="$any(formDerechos.controls['enlace_texto'])"
-                      label="ENLACE DE LA DERECHA (TEXTO)"
-                      placeholder="Términos y condiciones"
-                      [maxLength]="60"
-                      [trimEspacios]="true">
-                    </app-campoTexto>
-                  </div>
+            <!-- ================= COLUMNAS ================= -->
+            @if (pestana === 'columnas') {
+              <panel headerClass="bg-gray-800"
+                     [title]="'Columnas del pie (' + columnasArriba.length + ' de ' + topes.columnas + ')'"
+                     noButton="true" noBody="true" panelClass="mb-0"
+                     icono="table-columns" fondoGris="true">
 
-                  <div class="col-12 col-lg-3">
-                    <app-campoTexto
-                      [control]="$any(formDerechos.controls['enlace'])"
-                      label="Y A DÓNDE LLEVA"
-                      placeholder="/paginas/terminos-y-condiciones"
-                      [maxLength]="250"
-                      [trimEspacios]="true">
-                    </app-campoTexto>
-
-                    <p class="campo-hint mb-0">
-                      <i class="fa-solid fa-circle-info"></i>
-                      <span>Sin los dos, a la derecha no sale nada.</span>
-                    </p>
-                  </div>
-
+                <div header class="panel-acciones">
+                  @if (puedeCrear) {
+                    <button type="button" class="btn btn-xs btn-outline-light"
+                            [disabled]="trabajando || columnasArriba.length >= topes.columnas"
+                            (click)="nuevaColumna('arriba')">
+                      <i class="fa fa-plus"></i> Nueva columna
+                    </button>
+                  }
                 </div>
-              </form>
-            </div>
-          </ng-container>
 
-          <ng-container footer>
-            @if (puedeEditar) {
-              <button type="button" class="btn btn-primary"
-                      [disabled]="guardando || trabajando" (click)="guardarDerechos()">
-                <i class="fa fa-save"></i> {{ guardando ? 'Guardando…' : 'Guardar' }}
-              </button>
+                <ng-container outsideBody>
+                  <div class="form-card__body">
+                    <p class="campo-hint">
+                      <i class="fa-solid fa-circle-info"></i>
+                      <span>
+                        Todo se guarda <b>al momento</b>. Se arrastra por el asa
+                        para cambiar el orden, y un elemento se puede llevar
+                        <b>a otra columna</b> con sus sub-enlaces. Dentro de una
+                        columna caben enlaces, párrafos, imágenes y franjas de
+                        iconos; los enlaces admiten sub-enlaces hasta
+                        {{ topes.niveles }} niveles.
+                      </span>
+                    </p>
+
+                    @if (columnasArriba.length === 0) {
+                      <p class="text-muted mb-0">
+                        El pie no tiene columnas todavía. Añade la primera con el botón de arriba.
+                      </p>
+                    }
+
+                    <ng-container [ngTemplateOutlet]="bloqueColumnas"
+                                  [ngTemplateOutletContext]="{ lista: columnasArriba, zona: 'arriba' }" />
+                  </div>
+                </ng-container>
+              </panel>
             }
-          </ng-container>
-        </panel>
 
-        <!-- ---------- Las columnas de la franja ---------- -->
-        <panel headerClass="bg-gray-800"
-               [title]="'Columnas de la franja (' + columnasAbajo.length + ')'"
-               noButton="true" noBody="true" panelClass="mb-0"
-               icono="table-columns" fondoGris="true">
+            <!-- ================= LA FRANJA DE ABAJO ================= -->
+            @if (pestana === 'abajo') {
+              <panel headerClass="bg-gray-800"
+                     [title]="'Columnas de la franja (' + columnasAbajo.length + ' de ' + topes.columnas + ')'"
+                     noButton="true" noBody="true" panelClass="mb-0"
+                     icono="table-columns" fondoGris="true">
 
-          <div header class="panel-acciones">
-            @if (puedeCrear) {
-              <button type="button" class="btn btn-xs btn-outline-light"
-                      [disabled]="trabajando" (click)="nuevaColumna('abajo')">
-                <i class="fa fa-plus"></i> Nueva columna
-              </button>
+                <div header class="panel-acciones">
+                  @if (puedeCrear) {
+                    <button type="button" class="btn btn-xs btn-outline-light"
+                            [disabled]="trabajando || columnasAbajo.length >= topes.columnas"
+                            (click)="nuevaColumna('abajo')">
+                      <i class="fa fa-plus"></i> Nueva columna
+                    </button>
+                  }
+                </div>
+
+                <ng-container outsideBody>
+                  <div class="form-card__body">
+                    <p class="campo-hint">
+                      <i class="fa-solid fa-circle-info"></i>
+                      <span>
+                        Son columnas iguales que las de la pestaña
+                        <b>Columnas</b>, pero salen en la franja de abajo,
+                        encima de los derechos. Ahí los enlaces van <b>en
+                        fila</b> y no uno debajo de otro, que es una franja ancha
+                        y baja. Es donde van los medios de pago y los sellos.
+                        Sin columnas, la franja no se pinta.
+                        <b>El ancho no se usa en esta franja</b>: aquí las
+                        columnas se ponen una al lado de otra y cada una ocupa
+                        lo que necesita.
+                      </span>
+                    </p>
+
+                    @if (columnasAbajo.length === 0) {
+                      <p class="text-muted mb-0">La franja de abajo está vacía.</p>
+                    }
+
+                    <ng-container [ngTemplateOutlet]="bloqueColumnas"
+                                  [ngTemplateOutletContext]="{ lista: columnasAbajo, zona: 'abajo' }" />
+                  </div>
+                </ng-container>
+              </panel>
             }
-          </div>
 
-          <ng-container outsideBody>
-            <div class="form-card__body">
+            <!-- ================= LOS DERECHOS ================= -->
+            @if (pestana === 'derechos') {
+              <panel headerClass="bg-gray-800" title="Derechos reservados"
+                     noButton="true" noBody="true" panelClass="mb-0"
+                     icono="copyright" fondoGris="true">
 
-              <p class="campo-hint">
-                <i class="fa-solid fa-circle-info"></i>
-                <span>
-                  Son columnas iguales que las de la pestaña <b>Columnas</b>, pero
-                  salen en la franja de abajo, encima de los derechos. Ahí los
-                  enlaces van <b>en fila</b> y no uno debajo de otro, que es una
-                  franja ancha y baja. Sin columnas, la franja no se pinta.
-                </span>
-              </p>
+                <div header class="panel-acciones">
+                  @if (puedeCrear) {
+                    <button type="button" class="btn btn-xs btn-outline-light"
+                            [disabled]="trabajando || derechos.length >= topes.derechos"
+                            (click)="nuevoDerecho()">
+                      <i class="fa fa-plus"></i> Enlace
+                    </button>
+                  }
+                </div>
 
-              @if (columnasAbajo.length === 0) {
-                <p class="text-muted mb-0">La franja de abajo está vacía.</p>
-              }
+                <ng-container outsideBody>
+                  <div class="form-card__body">
 
-              <ng-container [ngTemplateOutlet]="bloqueColumnas"
-                            [ngTemplateOutletContext]="{ lista: columnasAbajo, zona: 'abajo' }" />
+                    <form [formGroup]="derechosForm" novalidate>
+                      <div class="row g-3">
+                        <div class="col-12 col-lg-8">
+                          <app-campoTexto
+                            [control]="$any(derechosForm.controls['texto'])"
+                            label="LA LÍNEA DE ABAJO DEL TODO"
+                            placeholder="Todos los derechos reservados © {anio}"
+                            [maxLength]="200"
+                            [trimEspacios]="true">
+                          </app-campoTexto>
+                          <p class="campo-hint">
+                            <i class="fa-solid fa-circle-info"></i>
+                            <span>
+                              Donde escribas <code>&#123;anio&#125;</code> la
+                              tienda pone el año que sea, así que no hay que
+                              volver cada enero a corregirlo.
+                            </span>
+                          </p>
+                        </div>
 
-            </div>
-          </ng-container>
-        </panel>
-      }
-    </app-tab-panel>
+                        <div class="col-12 col-lg-4 d-flex align-items-center">
+                          <app-checkbox class="palanca"
+                            [control]="$any(derechosForm.controls['activo'])"
+                            [label]="derechosForm.controls['activo'].value
+                                      ? 'La franja se ve' : 'Franja oculta'"
+                            [id]="'ck-pie-derechos-activo'">
+                          </app-checkbox>
+                        </div>
+                      </div>
+                    </form>
+
+                    @if (puedeEditar) {
+                      <div class="d-flex justify-content-end mb-3">
+                        <button type="button" class="btn btn-primary"
+                                [disabled]="guardando" (click)="guardarDerechos()">
+                          <i class="fa fa-save"></i> {{ guardando ? 'Guardando…' : 'Guardar el texto' }}
+                        </button>
+                      </div>
+                    }
+
+                    <!-- ---------- Los enlaces de la derecha ---------- -->
+                    <label class="seccion-rotulo">
+                      ENLACES DE LA DERECHA <span>{{ derechos.length }} de {{ topes.derechos }}</span>
+                    </label>
+
+                    <p class="campo-hint">
+                      <i class="fa-solid fa-circle-info"></i>
+                      <span>
+                        Salen a la derecha de esa línea: «Términos»,
+                        «Privacidad», «Escríbenos». Se guardan al momento, como
+                        las columnas, y admiten fechas.
+                      </span>
+                    </p>
+
+                    <div cdkDropList [cdkDropListData]="derechos"
+                         [cdkDropListDisabled]="!puedeEditar || trabajando"
+                         (cdkDropListDropped)="soltarDerecho($event)">
+                      @for (e of derechos; track e.id) {
+                        <div class="pie-elemento" cdkDrag [cdkDragData]="e">
+                          <div class="pie-columna__fantasma" *cdkDragPlaceholder></div>
+                          <ng-container [ngTemplateOutlet]="filaElemento"
+                                        [ngTemplateOutletContext]="{ e: e, sinSub: true }" />
+                        </div>
+                      } @empty {
+                        <p class="text-muted mb-0">
+                          Sin enlaces: la franja enseña sólo el texto.
+                        </p>
+                      }
+                    </div>
+                  </div>
+                </ng-container>
+              </panel>
+            }
+          </app-tab-panel>
+        }
+      </section>
+    </div>
   }
 </panel>
 
 
-<!-- ===== Una franja de columnas =====
-     Lo usan las dos pestañas: «Columnas» con las de arriba y «Franja de abajo»
-     con las suyas. Es el MISMO bloque porque es la misma columna; lo único que
-     cambia es la lista que recorre y la zona que se manda al reordenar. -->
+<!-- ============================================================
+     UNA FRANJA DE COLUMNAS
+
+     Lo usan las dos pestañas: «Columnas» con las de arriba y
+     «Franja de abajo» con las suyas. Es el MISMO bloque porque es
+     la misma columna; lo único que cambia es la lista que recorre
+     y la zona que se manda al reordenar.
+     ============================================================ -->
 <ng-template #bloqueColumnas let-lista="lista" let-zona="zona">
-              <div cdkDropList [cdkDropListData]="lista"
-                   [cdkDropListDisabled]="!puedeEditar || trabajando"
-                   (cdkDropListDropped)="soltarColumna($event, zona)">
+  <div cdkDropList [cdkDropListData]="lista"
+       [cdkDropListDisabled]="!puedeEditar || trabajando"
+       (cdkDropListDropped)="soltarColumna($event, zona)">
 
-                @for (columna of lista; track columna.id) {
-                  <div class="pie-columna" cdkDrag>
+    @for (c of lista; track c.columna.id) {
+      <div class="pie-columna" cdkDrag>
 
-                    <div class="pie-columna__fantasma" *cdkDragPlaceholder></div>
+        <div class="pie-columna__fantasma" *cdkDragPlaceholder></div>
 
-                    <div class="pie-columna__cabecera"
-                         [class.pie-columna__cabecera--oculta]="!columna.activo">
-                      @if (puedeEditar) {
-                        <span class="pie-asa" cdkDragHandle title="Arrastra para cambiar el orden">
-                          <i class="fa-solid fa-grip-vertical"></i>
-                        </span>
-                      }
+        <div class="pie-columna__cabecera"
+             [class.pie-columna__cabecera--oculta]="!c.columna.activo">
+          @if (puedeEditar) {
+            <span class="pie-asa" cdkDragHandle title="Arrastra para cambiar el orden">
+              <i class="fa-solid fa-grip-vertical"></i>
+            </span>
+          }
 
-                      <i class="fa-solid fa-table-columns pie-columna__icono"></i>
-                      <span class="pie-columna__titulo">{{ columna.titulo }}</span>
-                      <span class="pie-columna__cuenta">{{ columna.enlaces.length }}</span>
+          <i class="fa-solid fa-table-columns pie-columna__icono"></i>
+          <span class="pie-columna__titulo">{{ c.columna.titulo }}</span>
+          <span class="pie-columna__cuenta">{{ c.arbol.length }}</span>
 
-                      <!-- Con imagen, la columna enseña la imagen y NO sus
-                           enlaces: hay que poder verlo sin abrirla, porque los
-                           enlaces de debajo siguen estando y no se ven en la
-                           tienda -->
-                      @if (columna.imagen?.url) {
-                        <span class="chip chip-muted"
-                              title="Enseña esta imagen en vez de sus enlaces">
-                          <i class="fa-solid fa-image"></i> Con imagen
-                        </span>
-                      }
+          <span class="chip chip-muted" [title]="'Ancho: ' + c.columna.ancho">
+            <i class="fa-solid fa-arrows-left-right"></i> {{ c.columna.ancho }}
+          </span>
 
-                      @if (!columna.activo) {
-                        <span class="chip chip-muted"><i class="fa-solid fa-eye-slash"></i> Oculta</span>
-                      }
+          <!-- Con imagen, la columna enseña la imagen y NO lo de dentro: hay
+               que poder verlo sin abrirla, porque lo de debajo sigue estando
+               y no se ve en la tienda -->
+          @if (c.columna.imagen?.url) {
+            <span class="chip chip-muted" title="Enseña esta imagen en vez de su contenido">
+              <i class="fa-solid fa-image"></i> Con imagen
+            </span>
+          }
 
-                      <span class="pie-columna__botones">
-                        @if (puedeCrear) {
-                          <button type="button" class="btn btn-xs btn-ver"
-                                  title="Añadir un enlace a esta columna"
-                                  [disabled]="trabajando" (click)="nuevoEnlace(columna)">
-                            <i class="fa fa-plus"></i>
-                          </button>
-                        }
-                        @if (puedeEditar) {
-                          <button type="button" class="btn btn-xs btn-editar"
-                                  title="El título y la imagen de la columna"
-                                  (click)="editarColumna(columna)">
-                            <i class="fa fa-pen"></i>
-                          </button>
-                        }
-                        @if (puedeEliminar) {
-                          <button type="button" class="btn btn-xs btn-borrar"
-                                  title="Enviar la columna a la papelera"
-                                  [disabled]="trabajando" (click)="borrarColumna(columna)">
-                            <i class="fa fa-trash"></i>
-                          </button>
-                        }
-                      </span>
-                    </div>
+          @if (!c.columna.activo) {
+            <span class="chip chip-muted"><i class="fa-solid fa-eye-slash"></i> Oculta</span>
+          }
 
-                    @if (columna.enlaces.length === 0) {
-                      <p class="pie-columna__vacia">
-                        <i class="fa-solid fa-circle-info me-1"></i> Columna vacía.
-                      </p>
-                    }
+          <span class="pie-columna__botones">
+            @if (puedeCrear) {
+              <div class="btn-group btn-group-sm" ngbDropdown placement="bottom-end">
+                <button type="button" class="btn btn-xs btn-ver" ngbDropdownToggle
+                        title="Añadir algo a esta columna" [disabled]="trabajando">
+                  <i class="fa fa-plus"></i>
+                </button>
+                <div ngbDropdownMenu>
+                  @for (t of tipos; track t.id) {
+                    <button type="button" ngbDropdownItem
+                            (click)="nuevoElemento(c.columna, t.id)">
+                      <i class="fa-fw me-1" [ngClass]="t.icono"></i> {{ t.nombre }}
+                    </button>
+                  }
+                </div>
+              </div>
+            }
+            @if (puedeEditar) {
+              <button type="button" class="btn btn-xs btn-editar"
+                      title="El título, el ancho y la imagen de la columna"
+                      (click)="editarColumna(c.columna)">
+                <i class="fa fa-pen"></i>
+              </button>
+              <button type="button" class="btn btn-xs btn-ver"
+                      title="Quién tocó esta columna"
+                      (click)="verAuditoria('pie_columnas', c.columna.id)">
+                <i class="fa fa-clock-rotate-left"></i>
+              </button>
+            }
+            @if (puedeEliminar) {
+              <button type="button" class="btn btn-xs btn-borrar"
+                      title="Enviar la columna a la papelera"
+                      [disabled]="trabajando" (click)="borrarColumna(c.columna)">
+                <i class="fa fa-trash"></i>
+              </button>
+            }
+          </span>
+        </div>
 
-                    <div cdkDropList [cdkDropListData]="columna.enlaces"
-                         [cdkDropListDisabled]="!puedeEditar || trabajando"
-                         (cdkDropListDropped)="soltarEnlace(columna, $event)">
+        @if (c.arbol.length === 0) {
+          <p class="pie-columna__vacia">
+            <i class="fa-solid fa-circle-info me-1"></i>
+            Columna vacía: en la tienda sale sólo su título.
+          </p>
+        }
 
-                      @for (enlace of columna.enlaces; track enlace.id) {
-                        <div class="pie-enlace" [class.pie-enlace--oculto]="!enlace.activo" cdkDrag>
+        <!-- LOS ELEMENTOS DE PRIMER NIVEL. La lista está CONECTADA con las de
+             las demás columnas: así un elemento se arrastra de una a otra. -->
+        <div cdkDropList
+             [id]="'pie-col-' + c.columna.id"
+             [cdkDropListData]="c.arbol"
+             [cdkDropListConnectedTo]="listasConectadas"
+             [cdkDropListDisabled]="!puedeEditar || trabajando"
+             (cdkDropListDropped)="soltarElemento($event, c.columna.id)">
 
-                          <div class="pie-columna__fantasma" *cdkDragPlaceholder></div>
+          @for (e of c.arbol; track e.id) {
+            <div class="pie-elemento" cdkDrag [cdkDragData]="e">
+              <div class="pie-columna__fantasma" *cdkDragPlaceholder></div>
 
-                          @if (puedeEditar) {
-                            <span class="pie-asa" cdkDragHandle title="Arrastra para cambiar el orden">
-                              <i class="fa-solid fa-grip-vertical"></i>
-                            </span>
+              <ng-container [ngTemplateOutlet]="filaElemento"
+                            [ngTemplateOutletContext]="{ e: e }" />
+
+              <!-- Los sub-enlaces, dentro de su padre -->
+              @if (e.arbol.length) {
+                <div class="pie-subs" cdkDropList [cdkDropListData]="e.arbol"
+                     [cdkDropListDisabled]="!puedeEditar || trabajando"
+                     (cdkDropListDropped)="soltarSubenlace($event)">
+                  @for (h of e.arbol; track h.id) {
+                    <div class="pie-elemento pie-elemento--sub" cdkDrag [cdkDragData]="h">
+                      <div class="pie-columna__fantasma" *cdkDragPlaceholder></div>
+                      <ng-container [ngTemplateOutlet]="filaElemento"
+                                    [ngTemplateOutletContext]="{ e: h }" />
+
+                      <!-- Y el tercer nivel -->
+                      @if (h.arbol.length) {
+                        <div class="pie-subs" cdkDropList [cdkDropListData]="h.arbol"
+                             [cdkDropListDisabled]="!puedeEditar || trabajando"
+                             (cdkDropListDropped)="soltarSubenlace($event)">
+                          @for (n of h.arbol; track n.id) {
+                            <div class="pie-elemento pie-elemento--sub" cdkDrag [cdkDragData]="n">
+                              <div class="pie-columna__fantasma" *cdkDragPlaceholder></div>
+                              <ng-container [ngTemplateOutlet]="filaElemento"
+                                            [ngTemplateOutletContext]="{ e: n, sinSub: true }" />
+                            </div>
                           }
-
-                          <i class="fa-solid fa-link pie-enlace__icono"></i>
-
-                          <span class="pie-enlace__texto">
-                            {{ enlace.texto }}
-                            <code class="pie-enlace__destino">{{ enlace.enlace }}</code>
-                          </span>
-
-                          @if (!enlace.activo) {
-                            <span class="chip chip-muted"><i class="fa-solid fa-eye-slash"></i> Oculto</span>
-                          }
-                          <!-- Apagado desde la OTRA punta: el enlace está encendido, pero
-                               la página a la que lleva no se puede ver, así que la tienda
-                               no lo saca. Se dice aquí para no tener que adivinarlo. -->
-                          @if (enlace.pagina_oculta) {
-                            <span class="chip chip-aviso"
-                                  title="Mientras la página esté oculta, este enlace no sale en la tienda">
-                              <i class="fa-solid fa-triangle-exclamation"></i> Su página está oculta
-                            </span>
-                          }
-
-                          <span class="pie-columna__botones">
-                            @if (puedeEditar) {
-                              <button type="button" class="btn btn-xs btn-editar"
-                                      title="Modificar" (click)="editarEnlace(enlace)">
-                                <i class="fa fa-pen"></i>
-                              </button>
-                            }
-                            @if (puedeEliminar) {
-                              <button type="button" class="btn btn-xs btn-borrar"
-                                      title="Enviar a la papelera"
-                                      [disabled]="trabajando" (click)="borrarEnlace(enlace)">
-                                <i class="fa fa-trash"></i>
-                              </button>
-                            }
-                          </span>
                         </div>
                       }
                     </div>
-                  </div>
-                }
-              </div>
+                  }
+                </div>
+              }
+            </div>
+          }
+        </div>
+      </div>
+    }
+  </div>
+</ng-template>
+
+
+<!-- ============================================================
+     LA FILA DE UN ELEMENTO
+
+     La misma para los cuatro tipos y para los tres niveles: lo que
+     cambia es el dibujo del tipo y lo que dice debajo, que lo
+     resuelve `detalleElemento`. `sinSub` esconde el botón de
+     añadir sub-enlace donde no cabe otro nivel.
+     ============================================================ -->
+<ng-template #filaElemento let-e="e" let-sinSub="sinSub">
+  <div class="pie-elemento__fila" [class.pie-elemento__fila--oculta]="e.estado !== 'visible'">
+
+    @if (puedeEditar) {
+      <span class="pie-asa" cdkDragHandle
+            title="Arrastra para ordenar o para llevarlo a otra columna">
+        <i class="fa-solid fa-grip-vertical"></i>
+      </span>
+    }
+
+    <i class="pie-elemento__icono" [ngClass]="tipoElemento(e.tipo).icono"
+       [title]="tipoElemento(e.tipo).nombre"></i>
+
+    <span class="pie-elemento__textos">
+      <span class="pie-elemento__texto">{{ e.texto }}</span>
+      <small class="pie-elemento__detalle">{{ detalleElemento(e) }}</small>
+    </span>
+
+    @if (e.estado === 'oculto') {
+      <span class="chip chip-muted"><i class="fa-solid fa-eye-slash"></i> Oculto</span>
+    } @else if (e.estado === 'programado') {
+      <span class="chip chip-info" [title]="'Desde ' + e.desde">
+        <i class="fa-solid fa-clock"></i> Programado
+      </span>
+    } @else if (e.estado === 'terminado') {
+      <span class="chip chip-aviso" [title]="'Hasta ' + e.hasta">
+        <i class="fa-solid fa-hourglass-end"></i> Terminado
+      </span>
+    }
+
+    <!-- Apagado desde la OTRA punta: el enlace está encendido, pero la página
+         a la que lleva no se puede ver, así que la tienda no lo saca. Se dice
+         aquí para no tener que adivinarlo. -->
+    @if (e.pagina_oculta) {
+      <span class="chip chip-aviso"
+            title="Mientras la página esté oculta, este enlace no sale en la tienda">
+        <i class="fa-solid fa-triangle-exclamation"></i> Su página está oculta
+      </span>
+    }
+
+    <span class="pie-columna__botones">
+      @if (puedeCrear && e.tipo === 'enlace' && !sinSub) {
+        <button type="button" class="btn btn-xs btn-ver" title="Añadir un sub-enlace"
+                [disabled]="trabajando" (click)="nuevoSubenlace(e)">
+          <i class="fa fa-turn-down"></i>
+        </button>
+      }
+      @if (puedeEditar) {
+        <button type="button" class="btn btn-xs btn-white"
+                [title]="e.activo ? 'Ocultarlo' : 'Mostrarlo'"
+                [disabled]="trabajando" (click)="alternarElemento(e)">
+          <i class="fa-solid" [ngClass]="e.activo ? 'fa-eye' : 'fa-eye-slash'"></i>
+        </button>
+        <button type="button" class="btn btn-xs btn-editar" title="Modificar"
+                (click)="editarElemento(e)">
+          <i class="fa fa-pen"></i>
+        </button>
+        <button type="button" class="btn btn-xs btn-ver" title="Quién tocó esto"
+                (click)="verAuditoria('pie_elementos', e.id)">
+          <i class="fa fa-clock-rotate-left"></i>
+        </button>
+      }
+      @if (puedeEliminar) {
+        <button type="button" class="btn btn-xs btn-borrar" title="Enviar a la papelera"
+                [disabled]="trabajando" (click)="borrarElemento(e)">
+          <i class="fa fa-trash"></i>
+        </button>
+      }
+    </span>
+  </div>
 </ng-template>

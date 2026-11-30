@@ -1,0 +1,300 @@
+/* ============================================================
+   LA VISTA PREVIA DEL PIE
+
+   Los colores de RESERVA son los de la tienda: un pie al que no se
+   le tocó nada tiene que verse como se ve de verdad, no en gris.
+   Los pone el componente como variables sólo cuando se eligieron,
+   así que aquí van los de siempre.
+   ============================================================ */
+
+:host {
+  display: block;
+
+  --vp-fondo: #e31b23;
+  --vp-titulo: #ffffff;
+  --vp-texto: #ffffff;
+  --vp-enlace: #ffffff;
+  --vp-efecto: #ffd23f;
+  --vp-derechos-fondo: #b3141b;
+  --vp-derechos-texto: #ffffff;
+
+  --vp-icono-alto: 38px;
+  --vp-icono-color: inherit;
+  --vp-icono-fondo: transparent;
+  --vp-icono-borde: rgba(255, 255, 255, .35);
+  --vp-icono-redondeo: 50%;
+}
+
+/* El marco NO necesita alto: el lienzo va con `zoom`, que sí ocupa sitio de
+   verdad, así que crece y mengua con el contenido él solo */
+.vp-marco {
+  position: relative;
+  overflow: hidden;
+  border-radius: 6px;
+  /* El tablero de ajedrez se ve por los huecos y dice «esto es una previa» */
+  background-image:
+    linear-gradient(45deg, rgba(0, 0, 0, .06) 25%, transparent 25%),
+    linear-gradient(-45deg, rgba(0, 0, 0, .06) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, rgba(0, 0, 0, .06) 75%),
+    linear-gradient(-45deg, transparent 75%, rgba(0, 0, 0, .06) 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+}
+
+.vp-lienzo {
+  /* Sin `transform-origin`: `zoom` no transforma, encoge de verdad */
+  margin: 0 auto;
+}
+
+/* ---------- El pie ---------- */
+
+.vp-pie {
+  background: var(--vp-fondo);
+  color: var(--vp-texto);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.vp-contenedor {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.vp-pie__columnas {
+  display: grid;
+  gap: 32px;
+  padding-top: 32px;
+  padding-bottom: 32px;
+}
+
+.vp-pie__abajo {
+  display: grid;
+  gap: 24px;
+  padding-bottom: 24px;
+  border-top: 1px solid rgba(255, 255, 255, .18);
+  padding-top: 20px;
+}
+
+.vp-pie h4,
+.vp-pie h5 {
+  color: var(--vp-titulo);
+  font-size: 16px;
+  font-weight: 700;
+  margin: 0 0 12px;
+}
+
+.vp-pie h5 {
+  font-size: 14px;
+}
+
+.vp-pie__marca p {
+  margin: 0 0 12px;
+  opacity: .9;
+}
+
+.vp-pie__imagen-columna {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* ---------- Las redes de la caja de marca ---------- */
+
+.vp-pie__redes {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+}
+
+.vp-pie__redes li {
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 255, 255, .35);
+  border-radius: 50%;
+  color: var(--vp-enlace);
+}
+
+.vp-pie__redes li ::ng-deep svg,
+.vp-pie__redes li ::ng-deep img {
+  width: 17px;
+  height: 17px;
+}
+
+/* ---------- Los elementos ---------- */
+
+.vp-items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.vp-items.is-fila {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  align-items: center;
+}
+
+/* Los sub-enlaces, metidos y más pequeños: es lo que hace la tienda */
+.vp-items.is-sub {
+  margin-top: 8px;
+  padding-left: 14px;
+  border-left: 1px solid rgba(255, 255, 255, .22);
+  gap: 6px;
+}
+
+.vp-items.is-sub a {
+  font-size: 13px;
+  opacity: .92;
+}
+
+.vp-items a {
+  color: var(--vp-enlace);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: default;
+}
+
+.vp-items a:hover {
+  color: var(--vp-efecto);
+  text-decoration: underline;
+}
+
+/* Un enlace sin dirección y sin hijos no se pinta en la tienda: aquí se
+   enseña tachado para que se entienda por qué no está */
+.vp-items a.sin-destino {
+  text-decoration: line-through;
+  opacity: .55;
+}
+
+.vp-items__icono {
+  display: inline-flex;
+  align-items: center;
+}
+
+.vp-items__icono ::ng-deep svg,
+.vp-items__icono ::ng-deep img {
+  width: 14px;
+  height: 14px;
+}
+
+.vp-items__parrafo {
+  margin: 0;
+  color: var(--vp-texto);
+  opacity: .9;
+}
+
+.vp-items__imagen img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* ---------- Una franja de iconos ---------- */
+
+.vp-items__franja {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.vp-items__icono-caja {
+  height: var(--vp-icono-alto);
+  min-width: var(--vp-icono-alto);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 6px;
+  color: var(--vp-icono-color);
+  background: var(--vp-icono-fondo);
+  border: 1px solid var(--vp-icono-borde);
+  border-radius: var(--vp-icono-redondeo);
+}
+
+/* Un logo es más ancho que alto: la caja se estira y no se recorta */
+.vp-items__franja.is-logos .vp-items__icono-caja {
+  min-width: 0;
+  border-radius: 6px;
+}
+
+.vp-items__icono-caja img {
+  max-height: calc(var(--vp-icono-alto) - 8px);
+  width: auto;
+}
+
+.vp-items__icono-caja ::ng-deep svg {
+  width: calc(var(--vp-icono-alto) * .5);
+  height: calc(var(--vp-icono-alto) * .5);
+}
+
+/* ---------- La franja de los derechos ---------- */
+
+.vp-pie__derechos {
+  background: var(--vp-derechos-fondo);
+  color: var(--vp-derechos-texto);
+  font-size: 13px;
+}
+
+.vp-pie__derechos-fila {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 14px;
+  padding-bottom: 14px;
+}
+
+.vp-pie__derechos-fila p {
+  margin: 0;
+}
+
+.vp-pie__derechos-enlaces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.vp-pie__derechos-enlaces a {
+  color: var(--vp-derechos-texto);
+  text-decoration: none;
+  cursor: default;
+}
+
+.vp-pie__derechos-enlaces a:hover {
+  text-decoration: underline;
+}
+
+/* ---------- Lo que no se vería ---------- */
+
+/* ATENUADO Y RAYADO, no sólo atenuado: con «Ver ocultos» puesto hay que poder
+   distinguir de un vistazo lo que el cliente ve de lo que no, y la
+   transparencia sola se confunde con un color claro elegido a propósito */
+.is-oculto {
+  opacity: .45;
+  background-image: repeating-linear-gradient(
+    135deg,
+    transparent 0 6px,
+    rgba(0, 0, 0, .12) 6px 12px
+  );
+}
+
+.vp-vacio {
+  margin: 0;
+  font-size: 12px;
+  font-style: italic;
+  opacity: .6;
+}

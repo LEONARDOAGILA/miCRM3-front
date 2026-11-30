@@ -1,0 +1,56 @@
+<div class="modal-header bg-gray-800 text-white">
+  <h5 class="modal-title">
+    <i class="fa-solid fa-trash-can me-2"></i>Papelera de cintas
+    @if (disenoNombre) {
+      <small class="opacity-75">· {{ disenoNombre }}</small>
+    }
+  </h5>
+  <button type="button" class="btn-close btn-close-white" aria-label="Cerrar"
+          (click)="cerrar()"></button>
+</div>
+
+<div class="modal-body">
+
+  @if (cargando) {
+    <div class="text-center py-4 text-muted">
+      <i class="fa-solid fa-spinner fa-spin fa-2x"></i>
+    </div>
+  } @else if (vacia) {
+    <p class="text-muted text-center mb-0 py-4">
+      <i class="fa-solid fa-circle-check me-1"></i> La papelera está vacía.
+    </p>
+  } @else {
+
+    @for (fila of filas; track fila.id) {
+      <div class="border rounded mb-2 p-2 d-flex align-items-center gap-2">
+        <i class="fa-solid fa-ribbon text-secondary"></i>
+        <span class="text-truncate"><b>{{ fila.texto }}</b></span>
+        <small class="text-muted text-nowrap ms-auto">
+          {{ fila.deleted_at }} · {{ fila.deleted_by || '—' }}
+        </small>
+        <button type="button" class="btn btn-xs btn-outline-primary"
+                [disabled]="trabajando" (click)="restaurar(fila)">
+          <i class="fa fa-rotate-left"></i> Restaurar
+        </button>
+      </div>
+    }
+
+    <p class="small text-muted mb-0">
+      <i class="fa-solid fa-circle-info me-1"></i>
+      Una cinta vuelve al mismo diseño del que se borró. Si ese diseño ya tiene
+      sus {{ topes.cintas }} cintas, hay que quitar una antes.
+    </p>
+  }
+</div>
+
+<div class="modal-footer">
+  @if (puedeVaciar && !vacia) {
+    <button type="button" class="btn btn-danger me-auto"
+            [disabled]="trabajando" (click)="vaciar()">
+      <i class="fa fa-trash"></i> Vaciar papelera
+    </button>
+  }
+  <button type="button" class="btn btn-secondary" (click)="cerrar()">
+    <i class="fa fa-times"></i> Cerrar
+  </button>
+</div>

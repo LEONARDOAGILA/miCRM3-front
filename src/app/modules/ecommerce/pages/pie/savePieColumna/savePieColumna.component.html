@@ -1,6 +1,6 @@
 <div class="modal-header bg-gray-800 text-white">
   <h5 class="modal-title">
-    <i class="fa-solid me-2" [ngClass]="esEnlace ? 'fa-link' : 'fa-table-columns'"></i>{{ titulo }}
+    <i class="fa-solid fa-table-columns me-2"></i>{{ titulo }}
   </h5>
   <button type="button" class="btn-close btn-close-white" aria-label="Cerrar"
           (click)="cerrar()"></button>
@@ -12,60 +12,57 @@
 
       <div class="col-12">
         <app-campoTexto
-          [control]="$any(form.controls['texto'])"
-          [label]="esEnlace ? 'TEXTO DEL ENLACE' : 'TÍTULO DE LA COLUMNA'"
-          [placeholder]="esEnlace ? 'Políticas de Garantía' : 'Atención al cliente'"
+          [control]="$any(form.controls['titulo'])"
+          label="TÍTULO DE LA COLUMNA"
+          placeholder="Atención al cliente"
           [maxLength]="60"
           [trimEspacios]="true">
         </app-campoTexto>
 
-        @if (!esEnlace) {
-          <p class="campo-hint mb-0">
-            <i class="fa-solid fa-circle-info"></i>
+        <p class="campo-hint mb-0">
+          <i class="fa-solid fa-circle-info"></i>
+          <span>
             Es el encabezado de la columna en el pie. No es un enlace: no lleva
             a ninguna parte al pincharlo.
-          </p>
-        }
+          </span>
+        </p>
       </div>
 
-      @if (esEnlace) {
-        <div class="col-12">
-          <app-campoTexto
-            [control]="$any(form.controls['enlace'])"
-            label="DIRECCIÓN"
-            placeholder="/politicas-de-garantia"
-            [maxLength]="250"
-            [trimEspacios]="true">
-          </app-campoTexto>
+      <!-- ---------- Cuánto ocupa ---------- -->
+      <div class="col-12">
+        <label class="seccion-rotulo">ANCHO EN LA FILA</label>
 
-          @if (avisoPestana) {
-            <p class="campo-hint mb-0">
-              <i class="fa-solid fa-arrow-up-right-from-square"></i> {{ avisoPestana }}
-            </p>
-          } @else {
-            <p class="campo-hint mb-0">
-              <i class="fa-solid fa-circle-info"></i>
-              Obligatoria: en el pie no hay enlaces que sólo desplieguen.
-            </p>
+        <div class="btn-group btn-group-sm d-flex">
+          @for (a of anchos; track a.id) {
+            <button type="button" class="btn"
+                    [ngClass]="ctrlAncho.value === a.id ? 'btn-primary' : 'btn-white'"
+                    (click)="ponerAncho(a.id)">
+              {{ a.nombre }}
+            </button>
           }
         </div>
 
-        <div class="col-12">
-          <app-campoTexto
-            [control]="$any(form.controls['icono'])"
-            label="ICONO (OPCIONAL)"
-            placeholder="whatsapp"
-            [maxLength]="40"
-            [trimEspacios]="true">
-          </app-campoTexto>
+        <!-- La barra de muestra: tres anchos escritos con palabras no se
+             comparan, y el reparto es justo lo que hay que entender -->
+        <div class="col-ancho__muestra" [attr.data-ancho]="ctrlAncho.value">
+          <span class="col-ancho__barra"></span>
         </div>
-      }
+
+        <p class="campo-hint mb-0">
+          <i class="fa-solid fa-circle-info"></i>
+          <span>
+            La fila del pie se reparte entre todas las columnas, así que poner
+            una <b>ancha</b> se lo quita a las demás. En el celular no cambia
+            nada: ahí van una debajo de otra.
+          </span>
+        </p>
+      </div>
 
       <!-- ---------- La imagen de la columna ----------
-           En vez de escribir varias líneas con sus enlaces: los medios de
-           pago, el sello de garantía, las aplicaciones… Sólo al modificar una
-           columna que ya existe: el fichero tiene que colgarse de algo. -->
-      @if (esColumnaGuardada) {
+           En vez de escribir varias líneas: los medios de pago, el sello de
+           garantía, las aplicaciones… Sólo al modificar una columna que ya
+           existe: el fichero tiene que colgarse de algo. -->
+      @if (esGuardada) {
         <div class="col-12">
           <label class="seccion-rotulo">IMAGEN DE LA COLUMNA <span>opcional</span></label>
 
@@ -101,8 +98,8 @@
           <p class="campo-hint">
             <i class="fa-solid fa-circle-info"></i>
             <span>
-              Con imagen, esta columna enseña la imagen y <b>no</b> sus enlaces.
-              No se borran: al quitar la imagen vuelven tal cual.
+              Con imagen, esta columna enseña la imagen y <b>no</b> lo que tiene
+              dentro. No se borra: al quitar la imagen vuelve tal cual.
             </span>
           </p>
         </div>
@@ -117,7 +114,7 @@
           </app-campoTexto>
           <p class="campo-hint mb-0">
             <i class="fa-solid fa-circle-info"></i>
-            Es lo que se lee en voz alta para quien no ve la pantalla.
+            <span>Es lo que se lee en voz alta para quien no ve la pantalla.</span>
           </p>
         </div>
 
@@ -131,24 +128,33 @@
           </app-campoTexto>
           @if (avisoPestanaImagen) {
             <p class="campo-hint mb-0">
-              <i class="fa-solid fa-arrow-up-right-from-square"></i> {{ avisoPestanaImagen }}
+              <i class="fa-solid fa-arrow-up-right-from-square"></i>
+              <span>{{ avisoPestanaImagen }}</span>
             </p>
           } @else {
             <p class="campo-hint mb-0">
               <i class="fa-solid fa-circle-info"></i>
-              Vacía, la imagen se queda quieta: no lleva a ninguna parte.
+              <span>Vacía, la imagen se queda quieta: no lleva a ninguna parte.</span>
             </p>
           }
+        </div>
+      } @else {
+        <div class="col-12">
+          <p class="campo-hint mb-0">
+            <i class="fa-solid fa-circle-info"></i>
+            <span>
+              La <b>imagen</b> de la columna se le pone después de guardarla: el
+              fichero necesita una columna de la que colgarse.
+            </span>
+          </p>
         </div>
       }
 
       <div class="col-12">
         <app-checkbox class="palanca"
           [control]="ctrlActivo"
-          [label]="ctrlActivo.value
-                    ? (esEnlace ? 'Se ve en el pie' : 'La columna se ve en el pie')
-                    : (esEnlace ? 'Oculto' : 'Columna oculta')"
-          [id]="'ck-pie-activo'">
+          [label]="ctrlActivo.value ? 'La columna se ve en el pie' : 'Columna oculta'"
+          [id]="'ck-pie-columna-activo'">
         </app-checkbox>
       </div>
 

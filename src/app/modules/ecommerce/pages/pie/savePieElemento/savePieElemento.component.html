@@ -1,0 +1,509 @@
+<div class="modal-header bg-gray-800 text-white">
+  <h5 class="modal-title">
+    <i class="me-2" [ngClass]="tipoActual.icono"></i>{{ titulo }}
+  </h5>
+  <button type="button" class="btn-close btn-close-white" aria-label="Cerrar"
+          (click)="cerrar()"></button>
+</div>
+
+<form [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+  <div class="modal-body">
+
+    <!-- ================= QUÉ ES =================
+         SÓLO AL CREAR. Cambiar el tipo de algo que ya existe dejaría media
+         ficha contestando a otra pregunta, y nadie sabría qué se guardó. -->
+    @if (esNuevo && !soloEnlace) {
+      <label class="seccion-rotulo">QUÉ SE VA A PONER</label>
+      <div class="ele-tipos">
+        @for (t of tipos; track t.id) {
+          <button type="button" class="ele-tipo" [class.is-elegido]="tipo === t.id"
+                  (click)="elegirTipo(t.id)">
+            <i class="ele-tipo__icono" [ngClass]="t.icono"></i>
+            <span class="ele-tipo__nombre">{{ t.nombre }}</span>
+          </button>
+        }
+      </div>
+      <p class="campo-hint mb-3">
+        <i class="fa-solid fa-circle-info"></i>
+        <span>{{ tipoActual.ayuda }}</span>
+      </p>
+    } @else if (esGuardado) {
+      <p class="campo-hint mb-3">
+        <i class="fa-solid" [ngClass]="tipoActual.icono"></i>
+        <span>
+          Es un <b>{{ tipoActual.nombre.toLowerCase() }}</b>. El tipo no se
+          cambia: para eso se borra y se crea de nuevo.
+        </span>
+      </p>
+    }
+
+    <div class="row g-3">
+
+      <!-- ================= EL TEXTO ================= -->
+      <div class="col-12">
+        @if (tipo === 'parrafo') {
+          <app-campoTexto
+            [control]="$any(form.controls['texto'])"
+            label="EL PÁRRAFO"
+            placeholder="Somos la tienda de confianza desde 1998…"
+            [maxLength]="500"
+            [trimEspacios]="true">
+          </app-campoTexto>
+          <p class="campo-hint mb-0">
+            <i class="fa-solid fa-circle-info"></i>
+            <span>Hasta 500 caracteres. Se pinta como un texto normal, no como un enlace.</span>
+          </p>
+
+        } @else if (tipo === 'enlace') {
+          <app-campoTexto
+            [control]="$any(form.controls['texto'])"
+            label="TEXTO DEL ENLACE"
+            placeholder="Políticas de garantía"
+            [maxLength]="60"
+            [trimEspacios]="true">
+          </app-campoTexto>
+
+        } @else {
+          <app-campoTexto
+            [control]="$any(form.controls['texto'])"
+            [label]="tipo === 'imagen' ? 'CÓMO LO LLAMAMOS AQUÍ' : 'CÓMO LLAMAMOS A LA FRANJA'"
+            [placeholder]="tipo === 'imagen' ? 'Sello de garantía' : 'Medios de pago'"
+            [maxLength]="60"
+            [trimEspacios]="true">
+          </app-campoTexto>
+          <p class="campo-hint mb-0">
+            <i class="fa-solid fa-circle-info"></i>
+            <span>
+              Este nombre <b>no sale en la tienda</b>: es para reconocerlo en
+              esta pantalla y en la auditoría.
+            </span>
+          </p>
+        }
+      </div>
+
+      <!-- ================= EL ENLACE ================= -->
+      @if (tipo === 'enlace' || tipo === 'imagen') {
+        <div class="col-12">
+          <app-campoTexto
+            [control]="$any(form.controls['enlace'])"
+            [label]="tipo === 'imagen' ? 'A DÓNDE LLEVA (OPCIONAL)' : 'DIRECCIÓN (OPCIONAL)'"
+            placeholder="/paginas/politicas-de-garantia"
+            [maxLength]="250"
+            [trimEspacios]="true">
+          </app-campoTexto>
+
+          @if (avisoPestana) {
+            <p class="campo-hint mb-0">
+              <i class="fa-solid fa-arrow-up-right-from-square"></i>
+              <span>{{ avisoPestana }}</span>
+            </p>
+          } @else if (tipo === 'enlace') {
+            <!-- OPCIONAL DESDE EL 29/11/2026: un enlace con sub-enlaces se
+                 arma de arriba abajo, y exigirle dirección al padre era
+                 impedir construirlo. Sin dirección y sin hijos, no se pinta. -->
+            <p class="campo-hint mb-0">
+              <i class="fa-solid fa-circle-info"></i>
+              <span>
+                Se puede dejar vacía si va a tener <b>sub-enlaces</b>: entonces
+                sólo abre lo que cuelga de él. Vacía y sin sub-enlaces, la
+                tienda no lo pinta.
+              </span>
+            </p>
+          } @else {
+            <p class="campo-hint mb-0">
+              <i class="fa-solid fa-circle-info"></i>
+              <span>Vacía, la imagen se queda quieta: no lleva a ninguna parte.</span>
+            </p>
+          }
+        </div>
+      }
+
+      <!-- ================= EL DIBUJO DE UN ENLACE ================= -->
+      @if (tipo === 'enlace') {
+        <div class="col-12 col-sm-6">
+          <label class="seccion-rotulo">DIBUJO <span>opcional</span></label>
+          <app-campoIconoTienda [formControlName]="'icono'"></app-campoIconoTienda>
+          <p class="campo-hint mb-0">
+            <i class="fa-solid fa-circle-info"></i>
+            <span>Sale a la izquierda del texto. Son los dibujos que la tienda ya trae.</span>
+          </p>
+        </div>
+
+        <div class="col-12 col-sm-6">
+          <app-campoColor idCampo="color-icono-elemento"
+                          [valor]="valorColor('color_icono')"
+                          [propio]="hayColor('color_icono')"
+                          porDefecto="El del texto"
+                          etiqueta="COLOR DEL DIBUJO"
+                          [paleta]="paleta"
+                          [apilado]="true"
+                          (cambia)="ponerColor('color_icono', $event)" />
+        </div>
+      }
+
+      <!-- ================= CÓMO SE PINTA EL TEXTO ================= -->
+      @if (llevaTexto) {
+        <div class="col-12">
+          <label class="seccion-rotulo">
+            CÓMO SE PINTA <span>lo que no se toque, lo decide el pie</span>
+          </label>
+
+          <div class="ele-estilo">
+            <div class="btn-group btn-group-sm">
+              <button type="button" class="btn"
+                      [ngClass]="form.controls['negrita'].value ? 'btn-primary' : 'btn-white'"
+                      title="Negrita"
+                      (click)="form.controls['negrita'].setValue(!form.controls['negrita'].value)">
+                <i class="fa fa-bold"></i>
+              </button>
+              <button type="button" class="btn"
+                      [ngClass]="form.controls['cursiva'].value ? 'btn-primary' : 'btn-white'"
+                      title="Cursiva"
+                      (click)="form.controls['cursiva'].setValue(!form.controls['cursiva'].value)">
+                <i class="fa fa-italic"></i>
+              </button>
+              <button type="button" class="btn"
+                      [ngClass]="form.controls['mayusculas'].value ? 'btn-primary' : 'btn-white'"
+                      title="TODO EN MAYÚSCULAS"
+                      (click)="form.controls['mayusculas'].setValue(!form.controls['mayusculas'].value)">
+                <i class="fa fa-font"></i>
+              </button>
+            </div>
+
+            <app-campoNumeroEntero class="ele-estilo__tamano"
+              [control]="$any(form.controls['tamano'])"
+              label="TAMAÑO (px)"
+              placeholder="14"
+              [maxLength]="2">
+            </app-campoNumeroEntero>
+
+            <app-campoColor class="ele-estilo__color"
+                            idCampo="color-texto-elemento"
+                            [valor]="valorColor('color')"
+                            [propio]="hayColor('color')"
+                            porDefecto="El del pie"
+                            etiqueta="COLOR"
+                            [paleta]="paleta"
+                            [apilado]="true"
+                            (cambia)="ponerColor('color', $event)" />
+          </div>
+        </div>
+      }
+
+      <!-- ================= LA IMAGEN ================= -->
+      @if (tipo === 'imagen') {
+        @if (esGuardado) {
+          <div class="col-12">
+            <label class="seccion-rotulo">LA IMAGEN</label>
+
+            <div class="col-imagen">
+              <div class="col-imagen__foto">
+                @if (hayImagen) {
+                  <img [src]="imagenUrl" [alt]="form.controls['imagen_alt'].value || 'Imagen'">
+                } @else {
+                  <span class="col-imagen__hueco"><i class="fa-solid fa-image"></i></span>
+                }
+              </div>
+
+              <div class="col-imagen__acciones">
+                <label class="btn btn-sm btn-white mb-0">
+                  <i class="fa fa-upload"></i>
+                  {{ subiendo ? 'Subiendo…' : (hayImagen ? 'Cambiar' : 'Subir imagen') }}
+                  <input type="file" accept="image/*" hidden
+                         [disabled]="subiendo" (change)="elegirImagen($event)">
+                </label>
+
+                @if (hayImagen) {
+                  <button type="button" class="btn btn-sm btn-outline-danger"
+                          [disabled]="subiendo" (click)="quitarImagen()">
+                    <i class="fa fa-trash"></i> Quitar
+                  </button>
+                }
+              </div>
+            </div>
+
+            <p class="campo-hint">
+              <i class="fa-solid fa-circle-info"></i>
+              <span>Sin fichero, la tienda no pinta nada: el elemento se queda guardado pero invisible.</span>
+            </p>
+          </div>
+        } @else {
+          <div class="col-12">
+            <p class="campo-hint mb-0">
+              <i class="fa-solid fa-circle-info"></i>
+              <span>
+                El <b>fichero</b> se sube después de guardar: necesita un
+                elemento del que colgarse.
+              </span>
+            </p>
+          </div>
+        }
+
+        <div class="col-12 col-sm-8">
+          <app-campoTexto
+            [control]="$any(form.controls['imagen_alt'])"
+            label="QUÉ SE VE EN LA IMAGEN"
+            placeholder="Sello de compra segura"
+            [maxLength]="150"
+            [trimEspacios]="true">
+          </app-campoTexto>
+          <p class="campo-hint mb-0">
+            <i class="fa-solid fa-circle-info"></i>
+            <span>Es lo que se lee en voz alta para quien no ve la pantalla.</span>
+          </p>
+        </div>
+
+        <div class="col-12 col-sm-4">
+          <app-campoNumeroEntero
+            [control]="$any(form.controls['ancho'])"
+            label="ANCHO (px)"
+            placeholder="120"
+            [maxLength]="3">
+          </app-campoNumeroEntero>
+          <p class="campo-hint mb-0">
+            <i class="fa-solid fa-circle-info"></i>
+            <span>Vacío: el ancho que traiga la imagen, sin pasar del de la columna.</span>
+          </p>
+        </div>
+      }
+
+      <!-- ================= LA FRANJA DE ICONOS ================= -->
+      @if (tipo === 'iconos') {
+        <div class="col-12">
+          <label class="seccion-rotulo">DE QUÉ ES LA FRANJA</label>
+          <div class="btn-group btn-group-sm d-flex">
+            @for (t of tiposIconos; track t.id) {
+              <button type="button" class="btn"
+                      [ngClass]="ctrlTipoIconos.value === t.id ? 'btn-primary' : 'btn-white'"
+                      [disabled]="esGuardado && iconos.length > 0"
+                      (click)="ctrlTipoIconos.setValue(t.id)">
+                {{ t.nombre }}
+              </button>
+            }
+          </div>
+          <p class="campo-hint mb-0">
+            <i class="fa-solid fa-circle-info"></i>
+            <span>
+              {{ esDeLogos ? tiposIconos[1].ayuda : tiposIconos[0].ayuda }}
+              @if (esGuardado && iconos.length > 0) {
+                <b> No se puede cambiar con iconos dentro: quítelos primero.</b>
+              }
+            </span>
+          </p>
+        </div>
+
+        <div class="col-12">
+          <label class="seccion-rotulo">FORMA DE CADA ICONO</label>
+          <div class="btn-group btn-group-sm d-flex">
+            @for (f of formas; track f.id) {
+              <button type="button" class="btn"
+                      [ngClass]="ctrlForma.value === f.id ? 'btn-primary' : 'btn-white'"
+                      (click)="ctrlForma.setValue(f.id)">
+                {{ f.nombre }}
+              </button>
+            }
+          </div>
+        </div>
+
+        <div class="col-12 col-sm-3">
+          <app-campoNumeroEntero
+            [control]="$any(form.controls['alto'])"
+            label="ALTO (px)"
+            [placeholder]="esDeLogos ? '40' : '38'"
+            [maxLength]="2">
+          </app-campoNumeroEntero>
+        </div>
+
+        <div class="col-12 col-sm-3">
+          <app-campoColor idCampo="color-icono-franja"
+                          [valor]="valorColor('color_icono')"
+                          [propio]="hayColor('color_icono')"
+                          porDefecto="El del pie"
+                          etiqueta="DIBUJO"
+                          [paleta]="paleta"
+                          [apilado]="true"
+                          (cambia)="ponerColor('color_icono', $event)" />
+        </div>
+
+        <div class="col-12 col-sm-3">
+          <app-campoColor idCampo="color-fondo-franja"
+                          [valor]="valorColor('color_fondo_icono')"
+                          [propio]="hayColor('color_fondo_icono')"
+                          porDefecto="Sin fondo"
+                          etiqueta="FONDO"
+                          [paleta]="paleta"
+                          [apilado]="true"
+                          [deshabilitado]="ctrlForma.value === 'sin_fondo'"
+                          (cambia)="ponerColor('color_fondo_icono', $event)" />
+        </div>
+
+        <div class="col-12 col-sm-3">
+          <app-campoColor idCampo="color-contorno-franja"
+                          [valor]="valorColor('color_contorno')"
+                          [propio]="hayColor('color_contorno')"
+                          porDefecto="Blanco suave"
+                          etiqueta="CONTORNO"
+                          [paleta]="paleta"
+                          [apilado]="true"
+                          [deshabilitado]="ctrlForma.value === 'sin_fondo'"
+                          (cambia)="ponerColor('color_contorno', $event)" />
+        </div>
+
+        <!-- ---------- Los iconos de dentro ----------
+             SE GUARDAN AL MOMENTO, cada uno por su cuenta: cuelgan del
+             elemento, así que en una franja nueva esto no sale hasta que se
+             guarda por primera vez. -->
+        <div class="col-12">
+          <label class="seccion-rotulo">
+            LOS ICONOS <span>{{ iconos.length }} de {{ topes.iconos }}</span>
+          </label>
+
+          @if (!esGuardado) {
+            <p class="campo-hint mb-0">
+              <i class="fa-solid fa-circle-info"></i>
+              <span>
+                Los iconos se añaden después de guardar la franja: cuelgan de
+                ella.
+              </span>
+            </p>
+          } @else {
+
+            <div class="ele-iconos">
+              @for (i of iconos; track i.id) {
+                <div class="ele-icono" [class.is-apagado]="!i.activo">
+
+                  <span class="ele-icono__muestra">
+                    @if (esDeLogos) {
+                      @if (i.imagen_url) {
+                        <img [src]="i.imagen_url" [alt]="i.imagen_alt || ''">
+                      } @else {
+                        <i class="fa-solid fa-image text-muted"></i>
+                      }
+                    } @else {
+                      <app-iconoTienda [nombre]="i.red || ''" />
+                    }
+                  </span>
+
+                  <span class="ele-icono__textos">
+                    <b>{{ i.red || i.imagen_alt || 'Sin nombre' }}</b>
+                    @if (i.enlace) {
+                      <code>{{ i.enlace }}</code>
+                    } @else {
+                      <small class="text-muted">Sin enlace</small>
+                    }
+                  </span>
+
+                  <span class="ele-icono__botones">
+                    @if (esDeLogos) {
+                      <label class="btn btn-xs btn-white mb-0" title="Subir o cambiar el logo">
+                        <i class="fa fa-upload"></i>
+                        <input type="file" accept="image/*" hidden
+                               [disabled]="trabajandoIcono" (change)="subirLogo(i, $event)">
+                      </label>
+                    }
+                    <button type="button" class="btn btn-xs btn-white"
+                            [title]="i.activo ? 'Ocultarlo' : 'Mostrarlo'"
+                            [disabled]="trabajandoIcono" (click)="alternarIcono(i)">
+                      <i class="fa-solid" [ngClass]="i.activo ? 'fa-eye' : 'fa-eye-slash'"></i>
+                    </button>
+                    <button type="button" class="btn btn-xs btn-borrar"
+                            title="Quitarlo de la franja"
+                            [disabled]="trabajandoIcono" (click)="borrarIcono(i)">
+                      <i class="fa fa-trash-can"></i>
+                    </button>
+                  </span>
+                </div>
+              } @empty {
+                <p class="text-muted small mb-0">
+                  La franja está vacía: así no se pinta en la tienda.
+                </p>
+              }
+            </div>
+
+            <!-- El que se está escribiendo -->
+            @if (iconoNuevo) {
+              <div class="ele-icono ele-icono--nuevo">
+                @if (esDeLogos) {
+                  <input type="text" class="form-control form-control-sm"
+                         [(ngModel)]="iconoNuevo.imagen_alt" [ngModelOptions]="{ standalone: true }"
+                         maxlength="150" placeholder="Qué se ve en el logo (Visa, Banco…)">
+                } @else {
+                  <input type="text" class="form-control form-control-sm"
+                         [(ngModel)]="iconoNuevo.red" [ngModelOptions]="{ standalone: true }"
+                         maxlength="30" placeholder="Nombre del dibujo: facebook, whatsapp…">
+                }
+                <input type="text" class="form-control form-control-sm"
+                       [(ngModel)]="iconoNuevo.enlace" [ngModelOptions]="{ standalone: true }"
+                       maxlength="250" placeholder="A dónde lleva (opcional)">
+                <span class="ele-icono__botones">
+                  <button type="button" class="btn btn-xs btn-primary"
+                          [disabled]="trabajandoIcono" (click)="guardarIcono()">Añadir</button>
+                  <button type="button" class="btn btn-xs btn-white"
+                          [disabled]="trabajandoIcono" (click)="iconoNuevo = null">Cancelar</button>
+                </span>
+              </div>
+            } @else {
+              <button type="button" class="btn btn-sm btn-white mt-2"
+                      [disabled]="trabajandoIcono || !cabenMasIconos" (click)="empezarIcono()">
+                <i class="fa fa-plus"></i> {{ esDeLogos ? 'Añadir logo' : 'Añadir red' }}
+              </button>
+            }
+
+            @if (esDeLogos) {
+              <p class="campo-hint">
+                <i class="fa-solid fa-circle-info"></i>
+                <span>
+                  Primero se añade la fila y después se le sube el logo con
+                  <i class="fa fa-upload"></i>. Sin fichero, ese icono no se
+                  pinta en la tienda.
+                </span>
+              </p>
+            }
+          }
+        </div>
+      }
+
+      <!-- ================= ENTRE QUÉ FECHAS SE VE ================= -->
+      <div class="col-12">
+        <label class="seccion-rotulo">
+          ENTRE QUÉ FECHAS SE VE <span>vacías: siempre</span>
+        </label>
+
+        <div class="ele-fechas">
+          <label for="ele-desde">Desde</label>
+          <input id="ele-desde" type="datetime-local" class="form-control form-control-sm"
+                 formControlName="desde">
+          <label for="ele-hasta">Hasta</label>
+          <input id="ele-hasta" type="datetime-local" class="form-control form-control-sm"
+                 formControlName="hasta">
+        </div>
+
+        <p class="campo-hint mb-0">
+          <i class="fa-solid fa-circle-info"></i>
+          <span>
+            Con fechas se enciende y se apaga solo, así que el enlace de una
+            campaña se puede dejar escrito con semanas de antelación.
+          </span>
+        </p>
+      </div>
+
+      <div class="col-12">
+        <app-checkbox class="palanca"
+          [control]="ctrlActivo"
+          [label]="ctrlActivo.value ? 'Se ve en el pie' : 'Oculto'"
+          [id]="'ck-pie-elemento-activo'">
+        </app-checkbox>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="modal-footer">
+    <button type="button" class="btn btn-danger" (click)="cerrar()">
+      <i class="fa fa-times"></i> Salir
+    </button>
+    <button type="submit" class="btn btn-primary" [disabled]="guardando">
+      <i class="fa fa-save"></i> {{ guardando ? 'Guardando…' : 'Guardar' }}
+    </button>
+  </div>
+</form>

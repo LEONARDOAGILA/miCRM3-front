@@ -1,6 +1,9 @@
 <div class="modal-header bg-gray-800 text-white">
   <h5 class="modal-title">
     <i class="fa-solid fa-trash-can me-2"></i>Papelera del pie
+    @if (pieNombre) {
+      <small class="opacity-75">· {{ pieNombre }}</small>
+    }
   </h5>
   <button type="button" class="btn-close btn-close-white" aria-label="Cerrar"
           (click)="cerrar()"></button>
@@ -18,6 +21,7 @@
     </p>
   } @else {
 
+    <!-- ===== Las columnas, con lo que se fue dentro ===== -->
     @for (columna of columnas; track columna.id) {
       <div class="border rounded mb-2 p-2">
         <div class="d-flex align-items-center gap-2">
@@ -32,12 +36,14 @@
           </button>
         </div>
 
-        @if (enlacesDe(columna).length) {
+        @if (dentroDe(columna).length) {
           <ul class="list-unstyled mt-2 mb-0 ps-4">
-            @for (enlace of enlacesDe(columna); track enlace.id) {
+            @for (e of dentroDe(columna); track e.id) {
               <li class="small text-muted">
-                <i class="fa-solid fa-link me-1"></i>{{ enlace.texto }}
-                <code class="ms-1">{{ enlace.detalle }}</code>
+                <i class="me-1" [ngClass]="pinta(e).icono"></i>{{ e.texto }}
+                @if (e.detalle) {
+                  <code class="ms-1">{{ e.detalle }}</code>
+                }
               </li>
             }
           </ul>
@@ -46,31 +52,47 @@
       </div>
     }
 
-    @if (sueltos.length) {
-      @for (enlace of sueltos; track enlace.id) {
-        <div class="border rounded mb-2 p-2 d-flex align-items-center gap-2">
-          <i class="fa-solid fa-link text-secondary"></i>
-          <span>
-            <b>{{ enlace.texto }}</b>
-            <small class="text-muted ms-1">{{ enlace.detalle }}</small>
+    <!-- ===== Y lo que se puede devolver solo ===== -->
+    @for (fila of sueltos; track fila.tipo + fila.id) {
+      <div class="border rounded mb-2 p-2">
+        <div class="d-flex align-items-center gap-2">
+          <i class="text-secondary" [ngClass]="pinta(fila).icono"
+             [title]="pinta(fila).nombre"></i>
+          <span class="text-truncate">
+            <b>{{ fila.texto }}</b>
+            @if (fila.detalle) {
+              <small class="text-muted ms-1">{{ fila.detalle }}</small>
+            }
           </span>
-          <small class="text-muted">
-            eliminado {{ enlace.deleted_at }} por {{ enlace.deleted_by || '—' }}
+          <small class="text-muted text-nowrap">
+            {{ fila.deleted_at }} · {{ fila.deleted_by || '—' }}
           </small>
           <button type="button" class="btn btn-xs btn-outline-primary ms-auto"
-                  [disabled]="trabajando" (click)="restaurar(enlace)">
+                  [disabled]="trabajando" (click)="restaurar(fila)">
             <i class="fa fa-rotate-left"></i> Restaurar
           </button>
         </div>
-      }
+
+        <!-- Los iconos que se fueron con su franja -->
+        @if (fila.tipo === 'elemento' && iconosDe(fila).length) {
+          <ul class="list-unstyled mt-2 mb-0 ps-4">
+            @for (i of iconosDe(fila); track i.id) {
+              <li class="small text-muted">
+                <i class="fa-solid fa-circle-nodes me-1"></i>{{ i.texto }}
+              </li>
+            }
+          </ul>
+          <small class="text-muted ps-4">Vuelven con la franja.</small>
+        }
+      </div>
     }
 
     @if (columnas.length) {
       <p class="small text-muted mb-0">
         <i class="fa-solid fa-circle-info me-1"></i>
-        Los enlaces que están dentro de una columna borrada sólo vuelven con
-        ella: en el pie todo se pinta dentro de una columna, así que sueltos no
-        tendrían dónde ir.
+        Lo que estaba dentro de una columna borrada sólo vuelve con ella: en el
+        pie todo se pinta dentro de una columna, así que suelto no tendría dónde
+        ir. Lo mismo con los sub-enlaces y con los iconos de una franja.
       </p>
     }
   }

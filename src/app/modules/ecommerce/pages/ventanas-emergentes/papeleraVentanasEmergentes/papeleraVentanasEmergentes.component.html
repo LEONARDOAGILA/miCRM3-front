@@ -1,0 +1,68 @@
+<!-- Cabecera oscura en los dos temas: dentro de ella NO se usan variables del
+     tema, o en claro el texto desaparece. -->
+<div class="modal-header bg-gray-800 text-white">
+  <h5 class="modal-title">
+    <i class="fa-solid fa-trash-can me-2"></i>Papelera de ventanas emergentes
+  </h5>
+  <button type="button" class="btn-close btn-close-white" aria-label="Cerrar"
+          (click)="cerrar()"></button>
+</div>
+
+<div class="modal-body">
+
+  @if (cargando) {
+    <div class="text-center py-4 text-muted">
+      <i class="fa-solid fa-spinner fa-spin fa-2x"></i>
+    </div>
+  } @else if (vacia) {
+    <p class="text-muted text-center mb-0 py-4">
+      <i class="fa-solid fa-circle-check me-1"></i> La papelera está vacía.
+    </p>
+  } @else {
+
+    @for (ven of filas; track ven.id) {
+      <div class="border rounded mb-2 p-2 d-flex align-items-center gap-2">
+
+        <!-- La miniatura si es imagen; de un vídeo no hay miniatura sin
+             reproducirlo, así que ahí va su icono. -->
+        @if (miniatura(ven); as url) {
+          <img [src]="url" alt="" class="papelera-foto" loading="lazy">
+        } @else {
+          <span class="papelera-foto papelera-foto--vacia"
+                [title]="nombresTipo[ven.tipo] || ven.tipo">
+            <i class="fa {{ iconos[ven.tipo] || 'fa-file' }}"></i>
+          </span>
+        }
+
+        <span><b>{{ ven.nombre }}</b></span>
+        <small class="text-muted">
+          {{ nombresTipo[ven.tipo] || ven.tipo }} · eliminada {{ ven.deleted_at }}
+          por {{ ven.deleted_by || '—' }}
+        </small>
+        <button type="button" class="btn btn-xs btn-outline-primary ms-auto"
+                [disabled]="trabajando" (click)="restaurar(ven)">
+          <i class="fa fa-rotate-left"></i> Restaurar
+        </button>
+      </div>
+    }
+
+    <p class="small text-muted mb-0">
+      <i class="fa-solid fa-circle-info me-1"></i>
+      Una ventana restaurada vuelve encendida o apagada como estaba, con su imagen o su
+      vídeo, y al final de la lista. Si mientras estaba aquí se creó otra con el mismo
+      nombre, hay que cambiarle el nombre a esa primero.
+    </p>
+  }
+</div>
+
+<div class="modal-footer">
+  @if (puedeVaciar && !vacia) {
+    <button type="button" class="btn btn-danger me-auto"
+            [disabled]="trabajando" (click)="vaciar()">
+      <i class="fa fa-trash"></i> Vaciar papelera
+    </button>
+  }
+  <button type="button" class="btn btn-secondary" (click)="cerrar()">
+    <i class="fa fa-times"></i> Cerrar
+  </button>
+</div>

@@ -1,7 +1,7 @@
 # miCRM3 — Front (Angular)
 
 Angular 20, TypeScript 5.8, ag-Grid 28, ng-bootstrap 19, Bootstrap 5.
-`ng serve` en el 4200; la API es `miCRM3-back` en el 8009.
+`ng serve` en el 4200; la API es `miCRM3-back` en el 8008.
 
 ## Reglas de la casa
 

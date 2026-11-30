@@ -1,0 +1,170 @@
+<!-- ============================================================
+     EL PIE, DIBUJADO COMO EN LA TIENDA
+
+     El marco tiene el ancho del panel; dentro, el pie a 1280 px
+     achicado con `zoom`. Se usa `zoom` y no `transform: scale()`
+     porque `transform` no cambia el sitio que ocupa el elemento:
+     con él había que medirle el alto al marco a mano, y esa medida
+     se toma antes de que carguen las imágenes del pie, así que el
+     marco se quedaba corto y recortaba la franja de los derechos.
+     ============================================================ -->
+
+<div class="vp-marco" #marco>
+  <div class="vp-lienzo" #lienzo
+       [style.width.px]="anchoTienda"
+       [style.zoom]="escala">
+
+    <footer class="vp-pie" [ngStyle]="variables">
+
+      <!-- ===== Las columnas de arriba, con la caja de marca delante ===== -->
+      <div class="vp-contenedor vp-pie__columnas"
+           [style.grid-template-columns]="'minmax(0, 1.3fr) ' + plantillaArriba">
+
+        <!-- LA CAJA DE MARCA. No es una columna: es un sitio propio de la
+             tienda, con su título, su descripción y los iconos de las redes.
+             Por eso las redes no son una franja de iconos. -->
+        <div class="vp-pie__marca">
+          @if (pie?.config?.titulo_redes) {
+            <h4 [ngStyle]="estiloTitulo">{{ pie?.config?.titulo_redes }}</h4>
+          }
+          @if (pie?.config?.descripcion) {
+            <p>{{ pie?.config?.descripcion }}</p>
+          }
+          @if (redes.length) {
+            <ul class="vp-pie__redes">
+              @for (r of redes; track $index) {
+                <li [title]="r.nombre"><app-iconoTienda [nombre]="r.icono" /></li>
+              }
+            </ul>
+          } @else {
+            <p class="vp-vacio">Sin redes sociales</p>
+          }
+        </div>
+
+        @for (c of columnasArriba; track c.columna.id) {
+          <div class="vp-pie__columna" [class.is-oculto]="!c.columna.activo">
+            @if (c.columna.titulo) {
+              <h4>{{ c.columna.titulo }}</h4>
+            }
+
+            <!-- CON IMAGEN, LA COLUMNA ES LA IMAGEN: ni la lista ni un trozo
+                 de cada una. Los elementos siguen guardados, y al quitar la
+                 imagen vuelven. -->
+            @if (c.columna.imagen?.url) {
+              <img class="vp-pie__imagen-columna"
+                   [src]="c.columna.imagen.url" [alt]="c.columna.imagen.alt || ''">
+            } @else {
+              <ng-container [ngTemplateOutlet]="lista"
+                            [ngTemplateOutletContext]="{ items: c.arbol, nivel: 1 }" />
+              @if (!c.arbol.length) {
+                <p class="vp-vacio">Columna sin nada dentro</p>
+              }
+            }
+          </div>
+        }
+      </div>
+
+      <!-- ===== La franja de abajo ===== -->
+      @if (columnasAbajo.length) {
+        <div class="vp-contenedor vp-pie__abajo"
+             [style.grid-template-columns]="plantillaAbajo">
+          @for (c of columnasAbajo; track c.columna.id) {
+            <div class="vp-pie__columna" [class.is-oculto]="!c.columna.activo">
+              @if (c.columna.titulo) {
+                <h5>{{ c.columna.titulo }}</h5>
+              }
+              @if (c.columna.imagen?.url) {
+                <img class="vp-pie__imagen-columna"
+                     [src]="c.columna.imagen.url" [alt]="c.columna.imagen.alt || ''">
+              } @else {
+                <ng-container [ngTemplateOutlet]="lista"
+                              [ngTemplateOutletContext]="{ items: c.arbol, nivel: 1, enFila: true }" />
+              }
+            </div>
+          }
+        </div>
+      }
+
+      <!-- ===== Los derechos ===== -->
+      @if (pie?.config?.barra_inferior?.activo !== false || verOcultos) {
+        <div class="vp-pie__derechos"
+             [class.is-oculto]="pie?.config?.barra_inferior?.activo === false">
+          <div class="vp-contenedor vp-pie__derechos-fila">
+            <p>{{ textoDerechos || 'Todos los derechos reservados' }}</p>
+            @if (derechos.length) {
+              <span class="vp-pie__derechos-enlaces">
+                @for (e of derechos; track e.id) {
+                  <a [class.is-oculto]="oculto(e)" [ngStyle]="estiloTexto(e)">{{ e.texto }}</a>
+                }
+              </span>
+            }
+          </div>
+        </div>
+      }
+    </footer>
+  </div>
+</div>
+
+<!-- ===== Los elementos de un sitio, y lo que cuelgue de ellos =====
+     `enFila` es para la franja de abajo, donde los enlaces van uno al lado del
+     otro: es una franja ancha y baja, y en columna se estiraría sin motivo. -->
+<ng-template #lista let-items="items" let-nivel="nivel" let-enFila="enFila">
+  <ul class="vp-items" [class.is-sub]="nivel > 1" [class.is-fila]="enFila">
+    @for (e of items; track e.id) {
+      <li [class.is-oculto]="oculto(e)">
+
+        @switch (e.tipo) {
+          @case ('enlace') {
+            <a [ngStyle]="estiloTexto(e)"
+               [class.sin-destino]="!e.enlace && !e.arbol.length"
+               [title]="e.enlace || (e.arbol.length ? 'Sólo abre sus sub-enlaces' : 'Sin dirección: no se pinta')">
+              @if (e.icono) {
+                <span class="vp-items__icono" [style.color]="e.color_icono">
+                  <app-iconoTienda [nombre]="e.icono" />
+                </span>
+              }{{ e.texto }}
+            </a>
+            @if (e.arbol.length) {
+              <ng-container [ngTemplateOutlet]="lista"
+                            [ngTemplateOutletContext]="{ items: e.arbol, nivel: nivel + 1, enFila: enFila }" />
+            }
+          }
+
+          @case ('parrafo') {
+            <p class="vp-items__parrafo" [ngStyle]="estiloTexto(e)">{{ e.texto }}</p>
+          }
+
+          @case ('imagen') {
+            <span class="vp-items__imagen">
+              @if (e.imagen_url) {
+                <img [src]="e.imagen_url" [alt]="e.imagen_alt || ''"
+                     [style.width.px]="e.ancho || null">
+              } @else {
+                <span class="vp-vacio">Imagen sin fichero</span>
+              }
+            </span>
+          }
+
+          @case ('iconos') {
+            <span class="vp-items__franja"
+                  [class.is-logos]="e.iconos_tipo === 'logos'"
+                  [ngStyle]="variablesIconos(e)">
+              @for (i of iconosDe(e); track i.id) {
+                <span class="vp-items__icono-caja" [class.is-oculto]="!i.activo"
+                      [title]="i.red || i.imagen_alt || ''">
+                  @if (e.iconos_tipo === 'logos') {
+                    <img [src]="i.imagen_url" [alt]="i.imagen_alt || ''">
+                  } @else {
+                    <app-iconoTienda [nombre]="i.red || ''" />
+                  }
+                </span>
+              } @empty {
+                <span class="vp-vacio">Franja sin iconos</span>
+              }
+            </span>
+          }
+        }
+      </li>
+    }
+  </ul>
+</ng-template>

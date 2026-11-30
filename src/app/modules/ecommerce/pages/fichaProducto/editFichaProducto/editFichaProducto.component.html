@@ -1,0 +1,843 @@
+<!-- ============================================================
+     EL DISEÑO DE LA FICHA DEL PRODUCTO
+
+     La misma distribución que el pie y el encabezado: a la
+     izquierda la lista de diseños, a la derecha el que se edita,
+     con la vista previa siempre arriba.
+     ============================================================ -->
+
+<ol class="breadcrumb lista-breadcrumb">
+  <li class="breadcrumb-item"><a routerLink="/ecommerce/home">Ecommerce</a></li>
+  <li class="breadcrumb-item active">Ficha del producto</li>
+</ol>
+
+<panel [title]="titulo"
+       [noButton]="false"
+       [noButtonCollapse]="true"
+       [closeRoute]="'/ecommerce/home'"
+       icono="tags"
+       (panelReloaded)="cargar()">
+
+  <div header class="panel-acciones">
+    @if (modelo) {
+      <button type="button" class="btn btn-sm btn-outline-light"
+              title="Quién tocó este diseño" (click)="verAuditoria('detalle_producto', modelo.id)">
+        <i class="fa fa-clock-rotate-left"></i>
+      </button>
+    }
+    <button type="button" class="btn btn-sm btn-outline-light"
+            title="Papelera de cintas" (click)="abrirPapelera()">
+      <i class="fa fa-trash-can"></i>
+    </button>
+  </div>
+
+  @if (cargando) {
+    <div class="text-center py-5 text-muted">
+      <i class="fa-solid fa-spinner fa-spin fa-2x"></i>
+      <p class="mt-2 mb-0">Cargando el diseño de la ficha…</p>
+    </div>
+  } @else {
+
+    <div class="pie-tablero" [class.pie-tablero--sin-lista]="listaPlegada">
+
+      <!-- ================= IZQUIERDA: LOS DISEÑOS ================= -->
+      <aside class="pie-col pie-col--lista" [class.is-plegada]="listaPlegada">
+
+        @if (listaPlegada) {
+          <button type="button" class="pie-tira" title="Ver los diseños"
+                  (click)="listaPlegada = false">
+            <i class="fa fa-angles-right pie-tira__flecha"></i>
+            <span class="pie-tira__texto">Diseños</span>
+            @if (disenos.length) {
+              <span class="pie-tira__chapa">{{ disenos.length }}</span>
+            }
+          </button>
+        } @else {
+
+          <div class="pie-col__cabecera">
+            <span class="pie-col__titulo">
+              <i class="fa-solid fa-list"></i> Diseños <b>{{ disenos.length }}</b>
+            </span>
+            <span class="pie-col__botones">
+              @if (puedeCrear) {
+                <button type="button" class="btn btn-xs btn-white" title="Nuevo diseño"
+                        [disabled]="trabajando" (click)="nombreNuevo = ''">
+                  <i class="fa fa-plus"></i>
+                </button>
+              }
+              <button type="button" class="btn btn-xs btn-white" title="Plegar la columna"
+                      (click)="listaPlegada = true">
+                <i class="fa fa-angles-left"></i>
+              </button>
+            </span>
+          </div>
+
+          @if (disenos.length > 4) {
+            <input type="text" class="form-control form-control-sm pie-col__buscar"
+                   [(ngModel)]="buscar" [ngModelOptions]="{ standalone: true }"
+                   placeholder="Buscar diseño…">
+          }
+
+          @if (nombreNuevo !== null) {
+            <div class="pie-ficha pie-ficha--nueva">
+              <input type="text" class="form-control form-control-sm"
+                     [(ngModel)]="nombreNuevo" [ngModelOptions]="{ standalone: true }"
+                     maxlength="60" placeholder="Ej.: Ficha de Black Friday"
+                     (keydown.enter)="crearDiseno()" (keydown.escape)="nombreNuevo = null">
+              <p class="pie-ficha__ayuda">
+                Nace copiando «{{ modelo?.nombre }}»: sus bloques, sus colores y sus cintas.
+              </p>
+              <div class="pie-ficha__botones">
+                <button type="button" class="btn btn-xs btn-primary"
+                        [disabled]="trabajando || !nombreNuevo?.trim()"
+                        (click)="crearDiseno()">Crear</button>
+                <button type="button" class="btn btn-xs btn-white"
+                        [disabled]="trabajando" (click)="nombreNuevo = null">Cancelar</button>
+              </div>
+            </div>
+          }
+
+          <div class="pie-col__cuerpo">
+            @for (d of disenosFiltrados; track d.id) {
+              <div class="pie-ficha"
+                   [class.is-elegida]="esElQueEdito(d)"
+                   [class.is-apagada]="!d.activo"
+                   role="button" tabindex="0"
+                   (click)="elegirDiseno(d)" (keydown.enter)="elegirDiseno(d)">
+
+                <button type="button" class="pie-ficha__estrella"
+                        [class.is-puesta]="d.principal"
+                        [title]="d.principal ? 'Es el predeterminado' : 'Hacerlo predeterminado'"
+                        [disabled]="!puedeEditar || trabajando || d.principal"
+                        (click)="hacerPredeterminado(d); $event.stopPropagation()">
+                  <i class="fa-solid fa-star"></i>
+                </button>
+
+                <div class="pie-ficha__textos">
+                  <span class="pie-ficha__nombre">{{ d.nombre }}</span>
+                  <span class="pie-ficha__cuando">{{ cuandoSeVe(d) }}</span>
+                  <span class="pie-ficha__cuenta">
+                    {{ d.cintas }} cinta(s)
+                    @if (d.ocultos) { · {{ d.ocultos }} bloque(s) oculto(s) }
+                  </span>
+
+                  @if (d.manda) {
+                    <span class="pie-chip pie-chip--si"><i class="fa fa-eye"></i> En la tienda ahora</span>
+                  } @else if (d.estado === 'programado') {
+                    <span class="pie-chip pie-chip--info"><i class="fa fa-clock"></i> Programado</span>
+                  } @else if (d.estado === 'terminado') {
+                    <span class="pie-chip pie-chip--aviso"><i class="fa fa-hourglass-end"></i> Terminado</span>
+                  } @else if (!d.activo) {
+                    <span class="pie-chip pie-chip--no"><i class="fa fa-eye-slash"></i> Apagado</span>
+                  }
+                </div>
+
+                <span class="pie-ficha__acciones" (click)="$event.stopPropagation()">
+                  @if (d.principal) {
+                    <span class="pie-ficha__candado"
+                          title="El predeterminado no se apaga ni se borra: nombra predeterminado a otro primero">
+                      <i class="fa-solid fa-lock"></i>
+                    </span>
+                  } @else {
+                    @if (puedeEditar) {
+                      <button type="button" class="pie-ficha__palanca"
+                              [class.is-on]="d.activo"
+                              [title]="d.activo ? 'Encendido' : 'Apagado'"
+                              [disabled]="trabajando" (click)="alternarDiseno(d)">
+                        <i class="fa-solid" [ngClass]="d.activo ? 'fa-toggle-on' : 'fa-toggle-off'"></i>
+                      </button>
+                    }
+                    @if (puedeEliminar) {
+                      <button type="button" class="btn btn-xs btn-borrar" title="Borrar este diseño"
+                              [disabled]="trabajando" (click)="borrarDiseno(d)">
+                        <i class="fa fa-trash-can"></i>
+                      </button>
+                    }
+                  }
+                </span>
+              </div>
+            } @empty {
+              <p class="text-muted small mb-0 px-2">Ningún diseño con ese nombre.</p>
+            }
+          </div>
+        }
+      </aside>
+
+      <!-- ================= EL DISEÑO QUE SE EDITA ================= -->
+      <section class="pie-col pie-col--centro">
+
+        @if (!modelo) {
+          <p class="text-muted text-center py-5 mb-0">
+            <i class="fa-solid fa-hand-pointer fa-2x d-block mb-2"></i>
+            Elija un diseño de la lista, o cree uno con <b>+</b>.
+          </p>
+        } @else {
+
+          <!-- ===== LA CABECERA ===== -->
+          <div class="pie-centro__cabecera">
+            <div class="pie-centro__quien" [formGroup]="datosForm">
+              <div class="pie-centro__nombre">
+                <span class="pie-centro__editable">
+                  <input class="pie-centro__campo" formControlName="nombre" maxlength="60"
+                         placeholder="Ej.: Ficha de Black Friday"
+                         title="Pulsa para cambiarle el nombre"
+                         aria-label="Cómo se llama este diseño aquí dentro">
+                  <i class="fa-solid fa-pen pie-centro__lapiz" aria-hidden="true"></i>
+                </span>
+
+                @if (modelo.principal) {
+                  <span class="pie-chip pie-chip--abre"><i class="fa-solid fa-star"></i> Predeterminado</span>
+                }
+                @if (modelo.manda) {
+                  <span class="pie-chip pie-chip--si"><i class="fa fa-eye"></i> En la tienda ahora</span>
+                } @else {
+                  <span class="pie-chip pie-chip--no">{{ textoEstado(modelo.estado) }}</span>
+                }
+                @if (hayCambios) {
+                  <span class="pie-chip pie-chip--aviso">
+                    <i class="fa fa-triangle-exclamation"></i> Cambios sin guardar
+                  </span>
+                }
+              </div>
+
+              @if (modelo.principal) {
+                <p class="pie-centro__fechas-no">
+                  <i class="fa-solid fa-circle-info"></i>
+                  El predeterminado no lleva fechas: vale siempre, y por eso es el
+                  que sale cuando ninguna campaña está en fecha.
+                </p>
+              } @else {
+                <div class="pie-centro__fechas">
+                  <label for="ficha-desde">Desde</label>
+                  <input id="ficha-desde" type="datetime-local"
+                         class="form-control form-control-sm" formControlName="desde">
+                  <label for="ficha-hasta">Hasta</label>
+                  <input id="ficha-hasta" type="datetime-local"
+                         class="form-control form-control-sm" formControlName="hasta">
+                </div>
+              }
+            </div>
+
+            <div class="pie-centro__botones">
+              <button type="button" class="btn btn-sm btn-white"
+                      [disabled]="guardando || !hayCambios" (click)="cargar()">
+                <i class="fa fa-rotate-left"></i> Descartar
+              </button>
+              @if (puedeEditar) {
+                <button type="button" class="btn btn-sm btn-primary"
+                        [disabled]="guardando || !datosForm.dirty"
+                        title="Guarda el nombre y las fechas; los bloques y las cintas tienen su propio botón"
+                        (click)="guardarDatos()">
+                  <i class="fa fa-save"></i> {{ guardando ? 'Guardando…' : 'Guardar datos' }}
+                </button>
+              }
+            </div>
+          </div>
+
+          <!-- ===== LA VISTA PREVIA ===== -->
+          <div class="pie-previa">
+            <div class="pie-previa__barra">
+              <button type="button" class="pie-previa__plegar"
+                      [title]="previaPlegada ? 'Ver la vista previa' : 'Plegar la vista previa'"
+                      (click)="previaPlegada = !previaPlegada">
+                <i class="fa-solid" [ngClass]="previaPlegada ? 'fa-chevron-right' : 'fa-chevron-down'"></i>
+                <span>Vista previa</span>
+              </button>
+
+              <span class="pie-previa__ayuda">
+                La columna de compra con un producto de <b>ejemplo</b>. Los colores
+                y el orden se dibujan mientras se tocan; lo escrito se guarda con
+                el botón de cada bloque o cinta.
+              </span>
+
+              <label class="pie-previa__ocultos" title="Enseñar también lo escondido, rayado">
+                <input type="checkbox" class="form-check-input"
+                       [(ngModel)]="verOcultos" [ngModelOptions]="{ standalone: true }">
+                Ver ocultos
+              </label>
+            </div>
+
+            @if (!previaPlegada) {
+              <app-vista-ficha [diseno]="modelo" [verOcultos]="verOcultos" />
+            }
+          </div>
+
+          <!-- ===== LAS PESTAÑAS ===== -->
+          <app-tab-panel
+            [pestanas]="pestanas"
+            [activa]="pestana"
+            [conPanel]="true"
+            (cambiada)="pestana = $any($event)">
+
+            <!-- ================= BLOQUES ================= -->
+            @if (pestana === 'bloques') {
+              <panel headerClass="bg-gray-800" title="Bloques de la columna de compra"
+                     noButton="true" noBody="true" panelClass="mb-0"
+                     icono="layer-group" fondoGris="true">
+
+                <ng-container outsideBody>
+                  <div class="form-card__body">
+                    <p class="campo-hint">
+                      <i class="fa-solid fa-circle-info"></i>
+                      <span>
+                        Son <b>siempre estos seis</b>: no se crean ni se borran, porque
+                        cada uno pinta una cosa que la tienda sabe dibujar. Se arrastran
+                        para cambiar el orden —eso se guarda al momento—, el ojo los
+                        esconde y el lápiz abre su pinta. <b>El precio y los botones no
+                        se pueden esconder</b>: una ficha sin precio o sin manera de
+                        comprar no es una ficha.
+                      </span>
+                    </p>
+
+                    <div cdkDropList [cdkDropListData]="bloques"
+                         [cdkDropListDisabled]="!puedeEditar || trabajando"
+                         (cdkDropListDropped)="soltarBloque($event)">
+
+                      @for (b of bloques; track b.id) {
+                        <div class="ficha-bloque" cdkDrag>
+                          <div class="pie-columna__fantasma" *cdkDragPlaceholder></div>
+
+                          <div class="ficha-bloque__cabecera" [class.is-oculto]="!b.visible">
+                            @if (puedeEditar) {
+                              <span class="pie-asa" cdkDragHandle title="Arrastra para cambiar el orden">
+                                <i class="fa-solid fa-grip-vertical"></i>
+                              </span>
+                            }
+
+                            <i class="ficha-bloque__icono" [ngClass]="definicionDe(b.tipo).icono"></i>
+
+                            <button type="button" class="ficha-bloque__titulo"
+                                    (click)="abrirBloque(b)"
+                                    [attr.aria-expanded]="bloqueAbierto === b.id">
+                              <i class="fa-solid fa-fw"
+                                 [ngClass]="bloqueAbierto === b.id ? 'fa-chevron-down' : 'fa-chevron-right'"></i>
+                              <span class="ficha-bloque__textos">
+                                <b>{{ definicionDe(b.tipo).nombre }}</b>
+                                <small>{{ definicionDe(b.tipo).ayuda }}</small>
+                              </span>
+                            </button>
+
+                            @if (!b.visible) {
+                              <span class="chip chip-muted"><i class="fa-solid fa-eye-slash"></i> Oculto</span>
+                            }
+
+                            <span class="pie-columna__botones">
+                              @if (puedeEditar && definicionDe(b.tipo).seEsconde) {
+                                <button type="button" class="btn btn-xs btn-white"
+                                        [title]="b.visible ? 'Esconderlo' : 'Mostrarlo'"
+                                        [disabled]="trabajando" (click)="alternarBloque(b)">
+                                  <i class="fa-solid" [ngClass]="b.visible ? 'fa-eye' : 'fa-eye-slash'"></i>
+                                </button>
+                              } @else {
+                                <span class="ficha-bloque__candado"
+                                      title="Este bloque no se puede esconder: la ficha lo necesita">
+                                  <i class="fa-solid fa-lock"></i>
+                                </span>
+                              }
+                              @if (puedeEditar) {
+                                <button type="button" class="btn btn-xs btn-ver" title="Quién tocó este bloque"
+                                        (click)="verAuditoria('detalle_producto_bloques', b.id)">
+                                  <i class="fa fa-clock-rotate-left"></i>
+                                </button>
+                              }
+                            </span>
+                          </div>
+
+                          <!-- ---------- La pinta del bloque ---------- -->
+                          @if (bloqueAbierto === b.id) {
+                            <div class="ficha-bloque__cuerpo">
+
+                              @if (!definicionDe(b.tipo).colores.length
+                                   && !definicionDe(b.tipo).numeros?.length
+                                   && !definicionDe(b.tipo).casillas?.length) {
+                                <p class="campo-hint mb-0">
+                                  <i class="fa-solid fa-circle-info"></i>
+                                  <span>
+                                    Este bloque no tiene nada que elegir aquí: lo suyo se
+                                    edita en la pestaña <b>Cintas</b>.
+                                  </span>
+                                </p>
+                              }
+
+                              @for (grupo of gruposDeColor(b.tipo); track $index) {
+                                @if (grupo.grupo) {
+                                  <label class="seccion-rotulo">{{ grupo.grupo }}</label>
+                                }
+                                <div class="ficha-colores">
+                                  @for (c of grupo.campos; track c.campo) {
+                                    <app-campoColor
+                                      [idCampo]="'ficha-' + b.id + '-' + c.campo"
+                                      [valor]="colorDe(b, c.campo)"
+                                      [propio]="hayColor(b, c.campo)"
+                                      porDefecto="El de la tienda"
+                                      [etiqueta]="c.etiqueta"
+                                      [paleta]="paleta"
+                                      [deshabilitado]="!puedeEditar"
+                                      [apilado]="true"
+                                      (cambia)="ponerCampo(b, c.campo, $event)" />
+                                  }
+                                </div>
+                              }
+
+                              <div class="ficha-numeros">
+                                @for (n of definicionDe(b.tipo).numeros ?? []; track n.campo) {
+                                  <label class="ficha-numero">
+                                    <span class="seccion-rotulo">
+                                      {{ n.etiqueta }} <span>{{ n.minimo }}–{{ n.maximo }}</span>
+                                    </span>
+                                    <input type="number" class="form-control form-control-sm"
+                                           [min]="n.minimo" [max]="n.maximo"
+                                           [disabled]="!puedeEditar"
+                                           [ngModel]="valor(b, n.campo)"
+                                           [ngModelOptions]="{ standalone: true }"
+                                           (ngModelChange)="ponerCampo(b, n.campo, $event)">
+                                  </label>
+                                }
+
+                                @for (c of definicionDe(b.tipo).casillas ?? []; track c.campo) {
+                                  <label class="ficha-casilla">
+                                    <input type="checkbox" class="form-check-input"
+                                           [disabled]="!puedeEditar"
+                                           [ngModel]="valor(b, c.campo) === true"
+                                           [ngModelOptions]="{ standalone: true }"
+                                           (ngModelChange)="ponerCampo(b, c.campo, $event)">
+                                    <span>
+                                      {{ c.etiqueta }}
+                                      @if (c.ayuda) { <small class="text-muted d-block">{{ c.ayuda }}</small> }
+                                    </span>
+                                  </label>
+                                }
+                              </div>
+
+                              @if (b.tipo === 'botones') {
+                                <label class="seccion-rotulo">POSICIÓN DE LOS DOS BOTONES</label>
+                                <div class="btn-group btn-group-sm">
+                                  @for (d of disposiciones; track d.id) {
+                                    <button type="button" class="btn"
+                                            [ngClass]="(b.disposicion ?? 'lado') === d.id ? 'btn-primary' : 'btn-white'"
+                                            [disabled]="!puedeEditar"
+                                            (click)="ponerCampo(b, 'disposicion', d.id)">
+                                      {{ d.nombre }}
+                                    </button>
+                                  }
+                                </div>
+                              }
+
+                              @if (puedeEditar && (definicionDe(b.tipo).colores.length
+                                   || definicionDe(b.tipo).numeros?.length
+                                   || definicionDe(b.tipo).casillas?.length)) {
+                                <div class="d-flex justify-content-end mt-3">
+                                  <button type="button" class="btn btn-sm btn-primary"
+                                          [disabled]="guardando" (click)="guardarBloque(b)">
+                                    <i class="fa fa-save"></i>
+                                    {{ guardando ? 'Guardando…' : 'Guardar este bloque' }}
+                                  </button>
+                                </div>
+                              }
+                            </div>
+                          }
+                        </div>
+                      }
+                    </div>
+                  </div>
+                </ng-container>
+              </panel>
+            }
+
+            <!-- ================= CINTAS ================= -->
+            @if (pestana === 'cintas') {
+              <panel headerClass="bg-gray-800"
+                     [title]="'Cintas (' + cintas.length + ' de ' + topes.cintas + ')'"
+                     noButton="true" noBody="true" panelClass="mb-0"
+                     icono="ribbon" fondoGris="true">
+
+                <div header class="panel-acciones">
+                  @if (puedeCrear) {
+                    <button type="button" class="btn btn-xs btn-outline-light"
+                            [disabled]="trabajando || cintas.length >= topes.cintas"
+                            (click)="nuevaCinta()">
+                      <i class="fa fa-plus"></i> Nueva cinta
+                    </button>
+                  }
+                </div>
+
+                <ng-container outsideBody>
+                  <div class="form-card__body">
+                    <p class="campo-hint">
+                      <i class="fa-solid fa-circle-info"></i>
+                      <span>
+                        Una cinta es una franja de la columna de compra. Lleva
+                        <b>una o dos filas</b>, y en cada fila van <b>frases</b> (con
+                        trozos en negrita) y <b>grupos de iconos</b>. Las piezas se
+                        arrastran dentro de su fila y de una fila a la otra. Salen donde
+                        esté el bloque <b>Cintas</b>, así que para moverlas todas de
+                        sitio se mueve ese bloque.
+                      </span>
+                    </p>
+
+                    @if (!cintas.length) {
+                      <p class="text-muted mb-0">
+                        Este diseño no tiene cintas. Añade la primera con el botón de arriba.
+                      </p>
+                    }
+
+                    <div cdkDropList [cdkDropListData]="cintas"
+                         [cdkDropListDisabled]="!puedeEditar || trabajando"
+                         (cdkDropListDropped)="soltarCinta($event)">
+
+                      @for (c of cintas; track c.id) {
+                        <div class="ficha-cinta" cdkDrag>
+                          <div class="pie-columna__fantasma" *cdkDragPlaceholder></div>
+
+                          <div class="ficha-bloque__cabecera" [class.is-oculto]="!c.visible">
+                            @if (puedeEditar) {
+                              <span class="pie-asa" cdkDragHandle title="Arrastra para cambiar el orden">
+                                <i class="fa-solid fa-grip-vertical"></i>
+                              </span>
+                            }
+
+                            <i class="ficha-bloque__icono fa-solid fa-ribbon"></i>
+
+                            <button type="button" class="ficha-bloque__titulo"
+                                    (click)="abrirCinta(c)"
+                                    [attr.aria-expanded]="cintaAbierta === c.id">
+                              <i class="fa-solid fa-fw"
+                                 [ngClass]="cintaAbierta === c.id ? 'fa-chevron-down' : 'fa-chevron-right'"></i>
+                              <span class="ficha-bloque__textos">
+                                <b>{{ textoDeCinta(c) }}</b>
+                                <small>{{ resumenCinta(c) }}</small>
+                              </span>
+                            </button>
+
+                            @if (!c.visible) {
+                              <span class="chip chip-muted"><i class="fa-solid fa-eye-slash"></i> Oculta</span>
+                            }
+
+                            <span class="pie-columna__botones">
+                              @if (puedeEditar) {
+                                <button type="button" class="btn btn-xs btn-white"
+                                        [title]="c.visible ? 'Esconderla' : 'Mostrarla'"
+                                        [disabled]="guardando"
+                                        (click)="ponerEnCinta(c, 'visible', !c.visible); guardarCinta(c)">
+                                  <i class="fa-solid" [ngClass]="c.visible ? 'fa-eye' : 'fa-eye-slash'"></i>
+                                </button>
+                                <button type="button" class="btn btn-xs btn-ver" title="Quién tocó esta cinta"
+                                        (click)="verAuditoria('detalle_producto_cintas', c.id)">
+                                  <i class="fa fa-clock-rotate-left"></i>
+                                </button>
+                              }
+                              @if (puedeEliminar) {
+                                <button type="button" class="btn btn-xs btn-borrar"
+                                        title="Enviar la cinta a la papelera"
+                                        [disabled]="trabajando" (click)="borrarCinta(c)">
+                                  <i class="fa fa-trash"></i>
+                                </button>
+                              }
+                            </span>
+                          </div>
+
+                          <!-- ---------- El editor de la cinta ---------- -->
+                          @if (cintaAbierta === c.id) {
+                            <div class="ficha-bloque__cuerpo">
+
+                              <!-- El marco -->
+                              <label class="seccion-rotulo">EL MARCO DE LA CINTA</label>
+                              <div class="ficha-colores">
+                                <app-campoColor [idCampo]="'cinta-' + c.id + '-fondo'"
+                                                [valor]="colorCinta(c, 'fondo')"
+                                                [propio]="hayColorCinta(c, 'fondo')"
+                                                porDefecto="El gris de siempre"
+                                                etiqueta="FONDO" [paleta]="paleta"
+                                                [deshabilitado]="!puedeEditar" [apilado]="true"
+                                                (cambia)="ponerEnCinta(c, 'fondo', $event)" />
+                                <app-campoColor [idCampo]="'cinta-' + c.id + '-borde'"
+                                                [valor]="colorCinta(c, 'borde_color')"
+                                                [propio]="hayColorCinta(c, 'borde_color')"
+                                                porDefecto="Sin borde"
+                                                etiqueta="BORDE (ARRIBA Y ABAJO)" [paleta]="paleta"
+                                                [deshabilitado]="!puedeEditar" [apilado]="true"
+                                                (cambia)="ponerEnCinta(c, 'borde_color', $event)" />
+                              </div>
+
+                              <div class="ficha-numeros">
+                                <label class="ficha-numero">
+                                  <span class="seccion-rotulo">GROSOR DEL BORDE <span>0–8</span></span>
+                                  <input type="number" class="form-control form-control-sm" min="0" max="8"
+                                         [disabled]="!puedeEditar"
+                                         [ngModel]="c.borde_grosor" [ngModelOptions]="{ standalone: true }"
+                                         (ngModelChange)="ponerEnCinta(c, 'borde_grosor', $event)">
+                                </label>
+                                <label class="ficha-numero">
+                                  <span class="seccion-rotulo">ESPACIO ARRIBA Y ABAJO <span>0–40</span></span>
+                                  <input type="number" class="form-control form-control-sm" min="0" max="40"
+                                         [disabled]="!puedeEditar"
+                                         [ngModel]="c.relleno" [ngModelOptions]="{ standalone: true }"
+                                         (ngModelChange)="ponerEnCinta(c, 'relleno', $event)">
+                                </label>
+                                <label class="ficha-casilla">
+                                  <input type="checkbox" class="form-check-input"
+                                         [disabled]="!puedeEditar"
+                                         [ngModel]="c.movimiento" [ngModelOptions]="{ standalone: true }"
+                                         (ngModelChange)="ponerEnCinta(c, 'movimiento', $event)">
+                                  <span>
+                                    Que desfile
+                                    <small class="text-muted d-block">
+                                      Se detiene al pasar el ratón, y se queda quieta si el
+                                      navegador del cliente pide menos movimiento.
+                                    </small>
+                                  </span>
+                                </label>
+                                @if (c.movimiento) {
+                                  <label class="ficha-numero">
+                                    <span class="seccion-rotulo">VELOCIDAD (px/s) <span>20–200</span></span>
+                                    <input type="number" class="form-control form-control-sm" min="20" max="200"
+                                           [disabled]="!puedeEditar"
+                                           [ngModel]="c.velocidad" [ngModelOptions]="{ standalone: true }"
+                                           (ngModelChange)="ponerEnCinta(c, 'velocidad', $event)">
+                                  </label>
+                                }
+                              </div>
+
+                              <label class="seccion-rotulo">LETRA DE LA CINTA</label>
+                              <div class="btn-group btn-group-sm flex-wrap mb-3">
+                                <button type="button" class="btn"
+                                        [ngClass]="!c.fuente ? 'btn-primary' : 'btn-white'"
+                                        [disabled]="!puedeEditar"
+                                        (click)="ponerEnCinta(c, 'fuente', null)">
+                                  La de la tienda
+                                </button>
+                                @for (f of fuentes; track f.id) {
+                                  <button type="button" class="btn"
+                                          [ngClass]="c.fuente === f.id ? 'btn-primary' : 'btn-white'"
+                                          [style.font-family]="f.css"
+                                          [disabled]="!puedeEditar"
+                                          (click)="ponerEnCinta(c, 'fuente', f.id)">
+                                    {{ f.nombre }}
+                                  </button>
+                                }
+                              </div>
+
+                              <!-- Las filas -->
+                              <label class="seccion-rotulo">
+                                LO QUE DICE <span>{{ c.filas.length }} de {{ topes.filas }} filas</span>
+                              </label>
+
+                              @for (fila of c.filas; track $index; let iFila = $index) {
+                                <div class="ficha-fila">
+                                  <div class="ficha-fila__cabecera">
+                                    <span>Fila {{ iFila + 1 }}</span>
+                                    @if (puedeEditar) {
+                                      <span class="ficha-fila__botones">
+                                        <button type="button" class="btn btn-xs btn-white"
+                                                (click)="anadirFrase(c, fila)">
+                                          <i class="fa fa-font"></i> Frase
+                                        </button>
+                                        <button type="button" class="btn btn-xs btn-white"
+                                                (click)="anadirIconos(c, fila)">
+                                          <i class="fa fa-icons"></i> Iconos
+                                        </button>
+                                        @if (c.filas.length > 1) {
+                                          <button type="button" class="btn btn-xs btn-borrar"
+                                                  title="Quitar esta fila"
+                                                  (click)="quitarFila(c, iFila)">
+                                            <i class="fa fa-trash-can"></i>
+                                          </button>
+                                        }
+                                      </span>
+                                    }
+                                  </div>
+
+                                  <div class="ficha-piezas" cdkDropList
+                                       [id]="'fila-' + c.id + '-' + iFila"
+                                       [cdkDropListData]="fila"
+                                       [cdkDropListConnectedTo]="iFila === 0
+                                         ? ['fila-' + c.id + '-1'] : ['fila-' + c.id + '-0']"
+                                       [cdkDropListDisabled]="!puedeEditar"
+                                       (cdkDropListDropped)="soltarPieza($event)">
+
+                                    @for (pieza of fila; track $index; let iPieza = $index) {
+                                      <div class="ficha-pieza" cdkDrag>
+                                        <div class="pie-columna__fantasma" *cdkDragPlaceholder></div>
+
+                                        <div class="ficha-pieza__cabecera">
+                                          @if (puedeEditar) {
+                                            <span class="pie-asa" cdkDragHandle
+                                                  title="Arrastra para ordenar o para pasarla a la otra fila">
+                                              <i class="fa-solid fa-grip-vertical"></i>
+                                            </span>
+                                          }
+                                          <i class="fa-solid"
+                                             [ngClass]="pieza.tipo === 'frase' ? 'fa-font' : 'fa-icons'"></i>
+                                          <b>{{ pieza.tipo === 'frase' ? 'Frase' : 'Grupo de iconos' }}</b>
+                                          @if (puedeEditar) {
+                                            <button type="button" class="btn btn-xs btn-borrar ms-auto"
+                                                    title="Quitar esta pieza"
+                                                    (click)="quitarPieza(fila, iPieza)">
+                                              <i class="fa fa-trash-can"></i>
+                                            </button>
+                                          }
+                                        </div>
+
+                                        @if (pieza.tipo === 'frase') {
+                                          <!-- LOS TROZOS: así se escribe «ENVÍO GRATIS en compras
+                                               desde $99» con la primera parte en negrita -->
+                                          @for (t of pieza.trozos; track $index; let iT = $index) {
+                                            <div class="ficha-trozo">
+                                              <input type="text" class="form-control form-control-sm"
+                                                     maxlength="120" placeholder="Escribe aquí"
+                                                     [disabled]="!puedeEditar"
+                                                     [(ngModel)]="t.texto"
+                                                     [ngModelOptions]="{ standalone: true }"
+                                                     (ngModelChange)="ponerEnCinta(c, 'filas', c.filas)">
+                                              <button type="button" class="btn btn-xs"
+                                                      [ngClass]="t.negrita ? 'btn-primary' : 'btn-white'"
+                                                      title="Negrita" [disabled]="!puedeEditar"
+                                                      (click)="t.negrita = !t.negrita;
+                                                               ponerEnCinta(c, 'filas', c.filas)">
+                                                <i class="fa fa-bold"></i>
+                                              </button>
+                                              @if (puedeEditar) {
+                                                <button type="button" class="btn btn-xs btn-borrar"
+                                                        title="Quitar este trozo"
+                                                        (click)="quitarTrozo(pieza, iT)">
+                                                  <i class="fa fa-xmark"></i>
+                                                </button>
+                                              }
+                                            </div>
+                                          }
+
+                                          <div class="ficha-pieza__pie">
+                                            @if (puedeEditar) {
+                                              <button type="button" class="btn btn-xs btn-white"
+                                                      (click)="anadirTrozo(pieza)">
+                                                <i class="fa fa-plus"></i> Trozo
+                                              </button>
+                                            }
+                                            <label class="ficha-numero">
+                                              <span class="seccion-rotulo">TAMAÑO <span>10–40</span></span>
+                                              <input type="number" class="form-control form-control-sm"
+                                                     min="10" max="40" [disabled]="!puedeEditar"
+                                                     [(ngModel)]="pieza.tamano"
+                                                     [ngModelOptions]="{ standalone: true }"
+                                                     (ngModelChange)="ponerEnCinta(c, 'filas', c.filas)">
+                                            </label>
+                                            <app-campoColor
+                                              [idCampo]="'frase-' + c.id + '-' + iFila + '-' + iPieza"
+                                              [valor]="pieza.color || '#000000'"
+                                              [propio]="!!pieza.color"
+                                              porDefecto="El de la tienda"
+                                              etiqueta="COLOR" [paleta]="paleta"
+                                              [deshabilitado]="!puedeEditar" [apilado]="true"
+                                              (cambia)="pieza.color = $event || null;
+                                                        ponerEnCinta(c, 'filas', c.filas)" />
+                                          </div>
+
+                                        } @else {
+                                          <!-- EL GRUPO DE ICONOS: cada uno es un dibujo de la
+                                               tienda o un logo subido (bancos, tarjetas) -->
+                                          @for (i of pieza.iconos; track $index; let iI = $index) {
+                                            <div class="ficha-icono">
+                                              @if (i.imagen_url) {
+                                                <img class="ficha-icono__logo" [src]="i.imagen_url" alt="">
+                                                <span class="ficha-icono__nombre">Logo subido</span>
+                                                @if (puedeEditar) {
+                                                  <button type="button" class="btn btn-xs btn-white"
+                                                          title="Volver a un dibujo de la tienda"
+                                                          (click)="quitarLogo(i)">
+                                                    <i class="fa fa-rotate-left"></i>
+                                                  </button>
+                                                }
+                                              } @else {
+                                                <app-campoIconoTienda class="ficha-icono__selector"
+                                                  [ngModel]="i.icono"
+                                                  [ngModelOptions]="{ standalone: true }"
+                                                  (ngModelChange)="i.icono = $event;
+                                                                   ponerEnCinta(c, 'filas', c.filas)">
+                                                </app-campoIconoTienda>
+                                                <app-campoColor
+                                                  [idCampo]="'icono-' + c.id + '-' + iFila + '-' + iPieza + '-' + iI"
+                                                  [valor]="i.color || '#000000'"
+                                                  [propio]="!!i.color"
+                                                  porDefecto="El del texto"
+                                                  etiqueta="COLOR" [paleta]="paleta"
+                                                  [deshabilitado]="!puedeEditar" [apilado]="true"
+                                                  (cambia)="i.color = $event || null;
+                                                            ponerEnCinta(c, 'filas', c.filas)" />
+                                                @if (puedeEditar) {
+                                                  <label class="btn btn-xs btn-white mb-0"
+                                                         title="Subir un logo en vez del dibujo">
+                                                    <i class="fa fa-upload"></i>
+                                                    <input type="file" accept="image/*" hidden
+                                                           [disabled]="trabajando"
+                                                           (change)="subirLogo(i, $event)">
+                                                  </label>
+                                                }
+                                              }
+                                              @if (puedeEditar) {
+                                                <button type="button" class="btn btn-xs btn-borrar"
+                                                        title="Quitar este icono"
+                                                        (click)="quitarIcono(pieza, iI)">
+                                                  <i class="fa fa-xmark"></i>
+                                                </button>
+                                              }
+                                            </div>
+                                          }
+
+                                          <div class="ficha-pieza__pie">
+                                            @if (puedeEditar) {
+                                              <button type="button" class="btn btn-xs btn-white"
+                                                      (click)="anadirIcono(pieza)">
+                                                <i class="fa fa-plus"></i> Icono
+                                              </button>
+                                            }
+                                            <label class="ficha-numero">
+                                              <span class="seccion-rotulo">ALTO <span>12–60</span></span>
+                                              <input type="number" class="form-control form-control-sm"
+                                                     min="12" max="60" [disabled]="!puedeEditar"
+                                                     [(ngModel)]="pieza.alto"
+                                                     [ngModelOptions]="{ standalone: true }"
+                                                     (ngModelChange)="ponerEnCinta(c, 'filas', c.filas)">
+                                            </label>
+                                          </div>
+                                        }
+                                      </div>
+                                    } @empty {
+                                      <p class="text-muted small mb-0">
+                                        Fila vacía: añade una frase o un grupo de iconos.
+                                      </p>
+                                    }
+                                  </div>
+                                </div>
+                              }
+
+                              @if (puedeEditar && c.filas.length < topes.filas) {
+                                <button type="button" class="btn btn-sm btn-white"
+                                        (click)="anadirFila(c)">
+                                  <i class="fa fa-plus"></i> Segunda fila
+                                </button>
+                              }
+
+                              @if (puedeEditar) {
+                                <div class="d-flex justify-content-end mt-3">
+                                  <button type="button" class="btn btn-sm btn-primary"
+                                          [disabled]="guardando" (click)="guardarCinta(c)">
+                                    <i class="fa fa-save"></i>
+                                    {{ guardando ? 'Guardando…' : 'Guardar esta cinta' }}
+                                  </button>
+                                </div>
+                              }
+                            </div>
+                          }
+                        </div>
+                      }
+                    </div>
+                  </div>
+                </ng-container>
+              </panel>
+            }
+          </app-tab-panel>
+        }
+      </section>
+    </div>
+  }
+</panel>

@@ -1,0 +1,192 @@
+<!-- Cabecera oscura en los dos temas: dentro de ella NO se usan variables del
+     tema, o en claro el texto desaparece. -->
+<div class="modal-header bg-gray-800 text-white">
+  <h5 class="modal-title">
+    <i class="fa-solid fa-snowflake me-2"></i>{{ titulo }}
+  </h5>
+  <button type="button" class="btn-close btn-close-white" aria-label="Cerrar"
+          (click)="activeModal.dismiss()"></button>
+</div>
+
+<div class="modal-body dec-cuerpo">
+  <form [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+    <div class="row g-4">
+
+      <!-- ================= Qué es y cuándo sale ================= -->
+      <div class="col-lg-6">
+        <div class="row g-3">
+
+          <div class="col-12">
+            <app-campoTexto [control]="cNombre" label="Nombre" placeholder="Ej. Navidad"
+                            [maxLength]="100"></app-campoTexto>
+          </div>
+
+          <!-- El efecto, con su dibujo: elegir «serpentinas» en una lista no
+               dice nada; verlo, sí. -->
+          <div class="col-12">
+            <span class="dec-rotulo">Efecto</span>
+            <div class="dec-efectos" role="radiogroup" aria-label="Efecto">
+              @for (e of catalogos.efectos; track e.id) {
+                <button type="button" class="dec-efecto"
+                        [class.elegido]="form.controls['efecto'].value === e.id"
+                        [disabled]="esView"
+                        [attr.aria-pressed]="form.controls['efecto'].value === e.id"
+                        (click)="elegirEfecto(e.id)">
+                  <i class="fa {{ iconos[e.id] || 'fa-star' }}" aria-hidden="true"></i>
+                  <span>{{ e.nombre }}</span>
+                </button>
+              } @empty {
+                <span class="text-muted small">No se pudieron cargar los efectos.</span>
+              }
+            </div>
+            @if (invalido('efecto')) {
+              <small class="text-danger d-block">Elija el efecto.</small>
+            }
+            <small class="text-muted d-block">Los colores de cada efecto vienen definidos.</small>
+          </div>
+
+          <div class="col-md-6">
+            <app-combo formControlName="intensidad" [items]="catalogos.intensidades"
+                       bindLabel="nombre" bindValue="id" label="Intensidad"></app-combo>
+          </div>
+
+          <div class="col-md-6">
+            <app-combo formControlName="alcance" [items]="catalogos.alcances"
+                       bindLabel="nombre" bindValue="id" label="Dónde sale"></app-combo>
+          </div>
+
+          <!-- Un solo campo en la base (`segundos`: NULL o un número), dos
+               cosas en pantalla, porque no se eligen igual. -->
+          <div class="col-12">
+            <span class="dec-rotulo">Cómo aparece</span>
+            <div class="form-check">
+              <input class="form-check-input" type="radio" id="dec_modo_siempre"
+                     formControlName="modo" value="siempre">
+              <label class="form-check-label small" for="dec_modo_siempre">Todo el tiempo</label>
+            </div>
+            <div class="form-check d-flex align-items-center gap-2 flex-wrap">
+              <input class="form-check-input" type="radio" id="dec_modo_segundos"
+                     formControlName="modo" value="segundos">
+              <label class="form-check-label small" for="dec_modo_segundos">Sólo</label>
+              <input type="number" class="form-control form-control-sm dec-segundos"
+                     formControlName="segundos" step="1" aria-label="Segundos"
+                     [attr.min]="catalogos.segundos_min" [attr.max]="catalogos.segundos_max"
+                     [class.is-invalid]="segundosInvalidos && (enviado || form.controls['segundos'].touched)">
+              <label class="form-check-label small" for="dec_modo_segundos">segundos al entrar</label>
+            </div>
+            @if (segundosInvalidos && (enviado || form.controls['segundos'].touched)) {
+              <small class="text-danger d-block">
+                Entre {{ catalogos.segundos_min }} y {{ catalogos.segundos_max }} segundos.
+              </small>
+            }
+          </div>
+
+          <!-- Las fechas -->
+          <div class="col-sm-6">
+            <label class="dec-rotulo" for="dec_desde">Desde</label>
+            <input id="dec_desde" type="date" class="form-control" formControlName="desde"
+                   [class.is-invalid]="invalido('desde') || !!errorFechas">
+            @if (invalido('desde')) {
+              <small class="text-danger d-block">Elija la fecha desde.</small>
+            }
+          </div>
+          <div class="col-sm-6">
+            <label class="dec-rotulo" for="dec_hasta">Hasta</label>
+            <input id="dec_hasta" type="date" class="form-control" formControlName="hasta"
+                   [class.is-invalid]="invalido('hasta') || !!errorFechas">
+            @if (invalido('hasta')) {
+              <small class="text-danger d-block">Elija la fecha hasta.</small>
+            }
+          </div>
+
+          @if (errorFechas) {
+            <div class="col-12 mt-1">
+              <small class="text-danger d-block">{{ errorFechas }}</small>
+            </div>
+          }
+          @else if (rangoLegible) {
+            <div class="col-12 mt-1">
+              <small class="text-muted d-block">Quedará así: <strong>{{ rangoLegible }}</strong></small>
+            </div>
+          }
+
+          <!-- Se repite cada año: palanca, que esto es una ficha -->
+          <div class="col-12">
+            <label class="form-check form-switch palanca mb-0">
+              <input class="form-check-input" type="checkbox" role="switch"
+                     formControlName="anual">
+              <span class="form-check-label">Se repite cada año</span>
+            </label>
+            <small class="text-muted d-block">
+              Sólo cuentan el día y el mes, así no hay que crearla otra vez cada año. Puede cruzar el fin
+              de año (por ejemplo, del 28/12 al 02/01).
+            </small>
+          </div>
+
+          <div class="col-12">
+            <label class="form-check form-switch palanca mb-0">
+              <input class="form-check-input" type="checkbox" role="switch"
+                     formControlName="activo">
+              <span class="form-check-label">Activa</span>
+            </label>
+            <small class="text-muted d-block">Si la apaga, se guarda pero no sale en la tienda.</small>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= Vista previa ================= -->
+      <!-- El MISMO motor que la tienda, no una imagen de muestra. -->
+      <div class="col-lg-6">
+        <div class="d-flex align-items-center justify-content-between mb-1">
+          <span class="dec-rotulo mb-0">Vista previa</span>
+          <button type="button" class="btn btn-outline-primary btn-sm" (click)="verDeNuevo()">
+            <i class="fa fa-rotate-right me-1" aria-hidden="true"></i>Ver de nuevo
+          </button>
+        </div>
+
+        <!-- Un boceto de la portada, para que se vea que el efecto cae encima
+             sin tapar nada. -->
+        <div class="dec-previa" aria-hidden="true">
+          <div class="vp-header">
+            <span class="vp-logo"></span>
+            <span class="vp-buscador"></span>
+            <span class="vp-carrito"></span>
+          </div>
+          <div class="vp-menu"></div>
+          <div class="vp-banner">
+            <span class="vp-linea larga"></span>
+            <span class="vp-linea"></span>
+            <span class="vp-boton"></span>
+          </div>
+          <div class="vp-tarjetas">
+            @for (t of [1, 2, 3, 4]; track t) {
+              <span class="vp-tarjeta">
+                <span class="vp-foto"></span>
+                <span class="vp-linea"></span>
+                <span class="vp-precio"></span>
+              </span>
+            }
+          </div>
+          <canvas #lienzo class="vp-lienzo"></canvas>
+          <span class="vp-cerrar" title="El cliente puede cerrarla">✕</span>
+        </div>
+
+        <small class="text-muted d-block mt-1">
+          Así se verá en la tienda. En celular caen menos, y no se le muestra a quien tenga activado
+          «reducir movimiento» en su sistema.
+        </small>
+      </div>
+    </div>
+  </form>
+</div>
+
+<div class="modal-footer">
+  <button type="button" class="btn btn-danger" (click)="activeModal.dismiss()">
+    <i class="fa fa-times"></i> Salir
+  </button>
+  @if (!esView) {
+    <button type="button" class="btn btn-primary" [disabled]="guardando" (click)="guardar()">
+      <i class="fa fa-save"></i> {{ guardando ? 'Guardando…' : 'Guardar' }}
+    </button>
+  }
+</div>
