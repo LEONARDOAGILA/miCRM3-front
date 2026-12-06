@@ -15,6 +15,7 @@ import { ModeladoComponent } from './pages/modelado/modelado.component';
 import { GrupoProductosComponent } from './pages/grupo-productos/grupo-productos.component';
 import { AllDecoracionesComponent } from './pages/decoraciones/allDecoraciones/allDecoraciones.component';
 import { AllVentanasEmergentesComponent } from './pages/ventanas-emergentes/allVentanasEmergentes/allVentanasEmergentes.component';
+import { AllProductos360Component } from './pages/productos360/allProductos360/allProductos360.component';
 
 // ============================================================================
 // MÓDULO ECOMMERCE: la administración de la página web.
@@ -178,6 +179,23 @@ export const ECOMMERCE_ROUTES: Routes = [
       {
         path: 'ventanas-emergentes',
         component: AllVentanasEmergentesComponent,
+        canActivate: [AuthGuard],
+        resolve: { access: AccessResolver },
+      },
+
+      // Los giros 360° de los productos: las 36 fotos que hacen girar un
+      // producto en la tienda.
+      //
+      // SON DEL PRODUCTO, NO DE LA SECCIÓN. En el CRM de la oficina son 36
+      // elementos de la sección: el mismo producto en dos páginas son 72
+      // subidas y dos juegos que se pueden desincronizar. Por eso aquí tienen
+      // pantalla propia.
+      //
+      // El `path` lleva guiones, como ventanas-emergentes: el programa sale de
+      // este tramo tal cual (PRODUCTOS-360) y el menú tiene que decir lo mismo.
+      {
+        path: 'productos-360',
+        component: AllProductos360Component,
         canActivate: [AuthGuard],
         resolve: { access: AccessResolver },
       },

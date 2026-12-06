@@ -406,6 +406,9 @@
                    (click)="tocar('filaLogo', 'La fila del logo')"
                    (keydown.enter)="tocar('filaLogo', 'La fila del logo')"
                    [style.background-color]="colorQueSeVeDe('encabezado_fondo')"
+                   [style.background-image]="fondoImagenUrl ? 'url(\'' + fondoImagenUrl + '\')' : null"
+                   [style.background-size]="'cover'"
+                   [style.background-position]="'center'"
                    [style.color]="colorQueSeVeDe('encabezado_texto')">
 
                 <button type="button" class="enc-previa__logo"
@@ -926,6 +929,52 @@
                           «Inicia sesión». Se guarda igual, pero mira el boceto antes.
                         </p>
                       }
+
+                      <!-- ---------- Y una imagen detrás, si se quiere ----------
+                           Se guarda al subirla, como el logo: va en su columna
+                           y «Guardar cambios» sólo escribe los colores. -->
+                      <div class="enc-logo mando__ancho">
+                        <div class="enc-logo__foto enc-logo__foto--fondo"
+                             [style.background-color]="colorQueSeVeDe('encabezado_fondo')">
+                          @if (hayFondoImagen) {
+                            <img [src]="fondoImagenUrl" alt="Fondo de la fila del logo">
+                          } @else {
+                            <span class="enc-logo__hueco">
+                              <i class="fa-solid fa-image"></i>
+                              <small>Sólo el color</small>
+                            </span>
+                          }
+                        </div>
+
+                        @if (puedeEditar) {
+                          <div class="enc-logo__acciones">
+                            <label class="btn btn-sm btn-white mb-0">
+                              <i class="fa fa-upload"></i>
+                              {{ subiendoFondo ? 'Subiendo…'
+                                 : (hayFondoImagen ? 'Cambiar la imagen' : 'Poner una imagen') }}
+                              <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden
+                                     [disabled]="subiendoFondo" (change)="elegirFondoImagen($event)">
+                            </label>
+
+                            @if (hayFondoImagen) {
+                              <button type="button" class="btn btn-sm btn-outline-danger"
+                                      [disabled]="subiendoFondo" (click)="quitarFondoImagen()">
+                                <i class="fa fa-trash"></i> Quitar
+                              </button>
+                            }
+                          </div>
+                        }
+                      </div>
+
+                      <p class="mando__nota mb-0">
+                        <b>Sin imagen, la fila se ve con su color</b>, como ahora. Con imagen,
+                        el color se queda debajo: es lo que se ve mientras carga, por los
+                        bordes y a través de un PNG transparente — así que conviene elegir uno
+                        parecido al de la foto. Se recorta desde el centro para cubrir la
+                        fila, que es ancha y baja: lo que tenga que leerse va al medio.
+                        <b>Lo que menos pesa es WebP</b>; hasta 2 MB, menos que el logo porque
+                        se descarga en cada visita y antes que nada.
+                      </p>
 
                       <p class="mando__nota mb-0">
                         La <b>caja de buscar</b> se queda gris y el <b>carrito</b> va del color

@@ -459,6 +459,78 @@ export class EditEncabezadoComponent implements OnInit {
     }
   }
 
+  // ================================================================
+  // LA IMAGEN DE FONDO DE LA FILA DEL LOGO
+  // ================================================================
+  //
+  // La misma mecánica que el logo, y por lo mismo: va en su columna y se
+  // guarda SOLA, al subirla, sin pasar por «Guardar cambios» —que reescribe
+  // el `config` y no sabe nada de ficheros—.
+  //
+  // SIN IMAGEN NO PASA NADA: la fila se pinta con su color, como hasta hoy.
+  // El color sigue debajo: es lo que se ve mientras la imagen carga, por los
+  // bordes si no cubre, y a través de un PNG con transparencia.
+
+  /** La dirección de la que hay subida, o null para sólo el color. */
+  public fondoImagenUrl: string | null = null;
+  public subiendoFondo = false;
+
+  get hayFondoImagen(): boolean { return !!this.fondoImagenUrl; }
+
+  async elegirFondoImagen(evento: Event): Promise<void> {
+    const entrada = evento.target as HTMLInputElement;
+    const archivo = entrada.files?.[0];
+    // Se limpia siempre: sin esto, elegir DOS VECES el mismo fichero no
+    // dispara el evento y parece que la pantalla se quedó colgada
+    entrada.value = '';
+    if (!archivo || this.subiendoFondo || !this.puedeEditar) { return; }
+
+    this.subiendoFondo = true;
+    try {
+      const res: any = await firstValueFrom(
+        this._encabezadoService.subirFondoImagen(archivo, this.encabezadoId));
+      this._toastr.success(res?.message ?? 'Fondo guardado', 'Listo');
+      this.recogerFondoImagen(res);
+    } catch (e: any) {
+      this._toastr.error(e?.error?.message ?? 'No se pudo subir la imagen', 'Error',
+                         { timeOut: 20000, closeButton: true });
+    } finally {
+      this.subiendoFondo = false;
+    }
+  }
+
+  async quitarFondoImagen(): Promise<void> {
+    if (this.subiendoFondo || !this.hayFondoImagen || !this.puedeEditar) { return; }
+    if (!confirm('¿Quitar la imagen? La fila del logo vuelve a verse con su color.')) { return; }
+
+    this.subiendoFondo = true;
+    try {
+      const res: any = await firstValueFrom(
+        this._encabezadoService.quitarFondoImagen(this.encabezadoId));
+      this._toastr.success(res?.message ?? 'Imagen quitada', 'Listo');
+      this.recogerFondoImagen(res);
+    } catch (e: any) {
+      this._toastr.error(e?.error?.message ?? 'No se pudo quitar la imagen', 'Error',
+                         { timeOut: 20000, closeButton: true });
+    } finally {
+      this.subiendoFondo = false;
+    }
+  }
+
+  /**
+   * De la respuesta, SÓLO la imagen.
+   *
+   * Igual que con el logo: no se repinta el formulario, que quien sube un
+   * fondo puede llevar un rato cambiando colores sin haber guardado.
+   */
+  private recogerFondoImagen(res: any): void {
+    this.fondoImagenUrl = res?.data?.fondo_imagen_url ?? null;
+    if (this.modelo) {
+      this.modelo.fondo_imagen = res?.data?.fondo_imagen ?? null;
+      this.modelo.fondo_imagen_url = this.fondoImagenUrl;
+    }
+  }
+
   get ctrlColor(): FormControl { return this.form.controls['color_principal'] as FormControl; }
 
   /** Lo elegido a mano, o vacío. */
@@ -972,8 +1044,9 @@ export class EditEncabezadoComponent implements OnInit {
     });
 
     // El logo no está en el `config`: va en su columna y la dirección la arma
-    // el servidor
+    // el servidor. La imagen de fondo de su fila, igual
     this.logoUrl = data.logo_url ?? null;
+    this.fondoImagenUrl = data.fondo_imagen_url ?? null;
 
     // LOS BOTONES, uno por grupo. Igual que las frases: `patchValue` no toca
     // una lista que no tiene los mismos elementos, hay que rehacerla.

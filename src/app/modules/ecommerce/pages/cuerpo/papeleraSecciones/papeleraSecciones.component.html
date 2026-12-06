@@ -1,0 +1,71 @@
+<div class="modal-header bg-gray-800 text-white">
+  <h5 class="modal-title">
+    <i class="fa-solid fa-trash-can me-2"></i>Papelera de secciones
+  </h5>
+  <button type="button" class="btn-close btn-close-white" aria-label="Cerrar"
+          (click)="cerrar()"></button>
+</div>
+
+<div class="modal-body">
+
+  @if (cargando) {
+    <div class="text-center py-4 text-muted">
+      <i class="fa-solid fa-spinner fa-spin fa-2x"></i>
+    </div>
+  } @else if (vacia) {
+    <p class="text-muted text-center mb-0 py-4">
+      <i class="fa-solid fa-circle-check me-1"></i> La papelera está vacía.
+    </p>
+  } @else {
+
+    @for (s of filas; track s.id) {
+      <div class="border rounded mb-2 p-2">
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          <i class="fa-solid text-secondary" [ngClass]="s.icono || 'fa-square'"></i>
+          <b>{{ s.nombre }}</b>
+          <span class="badge bg-secondary">{{ s.plantilla }}</span>
+          @if (s.grupo) { <small class="text-muted">grupo: {{ s.grupo }}</small> }
+          <small class="text-muted">
+            eliminada {{ s.deleted_at }} por {{ s.deleted_by || '—' }}
+          </small>
+
+          <!-- Su página no se puede restaurar desde aquí: primero la página,
+               y entonces esta sección vuelve con el botón de siempre. -->
+          @if (s.cuerpo_en_papelera) {
+            <span class="badge bg-warning text-dark ms-auto">
+              <i class="fa-solid fa-triangle-exclamation"></i>
+              Su página está en la papelera
+            </span>
+          } @else {
+            <button type="button" class="btn btn-xs btn-outline-primary ms-auto"
+                    [disabled]="trabajando" (click)="restaurar(s)">
+              <i class="fa fa-rotate-left"></i> Restaurar
+            </button>
+          }
+        </div>
+        <small class="text-muted">
+          <i class="fa-solid fa-file-lines me-1"></i>de «{{ s.cuerpo }}»
+        </small>
+      </div>
+    }
+
+    <p class="small text-muted mb-0">
+      <i class="fa-solid fa-circle-info me-1"></i>
+      Vuelve <b>al final de su página y apagada</b>: mientras estaba aquí las
+      demás se movieron, y aparecer de golpe en medio de la página delante de los
+      clientes no es lo que nadie espera. Enciéndela cuando esté en su sitio.
+    </p>
+  }
+</div>
+
+<div class="modal-footer">
+  @if (puedeVaciar && !vacia) {
+    <button type="button" class="btn btn-danger me-auto"
+            [disabled]="trabajando" (click)="vaciar()">
+      <i class="fa fa-trash"></i> Vaciar papelera
+    </button>
+  }
+  <button type="button" class="btn btn-secondary" (click)="cerrar()">
+    <i class="fa fa-times"></i> Cerrar
+  </button>
+</div>

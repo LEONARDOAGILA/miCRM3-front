@@ -40,6 +40,27 @@ export class CuerpoService {
     return this._http.post(this.URL_SERVICIOS + 'editCuerpo/' + id, datos);
   }
 
+  /**
+   * EL FONDO DE LA PÁGINA: una imagen para PC y otra para celular.
+   *
+   * VA POR SU PROPIA PUERTA, no con `editCuerpo`: aquélla escribe la fila
+   * entera, así que guardar el nombre de la página borraría el fondo.
+   *
+   * NECESITA QUE LA PÁGINA EXISTA. Al crear una, la ficha se guarda el fichero
+   * y lo sube en cuanto hay id: así no queda nunca un fichero en el disco de
+   * una página que al final no se creó.
+   */
+  subirFondoCuerpo(id: number, cual: 'pc' | 'movil', archivo: File): Observable<any> {
+    const datos = new FormData();
+    datos.append('imagen', archivo);
+    return this._http.post(this.URL_SERVICIOS + 'fondoCuerpo/' + id + '/' + cual, datos);
+  }
+
+  /** Lo quita y borra el fichero. Quitar el de PC se lleva el de celular. */
+  quitarFondoCuerpo(id: number, cual: 'pc' | 'movil'): Observable<any> {
+    return this._http.delete(this.URL_SERVICIOS + 'fondoCuerpo/' + id + '/' + cual);
+  }
+
   /** Sin `activo`, alterna. */
   activarCuerpo(id: number, activo?: boolean): Observable<any> {
     return this._http.post(this.URL_SERVICIOS + 'activarCuerpo/' + id,

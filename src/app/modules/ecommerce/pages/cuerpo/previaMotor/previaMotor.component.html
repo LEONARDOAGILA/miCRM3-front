@@ -1,0 +1,625 @@
+<!-- ESTE FICHERO ES UNA COPIA del render de la tienda
+     (miEcommerce/src/app/components/ui/seccion-motor), portado por
+     scratchpad/portar-previa.js. Lo único que se le quita son los
+     [routerLink]: en la previa no se navega.
+
+     SI CAMBIA EL DE LA TIENDA, HAY QUE VOLVER A PASARLO. Dos dibujos escritos
+     a mano por separado acaban distintos justo donde nadie mira, y la previa
+     deja de servir para lo que es: decidir sin publicar. -->
+<!--
+  LOS TRECE TIPOS DEL MOTOR DE PLANTILLAS.
+
+  Todos comparten la caja de fuera —su fondo y su aire— y casi todos la cabecera
+  con el título y el subtítulo. Lo que cambia es el cuerpo, y eso es el @switch.
+
+  LOS COLORES SE PONEN CON [style.…] Y UN NULL: cuando el CRM no eligió ninguno
+  llega `null`, el atributo no se escribe y manda la variable CSS del tema. Es
+  lo que hace que cambiar los colores de la tienda mueva también estas
+  secciones, en vez de dejarlas con un hexadecimal clavado.
+-->
+<section class="ae-motor" [class]="'ae-motor--' + s().clave"
+         [style.background-color]="fondo"
+         [style.padding-top.px]="espacioArriba"
+         [style.padding-bottom.px]="espacioAbajo">
+
+  @switch (s().clave) {
+
+    <!-- ================================================================
+         BANNER A TODO EL ANCHO CON BOTÓN
+         ================================================================ -->
+    @case ('banner_ancho') {
+      @if (uno(s(), 'imagen'); as img) {
+        <div class="ae-motor__ancho" [class.ae-motor__ancho--derecha]="opcion(s(), 'lado', 'izquierda') === 'derecha'">
+          <!-- LA DE CELULAR REEMPLAZA A LA DE PC y lo decide el navegador con
+               un <picture>, no el TypeScript: con un matchMedia en el código,
+               girar el teléfono no cambiaría nada hasta recargar. -->
+          <picture class="ae-motor__ancho-foto">
+            @if (img['imagen_movil']) {
+              <source media="(max-width: 575.98px)" [srcset]="img['imagen_movil']">
+            }
+            <img [src]="img['imagen']" [alt]="img['alt'] || ''" loading="lazy">
+          </picture>
+
+          <div class="ae-motor__ancho-texto">
+            @if (titulo) {
+              <h2 class="ae-motor__titulo"
+                  [style.font-family]="letra(s(), 'titulo_fuente')"
+                  [style.font-size.px]="ajuste(s(), 'titulo_tamano', 48)"
+                  [style.color]="color(s(), 'titulo_color')">{{ titulo }}</h2>
+            }
+            @if (subtitulo) {
+              <p class="ae-motor__subtitulo"
+                 [style.font-size.px]="ajuste(s(), 'subtitulo_tamano', 16)"
+                 [style.color]="color(s(), 'subtitulo_color')">{{ subtitulo }}</p>
+            }
+            @if (ajuste(s(), 'boton', '')) {
+              <a class="ae-motor__boton"
+                 [href]="img['enlace'] || '#'"
+                 [attr.target]="img['nueva_pestana'] ? '_blank' : null"
+                 [attr.rel]="img['nueva_pestana'] ? 'noopener' : null"
+                 [style.background-color]="color(s(), 'boton_fondo')"
+                 [style.color]="color(s(), 'boton_color_texto')">{{ ajuste(s(), 'boton', '') }}</a>
+            }
+          </div>
+        </div>
+      }
+    }
+
+    <!-- ================================================================
+         BANNER LATERAL + TEXTO
+         ================================================================ -->
+    @case ('banner_texto') {
+      <div class="ae-contenedor">
+        @if (conCabecera) {
+          <div class="ae-motor__cabecera">
+            @if (titulo) {
+              <h2 class="ae-motor__titulo"
+                  [style.font-family]="letra(s(), 'titulo_fuente')"
+                  [style.font-size.px]="ajuste(s(), 'titulo_tamano', 28)"
+                  [style.color]="color(s(), 'titulo_color')">{{ titulo }}</h2>
+            }
+            @if (subtitulo) {
+              <p class="ae-motor__subtitulo"
+                 [style.font-size.px]="ajuste(s(), 'subtitulo_tamano', 16)"
+                 [style.color]="color(s(), 'subtitulo_color')">{{ subtitulo }}</p>
+            }
+          </div>
+        }
+
+        <div class="ae-motor__lado"
+             [class.ae-motor__lado--derecha]="opcion(s(), 'posicion_imagen', 'izquierda') === 'derecha'">
+          @if (uno(s(), 'imagen'); as img) {
+            <a class="ae-motor__lado-foto" [href]="img['enlace'] || null"
+               [attr.target]="img['nueva_pestana'] ? '_blank' : null"
+               [attr.rel]="img['nueva_pestana'] ? 'noopener' : null"
+               [style.border-radius.px]="ajuste(s(), 'redondeo', 16)">
+              <img [src]="img['imagen']" [alt]="img['alt'] || ''" loading="lazy">
+            </a>
+          }
+          <div class="ae-motor__lado-texto"
+               [style.font-size.px]="ajuste(s(), 'texto_tamano', 16)"
+               [style.color]="color(s(), 'texto_color')">
+            {{ texto(s(), 'texto') }}
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- ================================================================
+         FRANJA DE LLAMADO A LA ACCIÓN
+         ================================================================ -->
+    @case ('franja_llamado') {
+      <div class="ae-motor__franja"
+           [class.ae-motor__franja--centro]="opcion(s(), 'alineacion', 'izquierda') === 'centro'"
+           [style.background-color]="color(s(), 'color_fondo')">
+        @if (uno(s(), 'fondo'); as f) {
+          <img class="ae-motor__franja-fondo" [src]="f['imagen']" [alt]="f['alt'] || ''" loading="lazy">
+        }
+        <div class="ae-contenedor ae-motor__franja-caja">
+          <div>
+            @if (titulo) {
+              <h2 class="ae-motor__titulo"
+                  [style.font-family]="letra(s(), 'titulo_fuente')"
+                  [style.font-size.px]="ajuste(s(), 'titulo_tamano', 28)"
+                  [style.color]="color(s(), 'titulo_color')">{{ titulo }}</h2>
+            }
+            @if (subtitulo) {
+              <p class="ae-motor__subtitulo"
+                 [style.font-size.px]="ajuste(s(), 'subtitulo_tamano', 16)"
+                 [style.color]="color(s(), 'subtitulo_color')">{{ subtitulo }}</p>
+            }
+          </div>
+          @if (ajuste(s(), 'boton', '')) {
+            <a class="ae-motor__boton" [href]="ajuste(s(), 'enlace', '') || '#'"
+               [attr.target]="bandera(s(), 'nueva_pestana') ? '_blank' : null"
+               [attr.rel]="bandera(s(), 'nueva_pestana') ? 'noopener' : null"
+               [style.background-color]="color(s(), 'boton_fondo')"
+               [style.color]="color(s(), 'boton_color_texto')">{{ ajuste(s(), 'boton', '') }}</a>
+          }
+        </div>
+      </div>
+    }
+
+    <!-- ================================================================
+         CARRUSEL DE TARJETAS-IMAGEN
+         ================================================================
+         CARRIL CON DESPLAZAMIENTO Y NO UN CARRUSEL CON FLECHAS: son imágenes
+         de tamaño fijo y el dedo ya sabe arrastrarlas. Las flechas ocuparían
+         sitio a los lados en la pantalla en que menos sobra. -->
+    @case ('vitrina_imagenes') {
+      <div class="ae-contenedor">
+        @if (conCabecera) {
+          <div class="ae-motor__cabecera ae-motor__cabecera--centro">
+            @if (titulo) {
+              <h2 class="ae-motor__titulo"
+                  [style.font-family]="letra(s(), 'titulo_fuente')"
+                  [style.font-size.px]="ajuste(s(), 'titulo_tamano', 28)"
+                  [style.color]="color(s(), 'titulo_color')">{{ titulo }}</h2>
+            }
+            @if (subtitulo) {
+              <p class="ae-motor__subtitulo"
+                 [style.font-size.px]="ajuste(s(), 'subtitulo_tamano', 16)"
+                 [style.color]="color(s(), 'subtitulo_color')">{{ subtitulo }}</p>
+            }
+          </div>
+        }
+
+        <div class="ae-motor__carril">
+          @for (t of lista(s(), 'tarjetas'); track t.id) {
+            <a class="ae-motor__vitrina" [href]="t['enlace'] || null"
+               [attr.target]="t['nueva_pestana'] ? '_blank' : null"
+               [attr.rel]="t['nueva_pestana'] ? 'noopener' : null"
+               [style.border-radius.px]="ajuste(s(), 'redondeo', 16)">
+              <img [src]="t['imagen']" [alt]="t['alt'] || ''" loading="lazy">
+            </a>
+          }
+        </div>
+      </div>
+    }
+
+    <!-- ================================================================
+         CINTA PROMOCIONAL Y CINTA DE MARCAS
+         ================================================================
+         LAS DOS SON LA MISMA TIRA, sólo cambia qué va dentro. Y las piezas van
+         DUPLICADAS: la segunda copia entra por la derecha justo cuando la
+         primera acaba de salir, y así la tira no deja hueco al volver. -->
+    @case ('cinta_promocional') {
+      <div class="ae-motor__cinta" [class.ae-motor__cinta--parable]="bandera(s(), 'pausar')"
+           [style.background-color]="color(s(), 'color_fondo')"
+           [style.padding-top.px]="ajuste(s(), 'relleno', 12)"
+           [style.padding-bottom.px]="ajuste(s(), 'relleno', 12)">
+        <div class="ae-motor__cinta-tira"
+             [style.animation-duration.s]="segundosDeVuelta"
+             [style.gap.px]="ajuste(s(), 'separacion', 48)">
+          @for (p of piezasEnBucle; track $index) {
+            <span class="ae-motor__cinta-pieza"
+                  [style.gap.px]="ajuste(s(), 'separacion', 48)">
+              @if (p['frase']) {
+                <span [style.font-family]="letra(s(), 'fuente')"
+                      [style.font-size.px]="ajuste(s(), 'texto_tamano', 20)"
+                      [style.color]="p['color']">{{ frase(p['frase']) }}</span>
+              }
+              <!-- EL ÍCONO ES LA IMAGEN DE LA PIEZA, no una lista dentro de un
+                   ajuste: un ícono es un fichero, y a un jsonb no se suben
+                   ficheros. Frase e ícono a la vez caben y salen seguidos. -->
+              @if (p['imagen']) {
+                <img class="ae-motor__cinta-icono" [src]="p['imagen']" alt=""
+                     [style.height.px]="ajuste(s(), 'iconos_alto', 28)" loading="lazy">
+              }
+            </span>
+          }
+        </div>
+      </div>
+    }
+
+    @case ('cinta_marcas') {
+      <div class="ae-motor__cinta" [class.ae-motor__cinta--parable]="bandera(s(), 'pausar')"
+           [style.background-color]="color(s(), 'color_fondo')"
+           [style.padding-top.px]="ajuste(s(), 'relleno', 16)"
+           [style.padding-bottom.px]="ajuste(s(), 'relleno', 16)">
+        <div class="ae-motor__cinta-tira"
+             [style.animation-duration.s]="segundosDeVuelta"
+             [style.gap.px]="ajuste(s(), 'separacion', 64)">
+          @for (l of piezasEnBucle; track $index) {
+            @if (l['enlace']) {
+              <a class="ae-motor__cinta-logo" [href]="l['enlace']">
+                <img [src]="l['imagen']" [alt]="l['alt'] || ''"
+                     [style.height.px]="ajuste(s(), 'logo_alto', 70)" loading="lazy">
+              </a>
+            } @else {
+              <span class="ae-motor__cinta-logo">
+                <img [src]="l['imagen']" [alt]="l['alt'] || ''"
+                     [style.height.px]="ajuste(s(), 'logo_alto', 70)" loading="lazy">
+              </span>
+            }
+          }
+        </div>
+      </div>
+    }
+
+    <!-- ================================================================
+         CUENTA REGRESIVA
+         ================================================================
+         DOS CARAS: antes del evento el contador, y al llegar a cero el aviso
+         de que ya empezó. La segunda tiene sus propios textos y colores, no
+         es la primera con otra frase. -->
+    @case ('cuenta_regresiva') {
+      <div class="ae-motor__contador"
+           [style.min-height.px]="ajuste(s(), 'alto', 420)">
+        @if (uno(s(), 'fondo'); as f) {
+          <picture class="ae-motor__contador-fondo">
+            @if (f['imagen_movil']) {
+              <source media="(max-width: 575.98px)" [srcset]="f['imagen_movil']">
+            }
+            <img [src]="f['imagen']" [alt]="f['alt'] || ''" loading="lazy">
+          </picture>
+          <!-- El velo oscuro: sin él, un texto blanco sobre una foto clara no
+               se lee, y eso no se ve hasta que alguien cambia la foto. -->
+          <span class="ae-motor__contador-velo"
+                [style.opacity]="ajuste(s(), 'oscurecer', 35) / 100"></span>
+        }
+
+        <div class="ae-contenedor ae-motor__contador-caja">
+          @if (termino()) {
+            @if (ajuste(s(), 'aviso_etiqueta', '')) {
+              <span class="ae-motor__etiqueta"
+                    [style.background-color]="color(s(), 'aviso_etiqueta_fondo')"
+                    [style.color]="color(s(), 'aviso_etiqueta_color')">{{ ajuste(s(), 'aviso_etiqueta', '') }}</span>
+            }
+            <h2 class="ae-motor__titulo ae-motor__titulo--grande"
+                [class.ae-motor__titulo--brillo]="bandera(s(), 'aviso_titulo_brillo')"
+                [style.font-family]="letra(s(), 'aviso_titulo_fuente') || letra(s(), 'titulo_fuente')"
+                [style.font-size.px]="ajuste(s(), 'aviso_titulo_tamano', 64)"
+                [style.color]="color(s(), 'aviso_titulo_color')">{{ texto(s(), 'aviso_titulo') }}</h2>
+            @if (texto(s(), 'aviso_subtitulo')) {
+              <p class="ae-motor__subtitulo"
+                 [style.font-size.px]="ajuste(s(), 'aviso_subtitulo_tamano', 18)"
+                 [style.color]="color(s(), 'aviso_subtitulo_color')">{{ texto(s(), 'aviso_subtitulo') }}</p>
+            }
+          } @else {
+            @if (ajuste(s(), 'etiqueta', '')) {
+              <span class="ae-motor__etiqueta"
+                    [style.background-color]="color(s(), 'etiqueta_fondo')"
+                    [style.color]="color(s(), 'etiqueta_color')">{{ ajuste(s(), 'etiqueta', '') }}</span>
+            }
+            <h2 class="ae-motor__titulo ae-motor__titulo--grande"
+                [class.ae-motor__titulo--brillo]="bandera(s(), 'titulo_brillo')"
+                [style.font-family]="letra(s(), 'titulo_fuente')"
+                [style.font-size.px]="ajuste(s(), 'titulo_tamano', 64)"
+                [style.color]="color(s(), 'titulo_color')">{{ titulo }}</h2>
+            @if (subtitulo) {
+              <p class="ae-motor__subtitulo"
+                 [style.font-size.px]="ajuste(s(), 'subtitulo_tamano', 18)"
+                 [style.color]="color(s(), 'subtitulo_color')">{{ subtitulo }}</p>
+            }
+
+            @if (restante(); as r) {
+              <div class="ae-motor__reloj">
+                @if (ajuste(s(), 'contador_texto', '')) {
+                  <span class="ae-motor__reloj-rotulo"
+                        [style.color]="color(s(), 'contador_texto_color')">{{ ajuste(s(), 'contador_texto', '') }}</span>
+                }
+                <span class="ae-motor__reloj-cuadros">
+                  <span class="ae-motor__reloj-cuadro" [style.background-color]="color(s(), 'contador_fondo')">
+                    <b [style.color]="color(s(), 'contador_numero_color')">{{ dos(r.dias) }}</b>
+                    <small [style.color]="color(s(), 'contador_numero_color')">días</small>
+                  </span>
+                  <span class="ae-motor__reloj-cuadro" [style.background-color]="color(s(), 'contador_fondo')">
+                    <b [style.color]="color(s(), 'contador_numero_color')">{{ dos(r.horas) }}</b>
+                    <small [style.color]="color(s(), 'contador_numero_color')">horas</small>
+                  </span>
+                  <span class="ae-motor__reloj-cuadro" [style.background-color]="color(s(), 'contador_fondo')">
+                    <b [style.color]="color(s(), 'contador_numero_color')">{{ dos(r.minutos) }}</b>
+                    <small [style.color]="color(s(), 'contador_numero_color')">min</small>
+                  </span>
+                  @if (bandera(s(), 'segundos_visible')) {
+                    <span class="ae-motor__reloj-cuadro" [style.background-color]="color(s(), 'contador_fondo')">
+                      <b [style.color]="color(s(), 'contador_numero_color')">{{ dos(r.segundos) }}</b>
+                      <small [style.color]="color(s(), 'contador_numero_color')">seg</small>
+                    </span>
+                  }
+                </span>
+              </div>
+            }
+          }
+
+          @if (ajuste(s(), 'boton', '')) {
+            <a class="ae-motor__boton" [href]="ajuste(s(), 'enlace', '') || '#'"
+               [attr.target]="bandera(s(), 'nueva_pestana') ? '_blank' : null"
+               [attr.rel]="bandera(s(), 'nueva_pestana') ? 'noopener' : null"
+               [style.background-color]="color(s(), 'boton_fondo')"
+               [style.color]="color(s(), 'boton_color_texto')">{{ ajuste(s(), 'boton', '') }}</a>
+          }
+        </div>
+      </div>
+    }
+
+    <!-- ================================================================
+         PRODUCTO EN 360°
+         ================================================================
+         LAS 36 FOTOS SE PINTAN TODAS Y SE ESCONDEN 35: así el navegador las
+         tiene ya descargadas y el giro no parpadea la primera vuelta. Con un
+         solo <img> cambiando de src, cada paso espera a la red. -->
+    @case ('producto_360') {
+      <div class="ae-contenedor">
+        @if (conCabecera) {
+          <div class="ae-motor__cabecera ae-motor__cabecera--centro">
+            @if (titulo) {
+              <h2 class="ae-motor__titulo"
+                  [style.font-family]="letra(s(), 'titulo_fuente')"
+                  [style.font-size.px]="ajuste(s(), 'titulo_tamano', 28)"
+                  [style.color]="color(s(), 'titulo_color')">{{ titulo }}</h2>
+            }
+            @if (subtitulo) {
+              <p class="ae-motor__subtitulo"
+                 [style.font-size.px]="ajuste(s(), 'subtitulo_tamano', 16)"
+                 [style.color]="color(s(), 'subtitulo_color')">{{ subtitulo }}</p>
+            }
+          </div>
+        }
+
+        <div class="ae-motor__giro"
+             [class.ae-motor__giro--derecha]="opcion(s(), 'posicion_modelo', 'izquierda') === 'derecha'">
+
+          <div class="ae-motor__giro-visor"
+               (pointerdown)="empezarGiro($event)"
+               (pointermove)="girar($event)"
+               (pointerup)="terminarGiro()"
+               (pointercancel)="terminarGiro()">
+            @for (f of fotosDelGiro; track $index) {
+              <img [src]="f" [alt]="$index === 0 ? (ajuste(s(), 'alt', '') || '') : ''"
+                   [class.is-visible]="$index === fotograma()"
+                   [attr.loading]="$index === 0 ? 'eager' : 'lazy'">
+            }
+            <span class="ae-motor__giro-pista">
+              <i class="fa-solid fa-arrows-left-right" aria-hidden="true"></i> Arrastra para girar
+            </span>
+          </div>
+
+          <div class="ae-motor__giro-ficha">
+            @if (s().producto?.nombre) {
+              <h3 class="ae-motor__giro-nombre"
+                  [style.font-family]="letra(s(), 'nombre_fuente')"
+                  [style.font-size.px]="ajuste(s(), 'nombre_tamano', 32)"
+                  [style.color]="color(s(), 'nombre_color')">{{ s().producto!.nombre }}</h3>
+            }
+            @if (bandera(s(), 'precio_visible') && s().producto?.precio) {
+              <p class="ae-motor__giro-precio">
+                @if (ajuste(s(), 'precio_rotulo', '')) {
+                  <small>{{ ajuste(s(), 'precio_rotulo', '') }}</small>
+                }
+                <b [style.font-size.px]="ajuste(s(), 'precio_tamano', 24)"
+                   [style.color]="color(s(), 'precio_color')">
+                  {{ s().producto!.precio | currency:'USD':'symbol-narrow':'1.2-2' }}
+                </b>
+              </p>
+            }
+            @if (uno(s(), 'logo'); as lg) {
+              <img class="ae-motor__giro-logo" [src]="lg['imagen']" [alt]="lg['alt'] || ''" loading="lazy">
+            }
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- ================================================================
+         LOS DE PRODUCTOS
+         ================================================================
+         Los tres que pintan TARJETAS PROPIAS. Los otros dos —el carrusel con
+         título y el banner con carrusel— los pinta la pieza de siempre
+         (`app-seccion-productos`) desde la página, para que se vean igual que
+         el resto de la tienda. -->
+    @case ('productos_horizontal') {
+      <div class="ae-contenedor">
+        @if (conCabecera) {
+          <div class="ae-motor__cabecera">
+            @if (titulo) {
+              <h2 class="ae-motor__titulo"
+                  [style.font-family]="letra(s(), 'titulo_fuente')"
+                  [style.font-size.px]="ajuste(s(), 'titulo_tamano', 28)"
+                  [style.color]="color(s(), 'titulo_color')">{{ titulo }}</h2>
+            }
+            @if (subtitulo) {
+              <p class="ae-motor__subtitulo"
+                 [style.font-size.px]="ajuste(s(), 'subtitulo_tamano', 16)"
+                 [style.color]="color(s(), 'subtitulo_color')">{{ subtitulo }}</p>
+            }
+          </div>
+        }
+
+        <div class="ae-motor__carril">
+          @for (p of productos; track p.pro_id) {
+            <a class="ae-motor__horizontal"
+               [style.background-color]="s().tarjeta?.['fondo'] || null"
+               [style.border-color]="s().tarjeta?.['borde_color'] || null"
+               [style.border-width.px]="s().tarjeta?.['borde_grosor'] ?? 1"
+               [style.border-radius.px]="s().tarjeta?.['redondeo'] ?? 8"
+               [style.font-family]="s().tarjeta?.['fuente'] || null">
+              <img class="ae-motor__horizontal-foto" [src]="fotoDe(p)" [alt]="p.nombre || ''" loading="lazy">
+              <span class="ae-motor__horizontal-datos">
+                @if (p.marca) {
+                  <small [style.color]="s().tarjeta?.['marca_color'] || null">{{ p.marca }}</small>
+                }
+                <b [style.color]="s().tarjeta?.['nombre_color'] || null"
+                   [style.font-size.px]="s().tarjeta?.['nombre_tamano'] ?? 14">{{ p.nombre }}</b>
+                <span class="ae-motor__horizontal-precio"
+                      [style.color]="s().tarjeta?.['precio_color'] || null"
+                      [style.font-size.px]="s().tarjeta?.['precio_tamano'] ?? 20">
+                  {{ p.precio | currency:'USD':'symbol-narrow':'1.2-2' }}
+                </span>
+                <span class="ae-motor__horizontal-boton"
+                      [style.background-color]="s().tarjeta?.['boton_fondo'] || null"
+                      [style.color]="s().tarjeta?.['boton_color_texto'] || null"
+                      [style.border-radius.px]="s().tarjeta?.['boton_redondeo'] ?? 6">
+                  {{ s().tarjeta?.['boton_texto'] || 'Agregar' }}
+                </span>
+              </span>
+            </a>
+          }
+        </div>
+      </div>
+    }
+
+    <!-- Cuadrícula de afiches de oferta -->
+    @case ('afiches_oferta') {
+      <div class="ae-contenedor">
+        @if (conCabecera) {
+          <div class="ae-motor__cabecera">
+            @if (titulo) {
+              <h2 class="ae-motor__titulo"
+                  [style.font-family]="letra(s(), 'titulo_fuente')"
+                  [style.font-size.px]="ajuste(s(), 'titulo_tamano', 28)"
+                  [style.color]="color(s(), 'titulo_color')">{{ titulo }}</h2>
+            }
+            @if (subtitulo) {
+              <p class="ae-motor__subtitulo"
+                 [style.font-size.px]="ajuste(s(), 'subtitulo_tamano', 16)"
+                 [style.color]="color(s(), 'subtitulo_color')">{{ subtitulo }}</p>
+            }
+          </div>
+        }
+
+        <div class="ae-motor__afiches"
+             [style.--ae-afiches-fila]="ajuste(s(), 'por_fila', 4)">
+          @for (p of productos; track p.pro_id) {
+            <a class="ae-motor__afiche"
+               [style.background-color]="s().tarjeta?.['fondo'] || null"
+               [style.border-color]="s().tarjeta?.['borde_color'] || null"
+               [style.border-width.px]="s().tarjeta?.['borde_grosor'] ?? 0"
+               [style.border-radius.px]="s().tarjeta?.['redondeo'] ?? 8"
+               [style.font-family]="s().tarjeta?.['fuente'] || null">
+              <b class="ae-motor__afiche-nombre"
+                 [style.color]="s().tarjeta?.['nombre_color'] || null"
+                 [style.font-size.px]="s().tarjeta?.['nombre_tamano'] ?? 14">{{ p.nombre }}</b>
+              <img class="ae-motor__afiche-foto" [src]="fotoDe(p)" [alt]="p.nombre || ''" loading="lazy">
+              <span class="ae-motor__afiche-precio"
+                    [style.background-color]="s().tarjeta?.['caja_precio_fondo'] || null"
+                    [style.color]="s().tarjeta?.['caja_precio_texto'] || null">
+                @if (s().tarjeta?.['rotulo_contado']) {
+                  <small>{{ s().tarjeta?.['rotulo_contado'] }}</small>
+                }
+                <b [style.font-size.px]="s().tarjeta?.['precio_tamano'] ?? 32">
+                  {{ p.precio | currency:'USD':'symbol-narrow':'1.2-2' }}
+                </b>
+                @if (p.precio_anterior) {
+                  <s [style.color]="s().tarjeta?.['precio_antes_color'] || null">
+                    {{ p.precio_anterior | currency:'USD':'symbol-narrow':'1.2-2' }}
+                  </s>
+                }
+              </span>
+              <span class="ae-motor__afiche-boton"
+                    [style.background-color]="s().tarjeta?.['boton_fondo'] || null"
+                    [style.color]="s().tarjeta?.['boton_color_texto'] || null"
+                    [style.border-radius.px]="s().tarjeta?.['boton_redondeo'] ?? 6">
+                {{ s().tarjeta?.['boton_texto'] || 'Comprar' }}
+              </span>
+            </a>
+          }
+        </div>
+
+        @if (visibles(s(), 'logos').length) {
+          <div class="ae-motor__logos">
+            @for (l of visibles(s(), 'logos'); track l.id) {
+              <img [src]="l['imagen']" [alt]="l['alt'] || ''" loading="lazy">
+            }
+          </div>
+        }
+      </div>
+    }
+
+    <!-- Ofertas flash: la caja con su contador y las tarjetas del grupo -->
+    @case ('ofertas_flash') {
+      <div class="ae-contenedor">
+        <div class="ae-motor__flash"
+             [style.background-color]="color(s(), 'caja_fondo')"
+             [style.border-radius.px]="ajuste(s(), 'caja_redondeo', 16)">
+
+          <div class="ae-motor__flash-cabecera">
+            <div>
+              <h2 class="ae-motor__titulo"
+                  [style.font-family]="letra(s(), 'titulo_fuente')"
+                  [style.font-size.px]="ajuste(s(), 'titulo_tamano', 28)"
+                  [style.color]="color(s(), 'titulo_color')">
+                @if (bandera(s(), 'icono_visible')) {
+                  <i class="fa-solid fa-bolt" aria-hidden="true"
+                     [style.color]="color(s(), 'icono_color')"></i>
+                }
+                {{ titulo }}
+              </h2>
+              @if (subtitulo) {
+                <p class="ae-motor__subtitulo"
+                   [style.font-size.px]="ajuste(s(), 'subtitulo_tamano', 16)"
+                   [style.color]="color(s(), 'subtitulo_color')">{{ subtitulo }}</p>
+              }
+            </div>
+
+            @if (restante(); as r) {
+              <div class="ae-motor__reloj ae-motor__reloj--linea">
+                @if (ajuste(s(), 'contador_texto', '')) {
+                  <span class="ae-motor__reloj-rotulo"
+                        [style.color]="color(s(), 'contador_texto_color')">{{ ajuste(s(), 'contador_texto', '') }}</span>
+                }
+                <span class="ae-motor__reloj-cuadros">
+                  @if (r.dias > 0) {
+                    <span class="ae-motor__reloj-cuadro" [style.background-color]="color(s(), 'contador_fondo')">
+                      <b [style.color]="color(s(), 'contador_numero_color')">{{ dos(r.dias) }}</b>
+                      <small [style.color]="color(s(), 'contador_numero_color')">días</small>
+                    </span>
+                  }
+                  <span class="ae-motor__reloj-cuadro" [style.background-color]="color(s(), 'contador_fondo')">
+                    <b [style.color]="color(s(), 'contador_numero_color')">{{ dos(r.horas) }}</b>
+                    <small [style.color]="color(s(), 'contador_numero_color')">horas</small>
+                  </span>
+                  <span class="ae-motor__reloj-cuadro" [style.background-color]="color(s(), 'contador_fondo')">
+                    <b [style.color]="color(s(), 'contador_numero_color')">{{ dos(r.minutos) }}</b>
+                    <small [style.color]="color(s(), 'contador_numero_color')">min</small>
+                  </span>
+                  <span class="ae-motor__reloj-cuadro" [style.background-color]="color(s(), 'contador_fondo')">
+                    <b [style.color]="color(s(), 'contador_numero_color')">{{ dos(r.segundos) }}</b>
+                    <small [style.color]="color(s(), 'contador_numero_color')">seg</small>
+                  </span>
+                </span>
+              </div>
+            }
+          </div>
+
+          <div class="ae-motor__carril">
+            @for (p of productos; track p.pro_id) {
+              <a class="ae-motor__flash-tarjeta"
+                 [style.background-color]="s().tarjeta?.['fondo'] || null"
+                 [style.border-color]="s().tarjeta?.['borde_color'] || null"
+                 [style.border-width.px]="s().tarjeta?.['borde_grosor'] ?? 1"
+                 [style.border-radius.px]="s().tarjeta?.['redondeo'] ?? 16"
+                 [style.font-family]="s().tarjeta?.['fuente'] || null">
+                @if (p.precio_anterior && s().tarjeta?.['oferta_rotulo']) {
+                  <span class="ae-motor__flash-etiqueta"
+                        [style.background-color]="s().tarjeta?.['oferta_fondo'] || null"
+                        [style.color]="s().tarjeta?.['oferta_texto'] || null">
+                    {{ s().tarjeta?.['oferta_rotulo'] }}
+                  </span>
+                }
+                <img class="ae-motor__flash-foto" [src]="fotoDe(p)" [alt]="p.nombre || ''" loading="lazy">
+                @if (p.marca) {
+                  <small [style.color]="s().tarjeta?.['marca_color'] || null">{{ p.marca }}</small>
+                }
+                <b [style.color]="s().tarjeta?.['nombre_color'] || null"
+                   [style.font-size.px]="s().tarjeta?.['nombre_tamano'] ?? 13">{{ p.nombre }}</b>
+                <span class="ae-motor__flash-precio"
+                      [style.color]="s().tarjeta?.['precio_color'] || null"
+                      [style.font-size.px]="s().tarjeta?.['precio_tamano'] ?? 22">
+                  {{ p.precio | currency:'USD':'symbol-narrow':'1.2-2' }}
+                </span>
+                <span class="ae-motor__flash-boton"
+                      [style.background-color]="s().tarjeta?.['boton_fondo'] || null"
+                      [style.color]="s().tarjeta?.['boton_color_texto'] || null"
+                      [style.border-radius.px]="s().tarjeta?.['boton_redondeo'] ?? 24">
+                  {{ s().tarjeta?.['boton_texto'] || 'Agregar' }}
+                </span>
+              </a>
+            }
+          </div>
+        </div>
+      </div>
+    }
+  }
+</section>

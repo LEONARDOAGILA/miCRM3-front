@@ -1,0 +1,651 @@
+/* ===========================================================================
+   COPIA DEL ESTILO DE LA TIENDA PARA LAS OCHO CLÁSICAS, juntando los trozos
+   que usan: `_home.scss` (secciones, rótulos, puntitos, categorías, marcas),
+   `_banner-rotativo.scss`, `_promo-categorias.scss` y `_flechas-carril.scss`.
+   SI CAMBIAN ALLÁ, HAY QUE VOLVER A PASARLOS.
+
+   DOS COSAS NO SON COPIA, y están marcadas donde toca:
+
+     · LAS MEDIDAS SON `@container` Y NO `@media`. El dibujo se hace en un
+       lienzo de 1200 px (390 en celular) dentro de una ventana de CRM que mide
+       1800: con `@media`, la previa de celular enseñaría la disposición de
+       computadora encogida, que es justo lo contrario de lo que se viene a
+       mirar aquí.
+     · LAS FILAS QUE ALLÁ MUEVE SWIPER (categorías destacadas y «Nuestras
+       marcas») las coloca aquí el CSS, con los mismos seis por página.
+   =========================================================================== */
+
+:host {
+  /* El lienzo es el contenedor de las medidas: 1200 px o 390 px */
+  container-type: inline-size;
+  display: block;
+
+  /* Los colores, las letras y las formas de fábrica de la tienda. Lo que la
+     sección deje vacío se ve con éstos, que es lo que se verá publicado. */
+  --ae-rojo: #DF1122;
+  --ae-rojo-oscuro: #B5121D;
+  --ae-rojo-claro: #FDECEE;
+  --ae-negro: #1D1D1F;
+  --ae-texto: #374151;
+  --ae-texto-suave: #6B7280;
+  --ae-gris-fondo: #F4F4F4;
+  --ae-gris-borde: #ECECEC;
+  --ae-gris-medio: #D4D4D4;
+  --ae-blanco: #FFFFFF;
+  --ae-punto-sobre-foto: rgba(255, 255, 255, 0.7);
+
+  --ae-fuente-titulos: 'Poppins', sans-serif;
+  --ae-fuente-texto: 'Inter', sans-serif;
+  --ae-fuente-deportiva: 'Barlow Condensed', 'Poppins', sans-serif;
+  --ae-fuente-impacto: 'Bebas Neue', 'Poppins', sans-serif;
+  --ae-fuente-manuscrita: 'Pacifico', cursive;
+  --ae-fuente-elegante: 'Playfair Display', Georgia, serif;
+  --ae-fuente-gruesa: 'Montserrat', 'Poppins', sans-serif;
+
+  --ae-radio: 12px;
+  --ae-radio-lg: 16px;
+  --ae-radio-pildora: 999px;
+  --ae-radio-tarjeta: 16px;
+  --ae-transicion: 0.25s ease;
+  --ae-sombra-hover: 0 12px 32px rgba(17, 24, 39, 0.10);
+  --ae-sombra-categoria: 0 10px 24px rgba(223, 17, 34, 0.25);
+  --ae-sombra-punto: 0 1px 4px rgba(0, 0, 0, 0.25);
+  --ae-contenedor: 1320px;
+
+  /* La previa no hereda la letra del CRM: lo que se mira es cómo queda en la
+     tienda. */
+  font-family: var(--ae-fuente-texto);
+  color: var(--ae-texto);
+  line-height: 26px;
+  text-align: left;
+}
+
+/* El reinicio mínimo de la tienda que afecta a lo de aquí dentro. */
+:host * { box-sizing: border-box; }
+
+:host h2 { margin: 0; font-weight: 700; line-height: 1.2; }
+
+:host button {
+  padding: 0;
+  border: none;
+  outline: none;
+  color: inherit;
+  background: transparent;
+  font-family: inherit;
+}
+
+/* ===================================================== estructura común */
+
+.ae-contenedor {
+  width: 100%;
+  max-width: var(--ae-contenedor);
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.ae-seccion {
+  padding-top: calc(56px * var(--ae-seccion-aire, 1));
+}
+
+.ae-bloque {
+  padding-bottom: calc(56px * (var(--ae-seccion-aire, 1) - 1));
+}
+
+.ae-alto--compacta { --ae-seccion-aire: 0.5; }
+.ae-alto--amplia   { --ae-seccion-aire: 1.5; }
+.ae-alto--extra    { --ae-seccion-aire: 2; }
+
+.ae-seccion__cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.ae-seccion__titulo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-family: var(--ae-fuente-titulos);
+  font-size: calc(28px * var(--ae-rotulo-escala, 1));
+  font-weight: 700;
+  color: var(--ae-negro);
+}
+
+/* ===================================================== la pinta del rótulo */
+
+.ae-rotulo--pequeno { --ae-rotulo-escala: 0.75; }
+.ae-rotulo--grande  { --ae-rotulo-escala: 1.35; }
+.ae-rotulo--enorme  { --ae-rotulo-escala: 1.75; }
+
+.ae-rotulo--texto { font-family: var(--ae-fuente-texto); }
+
+.ae-rotulo--deportiva {
+  font-family: var(--ae-fuente-deportiva);
+  font-style: italic;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+}
+
+.ae-rotulo--serif { font-family: Georgia, 'Times New Roman', serif; }
+
+.ae-rotulo--impacto {
+  font-family: var(--ae-fuente-impacto);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.ae-rotulo--manuscrita {
+  font-family: var(--ae-fuente-manuscrita);
+  letter-spacing: 0.01em;
+}
+
+.ae-rotulo--elegante { font-family: var(--ae-fuente-elegante); }
+.ae-rotulo--gruesa   { font-family: var(--ae-fuente-gruesa); }
+
+/* El rótulo que la tienda deja para los lectores de pantalla y no pinta. */
+.previa-oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ===================================================== los puntitos */
+
+.ae-puntos {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 24px;
+
+  .swiper-pagination-bullet {
+    position: relative;
+    width: 10px;
+    height: 10px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--ae-radio-pildora);
+    opacity: 1;
+    background-color: var(--ae-gris-medio);
+    transition: width var(--ae-transicion), background-color var(--ae-transicion);
+    cursor: pointer;
+  }
+
+  .swiper-pagination-bullet-active {
+    width: 28px;
+    background-color: var(--ae-rojo);
+  }
+}
+
+.ae-hero__puntos {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 18px;
+  z-index: 2;
+  margin: 0;
+
+  .swiper-pagination-bullet {
+    background-color: var(--ae-punto-sobre-foto);
+    box-shadow: var(--ae-sombra-punto);
+  }
+
+  .swiper-pagination-bullet-active { background-color: var(--ae-blanco); }
+}
+
+/* ===================================================== las flechas */
+
+.ae-carril { position: relative; }
+
+.ae-carril__flechas { display: contents; }
+
+.ae-carril__flecha {
+  position: absolute;
+  top: 22%;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: 50%;
+  font-size: 15px;
+  color: var(--ae-blanco);
+  background-color: var(--ae-rojo);
+  box-shadow: var(--ae-sombra-hover);
+  cursor: pointer;
+  transition: background-color var(--ae-transicion), opacity var(--ae-transicion);
+
+  &:hover:not(:disabled) { background-color: var(--ae-rojo-oscuro); }
+
+  &:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+}
+
+.ae-carril__flecha--anterior  { left: -19px; }
+.ae-carril__flecha--siguiente { right: -19px; }
+
+/* ===================================================== el banner */
+
+.ae-banner {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--ae-gris-fondo);
+}
+
+.ae-banner__pista { display: grid; }
+
+.ae-banner__slide {
+  grid-area: 1 / 1;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.5s ease, visibility 0.5s ease;
+
+  &.activo {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+
+.ae-banner__imagen {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ae-banner-alto--bajo  { --ae-banner-alto: 200px; }
+.ae-banner-alto--medio { --ae-banner-alto: 320px; }
+.ae-banner-alto--alto  { --ae-banner-alto: 440px; }
+.ae-banner-alto--extra { --ae-banner-alto: 560px; }
+
+[class*="ae-banner-alto--"] .ae-banner__imagen {
+  height: var(--ae-banner-alto);
+  object-fit: cover;
+}
+
+[class*="ae-banner-alto--"] .ae-cartelera__cartel--pelado {
+  aspect-ratio: auto;
+  height: var(--ae-banner-alto);
+}
+
+.ae-banner__flecha {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  font-size: 16px;
+  color: var(--ae-negro);
+  background-color: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+  transform: translateY(-50%);
+  transition: color var(--ae-transicion), background-color var(--ae-transicion);
+
+  &:hover {
+    color: var(--ae-blanco);
+    background-color: var(--ae-rojo);
+  }
+
+  &--anterior  { left: 16px; }
+  &--siguiente { right: 16px; }
+}
+
+.ae-banner__contador {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  z-index: 2;
+  margin: 0;
+  padding: 4px 12px;
+  border-radius: var(--ae-radio-pildora);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ae-blanco);
+  background-color: rgba(0, 0, 0, 0.55);
+  transform: translateX(-50%);
+}
+
+/* La variante del ancho del contenido */
+.ae-banner-simple {
+  display: block;
+  max-width: var(--ae-contenedor);
+  margin: 0 auto;
+  padding: 0 24px;
+
+  .ae-banner {
+    margin-top: calc(56px * var(--ae-seccion-aire, 1));
+    border-radius: var(--ae-radio-lg);
+  }
+}
+
+.ae-banner .ae-puntos { gap: 16px; }
+
+/* ===================================================== la cartelera */
+
+.ae-cartelera__titulo { margin-bottom: 24px; }
+
+.ae-cartelera__carril {
+  display: flex;
+  gap: 20px;
+}
+
+.ae-cartelera--carrusel .ae-cartelera__carril { padding: 6px 0 10px; }
+
+.ae-cartelera__grilla {
+  flex: 0 0 100%;
+  align-self: start;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.ae-cartelera__cartel {
+  --promo-color: var(--ae-rojo);
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  aspect-ratio: 5 / 8;
+  padding: 0;
+  overflow: hidden;
+  border-radius: var(--ae-radio-tarjeta);
+  background-color: var(--promo-color);
+  text-decoration: none;
+
+  &--celeste { --promo-color: #1FA8DF; }
+  &--ambar   { --promo-color: #F0A516; }
+  &--rojo    { --promo-color: var(--ae-rojo); }
+  &--magenta { --promo-color: #B41FC4; }
+}
+
+.ae-cartelera--pelada .ae-cartelera__grilla {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.ae-cartelera__cartel--pelado {
+  aspect-ratio: 1 / 1;
+  padding: 0;
+}
+
+.ae-cartelera__foto {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ae-cartelera__controles {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  margin-top: 16px;
+}
+
+.ae-cartelera__puntos {
+  grid-column: 2;
+  gap: 16px;
+  margin: 0;
+}
+
+/* ===================================================== categorías */
+
+/* LA FILA QUE ALLÁ MUEVE SWIPER. Los mismos seis por página (cinco en
+   cuadrado), puestos con el CSS porque aquí no hay Swiper. */
+.previa-fila {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 24px;
+  align-items: start;
+}
+
+.previa-fila--cuadradas { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.previa-fila--marcas    { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+
+.previa-fila__hueco { min-width: 0; }
+
+.ae-categoria {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 6px 0;
+  text-align: center;
+}
+
+.ae-categoria__circulo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 106px;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 50%;
+  background-color: var(--ae-gris-fondo);
+  box-shadow: inset 0 0 0 1px var(--ae-gris-borde);
+
+  img {
+    width: 72%;
+    height: 72%;
+    object-fit: contain;
+  }
+
+  .ae-categoria__imagen {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.ae-categoria__inicial {
+  font-family: var(--ae-fuente-titulos);
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ae-rojo);
+}
+
+.ae-categoria__nombre {
+  font-family: var(--ae-fuente-titulos);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--ae-negro);
+}
+
+.ae-categoria--cuadrada {
+  gap: 0;
+  padding: 0;
+}
+
+.ae-categoria__cuadro {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 1;
+  overflow: hidden;
+  border-radius: var(--ae-radio-lg);
+  background-color: var(--ae-gris-fondo);
+  box-shadow: inset 0 0 0 1px var(--ae-gris-borde);
+}
+
+.ae-categoria__foto {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ae-categoria__rotulo {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: 8px 10px;
+  background-color: rgba(0, 0, 0, 0.45);
+  color: var(--ae-blanco);
+  font-family: var(--ae-fuente-titulos);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ae-categoria--cuadrada .ae-categoria__inicial {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ===================================================== marcas */
+
+.ae-marcas { padding-bottom: 24px; }
+
+.ae-carrusel-marcas__titulo {
+  margin-bottom: 24px;
+  font-family: var(--ae-fuente-titulos);
+  font-size: calc(28px * var(--ae-rotulo-escala, 1));
+  font-weight: 700;
+  color: var(--ae-negro);
+}
+
+.ae-marca {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  overflow: hidden;
+  border: 1px solid var(--ae-gris-borde);
+  border-radius: var(--ae-radio);
+  background-color: var(--ae-blanco);
+
+  img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 2;
+    object-fit: contain;
+  }
+}
+
+/* ===================================================== lo que falta */
+
+/* ESTO NO ES DE LA TIENDA: es del CRM. Allá una sección sin contenido no se
+   pinta y ya está; aquí hay que decir por qué, o la previa en blanco se lee
+   como que el dibujo está roto. */
+.previa-clasica__vacia {
+  margin: 0;
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+  font-family: var(--ae-fuente-texto);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ae-texto-suave);
+  background-color: var(--ae-gris-fondo);
+  border-radius: var(--ae-radio);
+}
+
+/* ===========================================================================
+   LAS MEDIDAS DEL LIENZO (no de la ventana). Son las mismas que la tienda
+   tiene en `@media`; aquí van en `@container` porque el dibujo se hace a 1200
+   o a 390 px dentro de una ventana mucho más ancha.
+   =========================================================================== */
+
+@container (max-width: 1399.98px) {
+  .ae-cartelera__grilla { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+@container (max-width: 991.98px) {
+  .ae-cartelera__grilla { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@container (max-width: 767.98px) {
+  .ae-seccion { padding-top: calc(40px * var(--ae-seccion-aire, 1)); }
+  .ae-bloque  { padding-bottom: calc(40px * (var(--ae-seccion-aire, 1) - 1)); }
+
+  .ae-seccion__titulo,
+  .ae-carrusel-marcas__titulo { font-size: calc(20px * var(--ae-rotulo-escala, 1)); }
+
+  .ae-contenedor      { padding: 0 16px; }
+  .ae-banner-simple   { padding: 0 16px; }
+
+  .ae-banner-simple .ae-banner {
+    margin-top: calc(40px * var(--ae-seccion-aire, 1));
+    border-radius: var(--ae-radio);
+  }
+
+  [class*="ae-banner-alto--"] .ae-banner__imagen,
+  [class*="ae-banner-alto--"] .ae-cartelera__cartel--pelado {
+    height: calc(var(--ae-banner-alto) * 0.65);
+  }
+
+  .ae-banner__flecha {
+    width: 32px;
+    height: 32px;
+    font-size: 13px;
+
+    &--anterior  { left: 8px; }
+    &--siguiente { right: 8px; }
+  }
+
+  /* En celular la tienda esconde las flechas de los lados: la fila se
+     desliza con el dedo. */
+  .ae-carril__flecha { display: none; }
+
+  .ae-categoria__inicial { font-size: 19px; }
+  .ae-categoria__nombre  { font-size: 12px; }
+  .ae-categoria__rotulo  { padding: 5px 6px; font-size: 11px; }
+
+  .ae-hero__puntos {
+    bottom: 8px;
+    gap: 6px;
+
+    .swiper-pagination-bullet { width: 7px; height: 7px; }
+    .swiper-pagination-bullet-active { width: 18px; }
+  }
+
+  /* Tres por fila, como la tienda en una pantalla estrecha */
+  .previa-fila,
+  .previa-fila--marcas    { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .previa-fila--cuadradas { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+}
+
+@container (max-width: 575.98px) {
+  .ae-cartelera__carril { gap: 12px; }
+
+  /* Las páginas se deshacen: todos los carteles en una fila que se desliza */
+  .ae-cartelera__grilla { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+  .ae-cartelera--pelada .ae-cartelera__grilla {
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+  }
+
+  .ae-cartelera__controles { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ae-banner__slide { transition: none; }
+}

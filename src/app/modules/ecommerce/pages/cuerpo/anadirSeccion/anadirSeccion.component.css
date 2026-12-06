@@ -1,0 +1,129 @@
+/* El rótulo de cada bloque, como en el resto de las fichas de la tienda. */
+.seccion-rotulo {
+  display: block;
+  margin-bottom: .35rem;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--bs-secondary-color, #6c757d);
+}
+
+.campo-hint {
+  display: flex;
+  align-items: flex-start;
+  gap: .4rem;
+  margin: .35rem 0 .75rem;
+  font-size: .7rem;
+  line-height: 1.35;
+  /* Un gris más flojo se queda por debajo de lo que se lee a .7rem sobre el
+     panel oscuro del CRM. */
+  color: rgba(var(--bs-body-color-rgb, 33, 37, 41), .85);
+}
+
+.campo-hint i {
+  flex: 0 0 auto;
+  margin-top: .1rem;
+  color: var(--bs-app-theme, var(--bs-primary, #0d6efd));
+}
+
+.campo-hint--aviso {
+  color: #b54708;
+}
+
+.campo-hint--aviso i {
+  color: #b54708;
+}
+
+/* ----------------------------------------------------------------------------
+   EL CATÁLOGO DE TIPOS
+   ----------------------------------------------------------------------------
+   En rejilla de tarjetas y no en un desplegable: lo que se elige aquí decide
+   qué sabe hacer la sección el resto de su vida, y un nombre suelto en una
+   lista no dice nada. Con su icono y su descripción se reconoce de un vistazo.
+
+   SE ADAPTA A CUANTOS HAYA: hoy son ocho y mañana catorce, y la rejilla no se
+   toca. */
+/* CON VEINTIÚN TIPOS Y SU ESQUEMA, LA REJILLA NECESITA ALTO. Se le da el del
+   hueco disponible menos lo que ocupan el rótulo, el formulario de abajo y el
+   pie del modal; dentro se desplaza. Sin esto, el cuadro crecería hasta salirse
+   de la pantalla y el botón de «Añadir» quedaría fuera. */
+.tipos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12.5rem, 1fr));
+  gap: .75rem;
+  max-height: 46vh;
+  overflow-y: auto;
+  padding: .25rem;
+  margin: -.25rem;
+}
+
+/* El esquema manda el alto de la fila: proporción fija para que todas las
+   tarjetas midan lo mismo aunque el texto de abajo tenga una línea más. */
+.tipo__silueta {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 1;
+  border-radius: .375rem;
+  overflow: hidden;
+  background-color: var(--bs-body-bg, #fff);
+  border: 1px solid var(--bs-border-color, rgba(0, 0, 0, .1));
+}
+
+/* «Con productos» / «Con un producto 360°»: avisa de que ese tipo pide algo
+   más antes de poder enseñarse. */
+.tipo__marca {
+  align-self: flex-start;
+  margin-top: .15rem;
+  padding: .1rem .4rem;
+  border-radius: .25rem;
+  font-size: .62rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--bs-secondary-color, #6c757d);
+  background-color: var(--bs-secondary-bg, rgba(0, 0, 0, .06));
+}
+
+/* El texto va a la IZQUIERDA y no centrado: debajo del esquema son dos o tres
+   líneas, y centradas cuestan más de leer en barrido. */
+.tipo {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  text-align: left;
+  gap: .25rem;
+  padding: .6rem .5rem;
+  border: 1px solid var(--bs-border-color, rgba(0, 0, 0, .15));
+  border-radius: .5rem;
+  background-color: transparent;
+  color: inherit;
+  cursor: pointer;
+  transition: border-color .12s, background-color .12s;
+}
+
+.tipo:hover:not(:disabled) {
+  border-color: var(--bs-app-theme, var(--bs-primary, #0d6efd));
+}
+
+.tipo.is-elegido {
+  border-color: var(--bs-app-theme, var(--bs-primary, #0d6efd));
+  /* El borde solo no se ve en el tema oscuro: la caja elegida se tiñe. */
+  background-color: rgba(var(--bs-primary-rgb, 13, 110, 253), .12);
+}
+
+.tipo__icono {
+  font-size: 1.25rem;
+  color: var(--bs-app-theme, var(--bs-primary, #0d6efd));
+}
+
+.tipo__nombre {
+  font-size: .8rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.tipo__que {
+  font-size: .68rem;
+  line-height: 1.25;
+  color: rgba(var(--bs-body-color-rgb, 33, 37, 41), .75);
+}

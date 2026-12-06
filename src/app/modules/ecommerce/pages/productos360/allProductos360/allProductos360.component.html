@@ -1,0 +1,198 @@
+<div class="giros">
+
+  <!-- ====================== LA LISTA ====================== -->
+  <div class="giros__lista">
+    <div class="giros__cabecera">
+      <h5 class="giros__titulo">
+        <i class="fa-solid fa-arrows-rotate me-2"></i>Giros 360°
+      </h5>
+      <span class="giros__cuenta">{{ giros.length }}</span>
+    </div>
+
+    <div class="giros__buscador">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input type="text" class="form-control form-control-sm" [(ngModel)]="busqueda"
+             placeholder="Buscar un producto…" aria-label="Buscar">
+      @if (busqueda) {
+        <button type="button" class="giros__limpiar" (click)="busqueda = ''" title="Limpiar">
+          <i class="fa fa-times"></i>
+        </button>
+      }
+    </div>
+
+    @if (cargando) {
+      <p class="giros__nota"><i class="fa-solid fa-spinner fa-spin me-1"></i> Cargando…</p>
+    } @else if (!visibles.length) {
+      <p class="giros__nota">
+        <i class="fa-solid fa-circle-info me-1"></i>
+        @if (busqueda) { Ningún producto con eso. } @else { Todavía no hay ningún giro. }
+      </p>
+    } @else {
+      @for (g of visibles; track g.producto_id) {
+        <button type="button" class="giro-fila"
+                [class.is-elegido]="elegido?.producto_id === g.producto_id"
+                (click)="abrir(g)">
+          <span class="giro-fila__foto">
+            @if (g.imagen_url) {
+              <img [src]="g.imagen_url" alt="" loading="lazy">
+            } @else {
+              <i class="fa-regular fa-image"></i>
+            }
+          </span>
+          <span class="giro-fila__datos">
+            <span class="giro-fila__nombre">{{ g.nombre }}</span>
+            <span class="giro-fila__pie">
+              {{ g.codigo }} ·
+              <!-- COMPLETO O NO ES LO ÚNICO QUE IMPORTA de un giro: con 35 fotos
+                   la tienda no lo ofrece, y «35 de 36» no se ve a simple vista
+                   en una lista larga. -->
+              @if (g.completo) {
+                <span class="giro-fila__ok">36 fotos</span>
+              } @else {
+                <span class="giro-fila__falta">{{ g.cuantas }} de 36</span>
+              }
+              @if (g.en_uso) {
+                <i class="fa-solid fa-link ms-1" title="Hay secciones enseñándolo"></i>
+              }
+            </span>
+          </span>
+        </button>
+      }
+    }
+
+    <!-- ---------- Empezar uno nuevo ---------- -->
+    @if (puedeCrear) {
+      <div class="giros__nuevo">
+        <label class="giros__nuevo-rotulo">EMPEZAR UN GIRO</label>
+        <div class="giros__buscador">
+          <i class="fa-solid fa-plus"></i>
+          <input type="text" class="form-control form-control-sm"
+                 [(ngModel)]="buscandoProducto" (input)="buscarProducto()"
+                 placeholder="Busca el producto…" aria-label="Buscar un producto">
+        </div>
+        @if (buscando) {
+          <p class="giros__nota"><i class="fa-solid fa-spinner fa-spin me-1"></i> Buscando…</p>
+        }
+        @for (p of candidatos; track p.id) {
+          <button type="button" class="giro-candidato" (click)="empezar(p)">
+            <b>{{ p.codigo }}</b> {{ p.nombre }}
+          </button>
+        }
+      </div>
+    }
+  </div>
+
+  <!-- ====================== LAS 36 CASILLAS ====================== -->
+  <div class="giros__panel">
+    @if (!elegido) {
+      <div class="giros__vacio">
+        <i class="fa-solid fa-arrows-rotate"></i>
+        <p class="mb-1"><b>Elige un producto de la izquierda.</b></p>
+        <p class="mb-0">
+          Un giro son 36 fotos tomadas cada 10 grados. En la tienda, el cliente
+          arrastra y el producto gira. Las fotos son <b>del producto</b>: se suben
+          una vez y las usa cualquier página.
+        </p>
+      </div>
+    } @else {
+      <div class="giros__panel-cabecera">
+        <div>
+          <h5 class="giros__titulo mb-0">{{ elegido.nombre }}</h5>
+          <small class="text-muted">{{ elegido.codigo }}</small>
+        </div>
+
+        <div class="giros__panel-botones">
+          @if (completo) {
+            <span class="giros__estado giros__estado--ok">
+              <i class="fa-solid fa-check"></i> Completo
+            </span>
+          } @else {
+            <span class="giros__estado giros__estado--falta">
+              {{ cuantasTiene }} de 36 — la tienda todavía no lo ofrece
+            </span>
+          }
+
+          @if (puedeEditar && cuantasTiene > 0 && !completo) {
+            <button type="button" class="btn btn-xs btn-outline-secondary"
+                    title="Deja las fotos seguidas, sin huecos" (click)="compactar()">
+              <i class="fa fa-compress"></i> Juntar
+            </button>
+          }
+
+          @if (puedeCrear) {
+            <label class="btn btn-xs btn-primary mb-0" [class.disabled]="deSubida > 0">
+              @if (deSubida > 0) {
+                <i class="fa-solid fa-spinner fa-spin"></i> {{ subiendo }} de {{ deSubida }}
+              } @else {
+                <i class="fa fa-upload"></i> Subir fotos
+              }
+              <!-- VARIAS DE GOLPE: se eligen las 36 en el explorador y la
+                   pantalla las manda en fila, una detrás de otra. -->
+              <input type="file" class="d-none" accept="image/*" multiple
+                     [disabled]="deSubida > 0" (change)="subir($event)">
+            </label>
+          }
+
+          @if (puedeEliminar && elegido.cuantas > 0) {
+            <button type="button" class="btn btn-xs btn-outline-danger"
+                    (click)="borrarGiro(elegido)">
+              <i class="fa fa-trash"></i> Borrar el giro
+            </button>
+          }
+
+          <button type="button" class="btn btn-xs btn-outline-secondary" (click)="cerrar()">
+            <i class="fa fa-times"></i>
+          </button>
+        </div>
+      </div>
+
+      @if (elegido.en_uso) {
+        <p class="giros__aviso">
+          <i class="fa-solid fa-link"></i>
+          Hay secciones de la tienda enseñando este giro. Cambiar una foto se nota
+          en todas, y no se puede borrar hasta quitarlas.
+        </p>
+      }
+
+      @if (cargandoFicha) {
+        <p class="giros__nota"><i class="fa-solid fa-spinner fa-spin me-1"></i> Cargando…</p>
+      } @else {
+        <!-- LAS 36 SIEMPRE, LLENAS O VACÍAS: así se ve de un vistazo cuál falta.
+             Con una lista de «las que hay», «la 7 está vacía» y «la 7 no existe»
+             serían la misma cosa. -->
+        <div class="casillas">
+          @for (c of casillas; track c.orden) {
+            <div class="casilla" [class.is-vacia]="!c.imagen">
+              <span class="casilla__numero">{{ c.orden }}</span>
+
+              @if (c.imagen_url) {
+                <img [src]="c.imagen_url" [alt]="'Foto ' + c.orden + ' del giro'" loading="lazy">
+                @if (puedeEditar) {
+                  <button type="button" class="casilla__quitar" title="Quitar esta foto"
+                          (click)="quitar(c)">
+                    <i class="fa fa-times"></i>
+                  </button>
+                }
+              } @else if (puedeCrear) {
+                <label class="casilla__poner" [title]="'Poner la foto ' + c.orden">
+                  <i class="fa fa-plus"></i>
+                  <!-- Desde ESTA casilla en adelante: se puede rellenar un hueco
+                       suelto o seguir desde donde se quedó. -->
+                  <input type="file" class="d-none" accept="image/*" multiple
+                         [disabled]="deSubida > 0" (change)="subir($event, c.orden)">
+                </label>
+              }
+            </div>
+          }
+        </div>
+
+        <p class="giros__pie">
+          <i class="fa-solid fa-circle-info"></i>
+          Cada foto, hasta 500 KB: son 36 y se descargan todas para que el giro no
+          dé tirones. WebP de unos 1200 × 900, el producto siempre del mismo tamaño
+          y en el mismo sitio del encuadre — si baila, el giro parece que cojea.
+        </p>
+      }
+    }
+  </div>
+</div>

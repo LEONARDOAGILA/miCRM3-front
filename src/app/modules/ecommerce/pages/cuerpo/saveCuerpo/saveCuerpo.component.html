@@ -181,6 +181,98 @@
         }
       </div>
 
+      <!-- ---------- El fondo EN IMAGEN ----------
+           Dos y no una: una foto pensada para 1920 × 1080 en un celular sale
+           recortada por el centro y no se reconoce. La de celular es un
+           reemplazo de la de PC, así que su hueco está apagado hasta que haya
+           una de PC.
+
+           Creando la página todavía no hay dónde subirlas: se enseña una
+           previa del propio navegador y se suben en cuanto la página existe,
+           para no dejar ficheros de páginas que al final no se crearon. -->
+      <div class="col-12">
+        <label class="seccion-rotulo">UNA IMAGEN DE FONDO <span>opcional</span></label>
+
+        <div class="fondos">
+          @for (f of fondos; track f.cual) {
+            @let apagado = f.cual === 'movil' && !puedeFondoMovil;
+
+            <div class="fondo" [class.fondo--apagado]="apagado">
+              <span class="fondo__que">{{ f.etiqueta }}</span>
+
+              <div class="fondo__caja">
+                <div class="fondo__muestra"
+                     [class.fondo__muestra--vertical]="f.cual === 'movil'"
+                     [style.background-image]="hayFondo(f.cual)
+                                                 ? 'url(' + fondoQueSeEnsena(f.cual) + ')' : null">
+                  @if (!hayFondo(f.cual)) {
+                    <i class="fa-solid fa-image" aria-hidden="true"></i>
+                  }
+                </div>
+
+                <div class="fondo__botones">
+                  <!-- El <input type="file"> va dentro de la etiqueta: el nativo
+                       no se puede pintar y cambia por navegador -->
+                  <label class="btn btn-sm btn-outline-theme"
+                         [class.disabled]="guardando || apagado || subiendoFondo !== null">
+                    @if (subiendoFondo === f.cual) {
+                      <i class="fa-solid fa-spinner fa-spin"></i> Subiendo…
+                    } @else {
+                      <i class="fa-solid fa-upload"></i>
+                      {{ hayFondo(f.cual) ? 'Cambiar' : 'Subir' }}
+                    }
+                    <input type="file" [id]="f.id"
+                           accept="image/webp,image/jpeg,image/png"
+                           [disabled]="guardando || apagado || subiendoFondo !== null"
+                           (change)="elegirFondo(f.cual, $event)" hidden>
+                  </label>
+
+                  @if (hayFondo(f.cual)) {
+                    <button type="button" class="btn btn-sm btn-link rotulo-quitar"
+                            [disabled]="guardando || subiendoFondo !== null"
+                            (click)="quitarFondo(f.cual)">
+                      <i class="fa-solid fa-xmark"></i> Quitar
+                    </button>
+                  }
+                </div>
+              </div>
+
+              <small class="fondo__pista">
+                Hasta 2 MB. Recomendado: {{ f.medida }}. {{ f.pista }}
+              </small>
+            </div>
+          }
+        </div>
+
+        <!-- LA PALANCA SÓLO CON IMAGEN: sin ella no decide nada, y la base la
+             apaga sola. Enseñarla apagada sería ofrecer algo que no hace nada. -->
+        @if (hayFondo('pc')) {
+          <app-checkbox [control]="ctrlTransparente"
+                        id="fondo-transparente"
+                        label="Las secciones dejan ver la imagen">
+          </app-checkbox>
+          <p class="campo-hint">
+            <i class="fa-solid fa-circle-info"></i>
+            <span>
+              <b>Hace falta para que la imagen se vea.</b> Las piezas de la tienda
+              —la franja de la miga de pan, el gris de la rejilla, las tarjetas—
+              traen su propio fondo y entre todas la taparían. Encendida se
+              vuelven transparentes y la imagen se ve a través de ellas; apagada,
+              la imagen sólo asoma por los bordes.
+            </span>
+          </p>
+        } @else {
+          <p class="campo-hint mb-0">
+            <i class="fa-solid fa-circle-info"></i>
+            <span>
+              Queda fija detrás de las secciones. <b>Lo que menos pesa es WebP</b>:
+              una foto de 1920 × 1080 baja de 4 MB a unos 200 KB, y el fondo se
+              descarga antes que nada en cada visita.
+            </span>
+          </p>
+        }
+      </div>
+
       <!-- ---------- Qué productos enseña ----------
            Con categoría o marca, la casilla nace encendida: una página de
            «Línea Blanca» sin un producto de línea blanca no es lo que nadie

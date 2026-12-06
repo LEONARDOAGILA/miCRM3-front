@@ -1,0 +1,172 @@
+<div class="campo-pla" [class.is-cambiado]="cambiado">
+
+  <div class="campo-pla__cabecera">
+    <label class="campo-pla__etiqueta" [for]="id">
+      {{ campo.etiqueta }}
+      @if (campo.obligatorio && !campo.defecto) { <span class="text-danger">*</span> }
+    </label>
+
+    <!-- DESHACER DEJA EL CAMPO VACÍO, que no es lo mismo que volver a escribir
+         el valor de fábrica: vacío sigue al catálogo cuando cambie. -->
+    @if (cambiado && !deshabilitado) {
+      <button type="button" class="campo-pla__deshacer"
+              [title]="textoDefecto ? 'Volver a: ' + textoDefecto : 'Dejarlo vacío'"
+              (click)="restablecer()">
+        <i class="fa fa-undo" aria-hidden="true"></i>
+      </button>
+    }
+  </div>
+
+  <div class="campo-pla__caja">
+    @switch (campo.tipo) {
+
+      <!-- ===================== COLOR ===================== -->
+      <!-- La misma muestra redonda del resto del CRM, con la paleta de la
+           tienda. Vacío = el color del tema. -->
+      @case ('color') {
+        <app-campoColor [idCampo]="id"
+                        [valor]="colorMuestra"
+                        [propio]="colorPropio"
+                        [porDefecto]="textoDefecto || 'El de la tienda'"
+                        [etiqueta]="campo.etiqueta"
+                        [paleta]="colores"
+                        [compacto]="true"
+                        [deshabilitado]="deshabilitado"
+                        (cambia)="elegirColor($event)" />
+      }
+
+      <!-- ===================== ENTERO ===================== -->
+      @case ('entero') {
+        <input type="number" class="form-control form-control-sm" [id]="id"
+               step="1" [min]="campo.minimo" [max]="campo.maximo"
+               [value]="valor ?? ''" [placeholder]="textoDefecto"
+               [disabled]="deshabilitado" [class.is-invalid]="fueraDeRango"
+               (change)="escribirEntero($any($event.target).value)">
+        @if (campo.minimo !== null && campo.maximo !== null) {
+          <small class="campo-pla__pie" [class.text-danger]="fueraDeRango">
+            Entre {{ campo.minimo }} y {{ campo.maximo }}@if (campo.defecto) {; de fábrica, {{ campo.defecto }}}
+          </small>
+        }
+      }
+
+      <!-- ===================== SÍ / NO ===================== -->
+      <!-- PALANCA Y NO CASILLA: va con su etiqueta escrita al lado, que es
+           donde el estándar de la casa pide palanca. -->
+      @case ('booleano') {
+        <div class="form-check form-switch campo-pla__palanca">
+          <input type="checkbox" class="form-check-input" role="switch" [id]="id"
+                 [checked]="marcado"
+                 [disabled]="deshabilitado"
+                 (change)="marcar($any($event.target).checked)">
+          <label class="form-check-label" [for]="id">{{ marcado ? 'Sí' : 'No' }}</label>
+        </div>
+      }
+
+      <!-- ===================== UNA OPCIÓN ===================== -->
+      @case ('opcion') {
+        <select class="form-select form-select-sm" [id]="id" [disabled]="deshabilitado"
+                [value]="valor ?? ''"
+                (change)="elegirOpcion($any($event.target).value)">
+          <!-- La primera es el vacío: sin ella no habría forma de volver al
+               valor de la plantilla desde el teclado. -->
+          @if (!campo.obligatorio || campo.defecto) {
+            <option value="">{{ textoDefecto ? 'El de la plantilla (' + textoDefecto + ')' : 'Sin elegir' }}</option>
+          }
+          @for (o of opciones; track o.valor) {
+            <option [value]="o.valor">{{ o.texto }}@if (o.pista) { — {{ o.pista }}}</option>
+          }
+        </select>
+      }
+
+      <!-- ===================== LA LETRA ===================== -->
+      <!-- Cada opción se enseña CON SU PROPIA LETRA: «Poppins» e «Inter»
+           escritos los dos con la del sistema se ven iguales, y quien elige
+           elige a ciegas. -->
+      @case ('fuente') {
+        <select class="form-select form-select-sm campo-pla__letra" [id]="id"
+                [disabled]="deshabilitado" [value]="valor ?? ''"
+                (change)="elegirOpcion($any($event.target).value)">
+          <option value="">La de la tienda</option>
+          @for (f of fuentes; track f.valor) {
+            <option [value]="f.valor" [style.font-family]="f.css">
+              {{ f.texto }} — {{ f.pista }}
+            </option>
+          }
+        </select>
+      }
+
+      <!-- ===================== FECHA Y HORA ===================== -->
+      @case ('fecha_hora') {
+        <div class="input-group input-group-sm">
+          <input type="datetime-local" class="form-control" [id]="id"
+                 [value]="valor ?? ''" [disabled]="deshabilitado"
+                 [class.is-invalid]="faltaObligatorio"
+                 (change)="poner($any($event.target).value || '', true)">
+          @if (valor && !deshabilitado) {
+            <button type="button" class="btn btn-outline-secondary"
+                    title="Quitar la fecha" (click)="poner('', true)">
+              <i class="fa fa-times" aria-hidden="true"></i>
+            </button>
+          }
+        </div>
+      }
+
+      <!-- ===================== ENLACE ===================== -->
+      <!-- SE ESCRIBE A MANO, como el resto de los enlaces de la tienda en este
+           CRM: la base lo valida con `fn_validar_enlace`, y una dirección
+           externa tiene que empezar por https:// para poder abrirse aparte. -->
+      @case ('enlace') {
+        <input type="text" class="form-control form-control-sm" [id]="id"
+               [value]="valor ?? ''" [maxlength]="largoMaximo"
+               placeholder="/motos  ·  https://…"
+               [disabled]="deshabilitado" autocomplete="off"
+               (input)="poner($any($event.target).value)"
+               (change)="asentar()">
+      }
+
+      <!-- ===================== TEXTO CON FORMATO ===================== -->
+      <!-- TODAVÍA ES UN TEXTO LLANO. El bloque con formato —marcar un pedazo y
+           ponerlo en negrita o de otro color— es su propio editor y aún no
+           está; mientras tanto se escribe la frase entera, que es lo que hace
+           falta para que la sección se vea. Lo que se guarde aquí viaja como
+           {texto, marcas:[]} y el editor de después lo lee tal cual. -->
+      @case ('texto_formato') {
+        <textarea class="form-control form-control-sm" [id]="id" rows="2"
+                  [value]="valor ?? ''" [maxlength]="largoMaximo"
+                  [placeholder]="textoDefecto"
+                  [disabled]="deshabilitado"
+                  [class.is-invalid]="faltaObligatorio"
+                  (input)="poner($any($event.target).value)"
+               (change)="asentar()"></textarea>
+        <small class="campo-pla__pie campo-pla__pie--contador">
+          {{ largoActual }}/{{ largoMaximo }}
+        </small>
+      }
+
+      <!-- ===================== TEXTO ===================== -->
+      @default {
+        <input type="text" class="form-control form-control-sm" [id]="id"
+               [value]="valor ?? ''" [maxlength]="largoMaximo"
+               [placeholder]="textoDefecto"
+               [disabled]="deshabilitado"
+               [class.is-invalid]="faltaObligatorio"
+               autocomplete="off"
+               (input)="poner($any($event.target).value)"
+               (change)="asentar()">
+        @if (largoMaximo <= 60) {
+          <small class="campo-pla__pie campo-pla__pie--contador">
+            {{ largoActual }}/{{ largoMaximo }}
+          </small>
+        }
+      }
+    }
+
+    @if (faltaObligatorio) {
+      <small class="text-danger d-block">Hace falta.</small>
+    }
+
+    @if (campo.ayuda) {
+      <small class="campo-pla__ayuda">{{ campo.ayuda }}</small>
+    }
+  </div>
+</div>

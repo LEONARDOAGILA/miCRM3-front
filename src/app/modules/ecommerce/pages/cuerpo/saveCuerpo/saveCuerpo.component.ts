@@ -230,6 +230,178 @@ export class SaveCuerpoComponent implements OnInit {
   /** Con menos de 4,5:1 los rótulos en negro no se leen encima. */
   get fondoIlegible(): boolean { return this.contrasteFondo < 4.5; }
 
+  // ================================================================
+  // EL FONDO EN IMAGEN: una para PC y otra para celular
+  // ================================================================
+  //
+  // SON DOS Y NO UNA porque una foto pensada para 1920 × 1080 en un celular
+  // sale recortada por el centro y no se reconoce. La de celular es un
+  // REEMPLAZO de la de PC: sin la de PC no va sola, y quitar la de PC se la
+  // lleva (lo hace la base, y aquí se avisa antes).
+  //
+  // VAN POR SU PROPIA PUERTA, no con el resto del formulario: guardar la
+  // página escribe su fila entera y borraría el fondo recién subido.
+  //
+  // Y AL CREAR UNA PÁGINA TODAVÍA NO HAY DÓNDE SUBIRLAS. Se guarda el fichero
+  // aquí, se enseña una previa del propio navegador, y se suben en cuanto la
+  // página existe: así no queda nunca un fichero en el disco de una página que
+  // al final no se creó.
+
+  public readonly fondos = [
+    { cual: 'pc' as const, etiqueta: 'Fondo en PC', id: 'fondo-pc',
+      medida: '1920 × 1080 px (horizontal)', pista: 'Queda fija detrás de las secciones.' },
+    { cual: 'movil' as const, etiqueta: 'Fondo en celular', id: 'fondo-celular',
+      medida: '1080 × 1920 px (vertical)', pista: 'Sin ella se usa la de PC.' },
+  ];
+
+  /** Lo que hay guardado en el servidor, por lado. */
+  public fondoUrl: Record<'pc' | 'movil', string | null> = { pc: null, movil: null };
+
+  /** Lo elegido y todavía sin subir (sólo al crear), con su previa del navegador. */
+  public fondoPendiente: Record<'pc' | 'movil', File | null> = { pc: null, movil: null };
+  public fondoPrevia: Record<'pc' | 'movil', string | null> = { pc: null, movil: null };
+
+  public subiendoFondo: 'pc' | 'movil' | null = null;
+
+  get ctrlTransparente(): FormControl { return this.form.controls['fondo_transparente'] as FormControl; }
+
+  /** Lo que se ve en el hueco: la previa de lo elegido, o lo que está guardado. */
+  fondoQueSeEnsena(cual: 'pc' | 'movil'): string | null {
+    return this.fondoPrevia[cual] ?? this.fondoUrl[cual];
+  }
+
+  hayFondo(cual: 'pc' | 'movil'): boolean {
+    return !!this.fondoQueSeEnsena(cual);
+  }
+
+  /** La de celular no va sola: hasta que haya una de PC, su hueco está apagado. */
+  get puedeFondoMovil(): boolean { return this.hayFondo('pc'); }
+
+  /**
+   * Elegir un fichero.
+   *
+   * Con la página ya creada se sube al momento, como en las galerías. Creando,
+   * se guarda para subirlo en cuanto exista.
+   */
+  async elegirFondo(cual: 'pc' | 'movil', evento: Event): Promise<void> {
+    const input = evento.target as HTMLInputElement;
+    const archivo = input.files?.[0];
+    // El input se vacía siempre: sin esto, volver a elegir el MISMO fichero no
+    // dispara «change» y parecería que no pasó nada
+    input.value = '';
+    if (!archivo || this.subiendoFondo) { return; }
+
+    if (archivo.size > 2 * 1024 * 1024) {
+      this._toastr.error('Pesa ' + (archivo.size / 1048576).toFixed(1)
+                         + ' MB y el máximo son 2 MB. Guárdala en WebP: un fondo de '
+                         + '1920 × 1080 baja de 4 MB a unos 200 KB.',
+                         'La imagen pesa demasiado', { timeOut: 20000, closeButton: true });
+      return;
+    }
+
+    if (this.esNuevo) {
+      this.soltarPrevia(cual);
+      this.fondoPendiente[cual] = archivo;
+      this.fondoPrevia[cual] = URL.createObjectURL(archivo);
+      this.form.markAsDirty();
+      return;
+    }
+
+    this.subiendoFondo = cual;
+    try {
+      const res: any = await firstValueFrom(
+        this._cuerpoService.subirFondoCuerpo(this.cuerpo!.id, cual, archivo));
+      this._toastr.success(res?.message ?? 'Fondo guardado', 'Listo');
+      this.ponerFondos(res?.data);
+    } catch (e: any) {
+      this._toastr.error(e?.error?.message ?? 'No se pudo subir el fondo', 'Error',
+                         { timeOut: 20000, closeButton: true });
+    } finally {
+      this.subiendoFondo = null;
+    }
+  }
+
+  async quitarFondo(cual: 'pc' | 'movil'): Promise<void> {
+    if (this.subiendoFondo) { return; }
+
+    // Quitar la de PC se lleva la de celular: se avisa antes, no después
+    if (cual === 'pc' && this.hayFondo('movil')
+        && !confirm('Al quitar el fondo de PC se quita también el de celular: '
+                    + 'ése no puede ir solo.\n\n¿Seguir?')) {
+      return;
+    }
+
+    if (this.esNuevo) {
+      this.soltarPrevia(cual);
+      this.fondoPendiente[cual] = null;
+      if (cual === 'pc') { this.soltarPrevia('movil'); this.fondoPendiente['movil'] = null; }
+      this.apagarTransparenteSinFondo();
+      return;
+    }
+
+    this.subiendoFondo = cual;
+    try {
+      const res: any = await firstValueFrom(
+        this._cuerpoService.quitarFondoCuerpo(this.cuerpo!.id, cual));
+      this._toastr.success(res?.message ?? 'Fondo quitado', 'Listo');
+      this.ponerFondos(res?.data);
+    } catch (e: any) {
+      this._toastr.error(e?.error?.message ?? 'No se pudo quitar el fondo', 'Error',
+                         { timeOut: 20000, closeButton: true });
+    } finally {
+      this.subiendoFondo = null;
+    }
+  }
+
+  /** La ficha que devolvió el servidor: sus dos fondos y su palanca. */
+  private ponerFondos(c: any): void {
+    if (!c) { return; }
+    this.fondoUrl = { pc: c.fondo_imagen_url ?? null, movil: c.fondo_imagen_movil_url ?? null };
+    this.soltarPrevia('pc');
+    this.soltarPrevia('movil');
+    this.fondoPendiente = { pc: null, movil: null };
+    this.ctrlTransparente.setValue(c.fondo_transparente === true);
+  }
+
+  /** Sin imagen, la palanca no decide nada: se apaga para que no mienta. */
+  private apagarTransparenteSinFondo(): void {
+    if (!this.hayFondo('pc')) { this.ctrlTransparente.setValue(false); }
+  }
+
+  /**
+   * Suelta la previa del navegador.
+   *
+   * `URL.createObjectURL` reserva memoria hasta que se la suelta a mano: sin
+   * esto, elegir diez veces una foto de 2 MB deja veinte megas colgados hasta
+   * que se recargue la pantalla.
+   */
+  private soltarPrevia(cual: 'pc' | 'movil'): void {
+    if (this.fondoPrevia[cual]) {
+      URL.revokeObjectURL(this.fondoPrevia[cual]!);
+      this.fondoPrevia[cual] = null;
+    }
+  }
+
+  /** Las que se eligieron antes de que la página existiera, ya con su id. */
+  private async subirLosPendientes(id: number): Promise<void> {
+    // La de PC primero: la de celular no se puede subir sin ella
+    for (const cual of ['pc', 'movil'] as const) {
+      const archivo = this.fondoPendiente[cual];
+      if (!archivo) { continue; }
+      try {
+        await firstValueFrom(this._cuerpoService.subirFondoCuerpo(id, cual, archivo));
+      } catch (e: any) {
+        // LA PÁGINA YA SE CREÓ: no se deshace nada, se dice qué falta. Volver
+        // a abrirla y subir el fondo es un clic; perder la página, no.
+        this._toastr.warning(
+          'La página se creó, pero su ' + (cual === 'pc' ? 'fondo' : 'fondo de celular')
+          + ' no se pudo subir: ' + (e?.error?.message ?? 'error al subirlo')
+          + '. Vuelve a abrirla para ponerlo.',
+          'Falta el fondo', { timeOut: 25000, closeButton: true });
+      }
+    }
+  }
+
   ngOnInit(): void {
     const c = this.cuerpo;
 
@@ -249,6 +421,10 @@ export class SaveCuerpoComponent implements OnInit {
       descripcion:  [c?.descripcion ?? '', [Validators.maxLength(4000)]],
       // El fondo de ESTA página; vacío, blanco
       fondo:        [c?.fondo ?? ''],
+      // Si las secciones dejan ver la imagen de fondo en vez de taparla con
+      // su propio color. Las IMÁGENES no están en el formulario: van por su
+      // propia puerta, o guardar la página las borraría.
+      fondo_transparente: [c?.fondo_transparente ?? false],
       // UNA PÁGINA NUEVA DE UNA CATEGORÍA O DE UNA MARCA NACE CON SUS
       // PRODUCTOS: es a lo que va. Una suelta no, que ahí el catálogo es el
       // entero y eso se pide a propósito
@@ -257,6 +433,9 @@ export class SaveCuerpoComponent implements OnInit {
       seccion_productos_id: [null],
       activo:       [c?.activo ?? true],
     });
+
+    // Los fondos que ya tiene, con la dirección que armó el servidor
+    this.fondoUrl = { pc: c?.fondo_imagen_url ?? null, movil: c?.fondo_imagen_movil_url ?? null };
 
     // Modificando, la dirección ya está puesta: no se toca sola
     this.rutaAMano = !this.esNuevo;
@@ -392,6 +571,9 @@ export class SaveCuerpoComponent implements OnInit {
       descripcion:  (v.descripcion ?? '').trim() || null,
       // Vacío es blanco: el que no elige nada no cambia nada
       fondo:        (v.fondo ?? '').trim() || null,
+      // Si las secciones dejan ver la imagen. Sin imagen no decide nada, y la
+      // base la apaga sola; se manda lo que diga la palanca y no se adivina
+      fondo_transparente: v.fondo_transparente === true,
       // En una página suelta el catálogo es el ENTERO, que es lo que es
       // /shop: por eso se manda lo que diga la casilla y no un false fijo,
       // que apagaba el catálogo de /shop con sólo abrir y guardar
@@ -409,8 +591,17 @@ export class SaveCuerpoComponent implements OnInit {
         : this._cuerpoService.editCuerpo(this.cuerpo!.id, payload));
 
       this._toastr.success(res?.message ?? 'Guardado', 'Listo');
+
+      // LOS FONDOS QUE ESPERABAN A QUE LA PÁGINA EXISTIERA. Van después de
+      // crearla y antes de cerrar: así la pantalla de atrás recibe la página
+      // ya con su fondo y no tiene que volver a pedirla.
+      const creado = res?.data;
+      if (this.esNuevo && creado?.id) {
+        await this.subirLosPendientes(creado.id);
+      }
+
       // Vuelve el cuerpo entero: la pantalla lo pinta tal cual
-      this.activeModal.close(res?.data ?? true);
+      this.activeModal.close(creado ?? true);
 
     } catch (e: any) {
       this._toastr.error(e?.error?.message ?? 'No se pudo guardar', 'Error',

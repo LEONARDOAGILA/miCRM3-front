@@ -409,6 +409,24 @@
   object-fit: contain;
 }
 
+/* LA MUESTRA DEL FONDO NO VA A CUADROS Y NO VA CON `contain`.
+   Los cuadros son para el logo, que es un PNG transparente; aquí detrás va EL
+   COLOR DE LA FILA, que es justo lo que se verá por los bordes y a través de
+   la imagen. Y se recorta como lo hará la tienda (`cover`): con `contain` se
+   vería entera y en la tienda no, que es el error que se viene a evitar. */
+.enc-logo__foto--fondo {
+  padding: 0;
+  background-image: none;
+}
+
+.enc-logo__foto--fondo img {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  object-fit: cover;
+}
+
 .enc-logo__hueco {
   display: flex;
   flex-direction: column;

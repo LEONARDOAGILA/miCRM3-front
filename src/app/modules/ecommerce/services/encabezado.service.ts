@@ -109,6 +109,24 @@ export class EncabezadoService {
     return this._http.delete(this.URL_SERVICIOS + 'logo' + query);
   }
 
+  /**
+   * La imagen de fondo de la FILA DEL LOGO.
+   *
+   * Por su propia puerta y por lo mismo que el logo: `editEncabezado`
+   * reescribe el `config` entero. Sin imagen, esa fila se pinta con su color.
+   */
+  subirFondoImagen(archivo: File, id?: number | null): Observable<any> {
+    const datos = new FormData();
+    datos.append('imagen', archivo);
+    if (id) { datos.append('encabezado_id', String(id)); }
+    return this._http.post(this.URL_SERVICIOS + 'fondoImagen', datos);
+  }
+
+  quitarFondoImagen(id?: number | null): Observable<any> {
+    const query = id ? '?encabezado_id=' + id : '';
+    return this._http.delete(this.URL_SERVICIOS + 'fondoImagen' + query);
+  }
+
   // ================================================================
   // EL MENÚ
   // ================================================================

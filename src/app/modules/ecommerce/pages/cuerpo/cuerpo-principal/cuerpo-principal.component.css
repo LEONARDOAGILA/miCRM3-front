@@ -1615,6 +1615,15 @@
   font-size: .72rem;
 }
 
+/* Cuántas piezas lleva dentro la sección. */
+.pestanas__cuenta {
+  padding: 0 .35rem;
+  border-radius: .6rem;
+  background: var(--bs-tertiary-bg, rgba(0, 0, 0, .08));
+  font-size: .68rem;
+  font-weight: 700;
+}
+
 .pestanas__boton:hover {
   color: var(--bs-body-color, #212529);
   background-color: var(--bs-tertiary-bg, #f8f9fa);
@@ -1849,4 +1858,629 @@
 
 .mando__ir:hover {
   text-decoration: underline;
+}
+
+/* ============================================================================
+   EL REPARTO EN TRES ZONAS (30/11/2026)
+   ----------------------------------------------------------------------------
+   Antes eran tres columnas de listas: cuerpos | secciones | campos. Ahora son
+   el ARBOL (las paginas, con las secciones de la abierta colgando de ella), la
+   VISTA PREVIA en grande, y el panel ESTILOS, que se cierra del todo para que
+   la previa se lleve el sitio. Es el reparto de las paginas de la oficina.
+   ============================================================================ */
+
+/* ---------- Zona 1: el arbol ----------
+   Mismas medidas que la columna de cuerpos que sustituye: la lista es la misma
+   y lo que cambia es que ahora las secciones cuelgan de su pagina. */
+.arbol-lateral {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  border-right: 1px solid var(--bs-border-color, #dee2e6);
+  background-color: var(--bs-component-bg, #fff);
+}
+
+.arbol-lateral.is-plegado {
+  padding: 0;
+  overflow: hidden;
+}
+
+/* La flecha de desplegar, delante de todo: es lo que dice que la fila se abre */
+.cuerpo__flecha {
+  flex: 0 0 auto;
+  margin-top: .15rem;
+  font-size: .7rem;
+  color: var(--bs-secondary-color, #6c757d);
+}
+
+/* ---------- Las secciones, colgando de su pagina ----------
+   Con sangria y una linea a la izquierda: es lo que hace que se lean como
+   «de esta pagina» y no como otra lista cualquiera. */
+.arbol-secciones {
+  margin: -.1rem 0 .5rem 1.1rem;
+  padding-left: .55rem;
+  border-left: 2px solid rgba(var(--bs-app-theme-rgb, 0, 172, 172), .35);
+}
+
+.arbol-secciones__lista {
+  display: flex;
+  flex-direction: column;
+}
+
+.arbol-secciones__pie {
+  padding: .15rem 0 .25rem;
+}
+
+/* La fila de una seccion. Lo mismo que la `.seccion` de antes, pero mas
+   compacta: ahora vive dentro del arbol y no en una columna para ella sola. */
+.seccion-fila {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  margin-bottom: .3rem;
+  padding: .35rem .45rem;
+  border: 1px solid var(--bs-border-color, #dee2e6);
+  border-radius: .375rem;
+  background-color: var(--bs-component-bg, #fff);
+  cursor: pointer;
+  user-select: none;
+}
+
+.seccion-fila:hover {
+  background-color: rgba(var(--bs-body-color-rgb, 33, 37, 41), .035);
+}
+
+/* La elegida lleva una barra del color del tema a la izquierda: es lo que
+   distingue «esta es la que estoy viendo» de «aqui esta el mouse» */
+.seccion-fila.is-elegida {
+  border-color: var(--bs-app-theme, #00acac);
+  box-shadow: inset .1875rem 0 0 0 var(--bs-app-theme, #00acac),
+              0 0 0 2px rgba(var(--bs-app-theme-rgb, 0, 172, 172), .12);
+  background-color: rgba(var(--bs-app-theme-rgb, 0, 172, 172), .06);
+}
+
+/* Apagada: se ve que esta, pero que no sale */
+.seccion-fila.is-apagada .seccion-nombre,
+.seccion-fila.is-apagada .seccion-de-fabrica {
+  opacity: .55;
+}
+
+/* El numero de orden. Se enseña porque el orden es lo que decide donde cae la
+   seccion en la pagina, y arrastrando sin numero no se sabe en cual se esta. */
+.seccion-numero {
+  flex: 0 0 1.15rem;
+  text-align: right;
+  font-size: .65rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--bs-secondary-color, #6c757d);
+}
+
+/* Dentro del arbol el icono grande no cabe: 1,5 rem en vez de 2 */
+.seccion-fila .seccion-icono {
+  flex: 0 0 1.5rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  font-size: .75rem;
+}
+
+/* ---------- Zona 2: la vista previa ---------- */
+.zona-previa {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background-color: var(--bs-tertiary-bg, #f8f9fa);
+}
+
+/* DOS BLOQUES FIJOS: los datos se recortan y los botones no se mueven nunca.
+   Que aparezca «Cambios sin guardar» no puede correr el boton de guardar. */
+.barra-seccion {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  padding: .5rem .75rem;
+  border-bottom: 1px solid var(--bs-border-color, #dee2e6);
+  background-color: var(--bs-component-bg, #fff);
+}
+
+.barra-seccion__datos {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  min-width: 0;
+}
+
+.barra-seccion__textos {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.barra-seccion__textos b,
+.barra-seccion__textos .seccion-que-es {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin: 0;
+}
+
+/* Los avisos ocupan su hueco aunque esten vacios (visibility, no display) */
+.barra-seccion__avisos {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: .3rem;
+}
+
+.barra-seccion__botones {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: .35rem;
+}
+
+.lienzo-vista {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: .75rem;
+}
+
+/* EN CELULAR la previa se estrecha a lo que mide un movil de verdad: dibujar
+   seis circulos en 390 px seria mentir, y la tienda ahi enseña menos por fila
+   (de eso se encarga `cuantasEnLaPrevia`). */
+.previa--celular .previa__papel {
+  max-width: 24.375rem;
+  margin: 0 auto;
+}
+
+/* ---------- Zona 3: el panel de estilos ---------- */
+.panel-estilos {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border-left: 1px solid var(--bs-border-color, #dee2e6);
+  background-color: var(--bs-component-bg, #fff);
+}
+
+.panel-estilos__cuerpo {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: .75rem;
+}
+
+/* La tira de volver a abrirlo, con el panel cerrado */
+.estilos-tira-zona {
+  flex: 0 0 2.125rem;
+  border-left: 1px solid var(--bs-border-color, #dee2e6);
+  background-color: var(--bs-component-bg, #fff);
+}
+
+/* Los botones de una pagina, en DOS COLUMNAS y no en una tira vertical.
+   Con el de auditoria son cuatro, y apilados estiraban cada fila del arbol a
+   noventa pixeles: con ocho paginas, el arbol no cabia en la pantalla. */
+.cuerpo__botones {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  gap: .15rem;
+  align-content: start;
+}
+
+/* ============================================================================
+   EL ARBOL, AFINADO (30/11/2026)
+   ----------------------------------------------------------------------------
+   Leonardo paso el diseno de la oficina: filas de DOS LINEAS, palancas en vez
+   de casillas, la pagina abierta en una banda azul entera, y los botones
+   FLOTANDO sobre la fila en vez de dentro.
+
+   LO QUE SE GANA ES ALTO. Con los botones apilados a la derecha y tres chips
+   por seccion, una pagina ocupaba noventa pixeles y una seccion sesenta: en la
+   pantalla cabian cinco filas. Asi caben veinte, que es lo que hace falta para
+   ordenar una pagina arrastrando.
+   ============================================================================ */
+
+.arbol-cuenta {
+  display: inline-block;
+  min-width: 1.1rem;
+  padding: 0 .3rem;
+  border-radius: .75rem;
+  background-color: rgba(var(--bs-body-color-rgb, 33, 37, 41), .12);
+  font-size: 10px;
+  font-weight: 600;
+  text-align: center;
+  color: var(--bs-body-color, #212529);
+}
+
+.arbol-buscar {
+  padding: .4rem .6rem 0;
+}
+
+/* ---------- La fila de una pagina ---------- */
+.cuerpo {
+  position: relative;
+  display: block;          /* dos lineas, no una fila flex */
+  padding: .4rem .5rem;
+  margin-bottom: .25rem;
+  border: 1px solid transparent;
+  border-radius: .375rem;
+  background-color: transparent;
+  cursor: pointer;
+  transition: background-color .12s ease;
+}
+
+.cuerpo:hover {
+  background-color: rgba(var(--bs-body-color-rgb, 33, 37, 41), .05);
+}
+
+/* LA ABIERTA, EN BANDA AZUL ENTERA y no con una rayita al borde: es la unica
+   fila de la lista cuyas secciones estan desplegadas debajo, y tiene que
+   distinguirse de un vistazo desde el otro lado de la pantalla. */
+.cuerpo.is-elegido {
+  background-color: var(--bs-app-theme, #00acac);
+  border-color: var(--bs-app-theme, #00acac);
+  color: #fff;
+}
+
+.cuerpo.is-elegido .cuerpo__flecha,
+.cuerpo.is-elegido .cuerpo__icono,
+.cuerpo.is-elegido .cuerpo__detalle,
+.cuerpo.is-elegido .cuerpo__ruta,
+.cuerpo.is-elegido .cuerpo__ruta code,
+.cuerpo.is-elegido .cuerpo__ruta i {
+  color: rgba(255, 255, 255, .85);
+}
+
+.cuerpo.is-elegido .cuerpo__casa {
+  color: #fff;
+}
+
+/* Apagada: se ve que esta, pero que no sale */
+.cuerpo.is-apagado .cuerpo__nombre,
+.cuerpo.is-apagado .cuerpo__ruta {
+  opacity: .6;
+}
+
+.cuerpo__linea {
+  display: flex;
+  align-items: center;
+  gap: .35rem;
+  min-width: 0;
+}
+
+.cuerpo__flecha {
+  flex: 0 0 auto;
+  margin-top: 0;
+  font-size: .7rem;
+  color: var(--bs-secondary-color, #6c757d);
+}
+
+.cuerpo__palanca {
+  flex: 0 0 auto;
+  display: inline-flex;
+}
+
+/* La palanca, del tamano de la lista: la de Bootstrap a secas es mas alta que
+   la fila entera */
+.cuerpo__palanca .form-switch .form-check-input,
+.seccion-palanca .form-switch .form-check-input {
+  width: 1.75rem;
+  height: .95rem;
+  margin: 0;
+  cursor: pointer;
+}
+
+.cuerpo__palanca .form-switch,
+.seccion-palanca .form-switch {
+  min-height: 0;
+  padding-left: 0;
+  margin: 0;
+}
+
+/* La estrella de «es la de entrada»: amarilla cuando lo es, y un contorno
+   flojo cuando no, que es lo que dice que se puede pulsar */
+.cuerpo__estrella {
+  flex: 0 0 auto;
+  padding: 0 .1rem;
+  border: 0;
+  background: none;
+  font-size: .8rem;
+  line-height: 1;
+  cursor: pointer;
+  color: rgba(var(--bs-body-color-rgb, 33, 37, 41), .3);
+}
+
+.cuerpo__estrella:hover:not(:disabled) {
+  color: #f0a500;
+}
+
+.cuerpo__estrella.is-marcada {
+  color: #f0a500;
+  cursor: default;
+}
+
+.cuerpo.is-elegido .cuerpo__estrella {
+  color: rgba(255, 255, 255, .45);
+}
+
+.cuerpo.is-elegido .cuerpo__estrella.is-marcada {
+  color: #ffd43b;
+}
+
+.cuerpo__nombre {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: .8125rem;
+  font-weight: 600;
+}
+
+/* La chapa «Inicio» al lado del nombre */
+.cuerpo__marca {
+  display: inline-block;
+  margin-left: .25rem;
+  padding: 0 .35rem;
+  border-radius: .75rem;
+  background-color: rgba(255, 255, 255, .25);
+  font-size: 10px;
+  font-weight: 600;
+  vertical-align: middle;
+}
+
+.cuerpo:not(.is-elegido) .cuerpo__marca {
+  background-color: rgba(var(--bs-app-theme-rgb, 0, 172, 172), .15);
+  color: var(--bs-app-theme, #00acac);
+}
+
+/* «3/7»: cuantas se ven de las que tiene */
+.cuerpo__cuantas {
+  flex: 0 0 auto;
+  padding: 0 .35rem;
+  border-radius: .75rem;
+  background-color: rgba(var(--bs-body-color-rgb, 33, 37, 41), .1);
+  font-size: 10px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.cuerpo.is-elegido .cuerpo__cuantas {
+  background-color: #fff;
+  color: var(--bs-app-theme, #00acac);
+}
+
+/* La segunda linea: la direccion y a donde apunta */
+.cuerpo__ruta {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  /* Alineada con el nombre: la flecha, la palanca y la estrella de arriba */
+  padding-left: 3.6rem;
+  font-size: .68rem;
+  line-height: 1.3;
+  color: var(--bs-secondary-color, #6c757d);
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.cuerpo__ruta code {
+  color: inherit;
+}
+
+.cuerpo__detalle {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------- Los botones, FLOTANDO sobre la fila ----------
+   En su propia cajita blanca y pegados al borde de abajo a la derecha: asi no
+   ocupan alto en la lista y aparecen donde esta el mouse. Salen al pasar por
+   encima y en la que esta abierta, que es con la que se esta trabajando. */
+.cuerpo__acciones {
+  position: absolute;
+  right: .4rem;
+  bottom: -.35rem;
+  z-index: 2;
+  display: none;
+  gap: .15rem;
+  padding: .15rem;
+  border: 1px solid var(--bs-border-color, #dee2e6);
+  border-radius: .375rem;
+  background-color: var(--bs-component-bg, #fff);
+  box-shadow: 0 .125rem .35rem rgba(0, 0, 0, .15);
+  cursor: default;
+}
+
+.cuerpo:hover .cuerpo__acciones,
+.cuerpo:focus-within .cuerpo__acciones,
+.cuerpo.is-elegido .cuerpo__acciones {
+  display: flex;
+}
+
+.cuerpo__acciones .btn {
+  padding: .1rem .3rem;
+  font-size: 11px;
+  line-height: 1.2;
+}
+
+/* ---------- Las secciones: lista plana, no tarjetas ----------
+   Con una raya entre filas en vez de un borde alrededor de cada una: diez
+   secciones en diez cajitas son diez marcos que no dicen nada y comen el alto
+   que hace falta para verlas todas. */
+.seccion-fila {
+  margin-bottom: 0;
+  padding: .3rem .35rem;
+  border: 0;
+  border-bottom: 1px solid var(--bs-border-color, #dee2e6);
+  border-radius: 0;
+  background-color: transparent;
+  box-shadow: none;
+}
+
+.seccion-fila:last-of-type {
+  border-bottom: 0;
+}
+
+.seccion-fila:hover {
+  background-color: rgba(var(--bs-body-color-rgb, 33, 37, 41), .04);
+}
+
+.seccion-fila.is-elegida {
+  border-color: transparent;
+  border-bottom-color: var(--bs-border-color, #dee2e6);
+  border-radius: .25rem;
+  box-shadow: inset .1875rem 0 0 0 var(--bs-app-theme, #00acac);
+  background-color: rgba(var(--bs-app-theme-rgb, 0, 172, 172), .1);
+}
+
+.seccion-fila .seccion-textos {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.seccion-fila .seccion-nombre,
+.seccion-fila .seccion-de-fabrica {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.seccion-fila .seccion-nombre {
+  font-size: .78rem;
+}
+
+.seccion-fila .seccion-de-fabrica {
+  font-size: .68rem;
+  color: var(--bs-secondary-color, #6c757d);
+}
+
+/* Lo excepcional, a la derecha: sin aviso no hay nada que mirar */
+.seccion-aviso {
+  flex: 0 0 auto;
+  margin-left: auto;
+  font-size: .75rem;
+  color: var(--bs-secondary-color, #6c757d);
+}
+
+.seccion-aviso--mal {
+  color: #b54708;
+}
+
+/* ===========================================================================
+   EL EDITOR GENÉRICO DE LOS TIPOS DE LA ETAPA 5
+   ===========================================================================
+   Los ajustes van agrupados por la PIEZA a la que pintan. Con cuarenta colores
+   seguidos en una columna no se encuentra ninguno; la pieza es justo la
+   pregunta de quien busca («¿dónde cambio el botón?»).
+*/
+.grupo-pieza {
+  border: 1px solid var(--bs-border-color, rgba(0, 0, 0, .12));
+  border-radius: .5rem;
+  padding: .5rem .6rem .6rem;
+}
+
+.grupo-pieza + .grupo-pieza {
+  margin-top: .6rem;
+}
+
+/* EL RÓTULO ES EL BOTÓN DE PLEGAR: toda la barra, no sólo la flecha. Una
+   diana de doce píxeles al borde de la caja se falla, y es el gesto que más se
+   repite en un panel de cuarenta ajustes. */
+.grupo-pieza__rotulo {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  width: 100%;
+  margin-bottom: .4rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  font-size: .72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .03em;
+  color: var(--bs-secondary-color, #6c757d);
+}
+
+.grupo-pieza__rotulo:hover {
+  color: var(--bs-body-color, #212529);
+}
+
+.grupo-pieza__flecha {
+  font-size: .6rem;
+  opacity: .7;
+}
+
+/* Cuántos ajustes hay dentro: plegado, es lo que dice si vale la pena abrirlo. */
+.grupo-pieza__cuenta {
+  margin-left: auto;
+  padding: 0 .35rem;
+  border-radius: .6rem;
+  background: var(--bs-tertiary-bg, rgba(0, 0, 0, .06));
+  font-size: .68rem;
+  font-weight: 600;
+}
+
+/* Plegado no deja hueco debajo del rótulo. */
+.grupo-pieza.is-plegado {
+  padding-bottom: .1rem;
+}
+
+.grupo-pieza.is-plegado .grupo-pieza__rotulo {
+  margin-bottom: 0;
+}
+
+/* ===========================================================================
+   LA PREVIA DE VERDAD (los trece tipos del motor)
+   ===========================================================================
+   El dibujo se hace al ancho de la tienda y se achica. La caja de fuera lleva
+   el alto MEDIDO: un elemento con `scale` sigue ocupando su alto original en
+   el flujo, y sin esto debajo quedaría un hueco del tamaño de la sección sin
+   reducir. */
+.previa-motor {
+  overflow: hidden;
+  width: 100%;
+}
+
+.previa-motor__lienzo {
+  transform-origin: top left;
+}
+
+/* LA REJILLA DE LOS AJUSTES: tantas columnas como quepan de 10,5 rem.
+   Es lo que las clases de Bootstrap no pueden hacer aquí: `col-sm-6` mira la
+   VENTANA, y este panel mide lo mismo en una pantalla de 1800 que en una de
+   1280. */
+.grupo-pieza__rejilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
+  gap: .5rem;
+}
+
+/* Lo que se escribe largo ocupa la fila entera. */
+.grupo-pieza__rejilla > .es-ancho {
+  grid-column: 1 / -1;
+}
+
+/* `display:grid` le gana al `[hidden]` de fábrica. */
+.grupo-pieza [hidden] {
+  display: none !important;
+}
+
+.grupo-pieza__nota {
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
 }

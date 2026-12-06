@@ -1,0 +1,378 @@
+/*
+  LOS GIROS 360° DE LOS PRODUCTOS.
+
+  Dos columnas: la lista de productos con giro a la izquierda y sus 36 casillas
+  a la derecha. EL ALTO LO DA LA PANTALLA y cada columna se desplaza por dentro:
+  con 36 casillas y una lista larga, dejar crecer la página obligaría a subir y
+  bajar para comparar una foto con la de al lado.
+*/
+:host {
+  display: block;
+  height: 100%;
+}
+
+.giros {
+  display: grid;
+  grid-template-columns: 20rem minmax(0, 1fr);
+  gap: 1rem;
+  height: 100%;
+  min-height: 0;
+}
+
+@media (max-width: 991.98px) {
+  .giros {
+    grid-template-columns: 1fr;
+    height: auto;
+  }
+}
+
+/* ------------------------------------------------------------- la lista */
+
+.giros__lista,
+.giros__panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border: 1px solid var(--bs-border-color, rgba(0, 0, 0, .12));
+  border-radius: .5rem;
+  background-color: var(--bs-body-bg, #fff);
+}
+
+.giros__lista {
+  overflow-y: auto;
+  padding: .6rem;
+}
+
+.giros__panel {
+  padding: .8rem 1rem 1rem;
+  overflow-y: auto;
+}
+
+.giros__cabecera {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  margin-bottom: .5rem;
+}
+
+.giros__titulo {
+  flex: 1 1 auto;
+  margin: 0;
+  font-size: .95rem;
+  font-weight: 700;
+}
+
+.giros__cuenta {
+  padding: .1rem .5rem;
+  border-radius: 999px;
+  font-size: .72rem;
+  font-weight: 600;
+  background-color: var(--bs-secondary-bg, rgba(0, 0, 0, .06));
+  color: var(--bs-secondary-color, #6c757d);
+}
+
+.giros__buscador {
+  position: relative;
+  margin-bottom: .5rem;
+}
+
+.giros__buscador > i {
+  position: absolute;
+  left: .55rem;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: .75rem;
+  pointer-events: none;
+  color: var(--bs-secondary-color, #6c757d);
+}
+
+.giros__buscador .form-control {
+  padding-left: 1.8rem;
+}
+
+.giros__limpiar {
+  position: absolute;
+  right: .35rem;
+  top: 50%;
+  transform: translateY(-50%);
+  border: 0;
+  background: none;
+  font-size: .72rem;
+  cursor: pointer;
+  color: var(--bs-secondary-color, #6c757d);
+}
+
+.giros__nota {
+  margin: .4rem 0;
+  font-size: .78rem;
+  color: var(--bs-secondary-color, #6c757d);
+}
+
+/* Una fila de la lista: la foto de muestra, el nombre y cuántas lleva. */
+.giro-fila {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  width: 100%;
+  padding: .35rem;
+  margin-bottom: .2rem;
+  border: 0;
+  border-radius: .35rem;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  color: inherit;
+}
+
+.giro-fila:hover {
+  background-color: var(--bs-tertiary-bg, rgba(0, 0, 0, .04));
+}
+
+/* La abierta, en banda entera y no sólo con un borde: con un borde fino, en
+   una lista de veinte no se encuentra cuál está abierta. */
+.giro-fila.is-elegido {
+  background-color: var(--bs-primary, #0d6efd);
+  color: #fff;
+}
+
+.giro-fila__foto {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: .3rem;
+  overflow: hidden;
+  background-color: var(--bs-secondary-bg, #e9ecef);
+  color: var(--bs-secondary-color, #adb5bd);
+}
+
+.giro-fila__foto img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.giro-fila__datos {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.giro-fila__nombre {
+  font-size: .8rem;
+  font-weight: 600;
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.giro-fila__pie {
+  font-size: .7rem;
+  opacity: .8;
+}
+
+.giro-fila__ok    { color: inherit; font-weight: 600; }
+.giro-fila__falta { color: inherit; font-weight: 600; }
+
+/* En la fila sin seleccionar, el estado va con su color; en la azul hereda el
+   blanco, o no se leería. */
+.giro-fila:not(.is-elegido) .giro-fila__ok    { color: var(--bs-success, #198754); }
+.giro-fila:not(.is-elegido) .giro-fila__falta { color: var(--bs-warning-text-emphasis, #997404); }
+
+.giros__nuevo {
+  margin-top: .75rem;
+  padding-top: .6rem;
+  border-top: 1px solid var(--bs-border-color, rgba(0, 0, 0, .1));
+}
+
+.giros__nuevo-rotulo {
+  display: block;
+  margin-bottom: .3rem;
+  font-size: .68rem;
+  font-weight: 700;
+  letter-spacing: .04em;
+  color: var(--bs-secondary-color, #6c757d);
+}
+
+.giro-candidato {
+  display: block;
+  width: 100%;
+  padding: .3rem .4rem;
+  border: 0;
+  border-radius: .3rem;
+  background: none;
+  text-align: left;
+  font-size: .76rem;
+  cursor: pointer;
+  color: inherit;
+}
+
+.giro-candidato:hover {
+  background-color: var(--bs-tertiary-bg, rgba(0, 0, 0, .05));
+}
+
+/* -------------------------------------------------------------- el panel */
+
+.giros__vacio {
+  margin: auto;
+  max-width: 28rem;
+  padding: 2rem 1rem;
+  text-align: center;
+  font-size: .85rem;
+  color: var(--bs-secondary-color, #6c757d);
+}
+
+.giros__vacio > i {
+  display: block;
+  margin-bottom: .6rem;
+  font-size: 2.2rem;
+  opacity: .4;
+}
+
+.giros__panel-cabecera {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: .75rem;
+  flex-wrap: wrap;
+  margin-bottom: .6rem;
+}
+
+.giros__panel-botones {
+  display: flex;
+  align-items: center;
+  gap: .35rem;
+  flex-wrap: wrap;
+}
+
+.giros__estado {
+  padding: .15rem .55rem;
+  border-radius: 999px;
+  font-size: .72rem;
+  font-weight: 600;
+}
+
+.giros__estado--ok {
+  color: var(--bs-success-text-emphasis, #0a3622);
+  background-color: var(--bs-success-bg-subtle, #d1e7dd);
+}
+
+.giros__estado--falta {
+  color: var(--bs-warning-text-emphasis, #997404);
+  background-color: var(--bs-warning-bg-subtle, #fff3cd);
+}
+
+.giros__aviso {
+  margin: 0 0 .6rem;
+  padding: .4rem .6rem;
+  border-radius: .35rem;
+  font-size: .76rem;
+  color: var(--bs-info-text-emphasis, #055160);
+  background-color: var(--bs-info-bg-subtle, #cff4fc);
+}
+
+/* --------------------------------------------------------- las casillas */
+
+.casillas {
+  display: grid;
+  /* SEIS POR FILA en pantalla ancha: 36 fotos en seis filas de seis es una
+     rejilla que se abarca de un vistazo, y es como se piensa un giro (seis
+     vueltas de sesenta grados). */
+  grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+  gap: .5rem;
+}
+
+.casilla {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  border-radius: .35rem;
+  overflow: hidden;
+  background-color: var(--bs-secondary-bg, #e9ecef);
+}
+
+.casilla.is-vacia {
+  border: 1px dashed var(--bs-border-color, rgba(0, 0, 0, .2));
+  background-color: transparent;
+}
+
+.casilla img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.casilla__numero {
+  position: absolute;
+  top: .15rem;
+  left: .25rem;
+  font-size: .65rem;
+  font-weight: 700;
+  line-height: 1;
+  padding: .1rem .25rem;
+  border-radius: .2rem;
+  background-color: rgba(0, 0, 0, .55);
+  color: #fff;
+}
+
+.casilla.is-vacia .casilla__numero {
+  background-color: transparent;
+  color: var(--bs-secondary-color, #adb5bd);
+}
+
+.casilla__quitar {
+  position: absolute;
+  top: .15rem;
+  right: .15rem;
+  width: 1.2rem;
+  height: 1.2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: .2rem;
+  font-size: .62rem;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity .12s;
+  background-color: rgba(0, 0, 0, .6);
+  color: #fff;
+}
+
+/* La ✕ sale al pasar por encima: con 36 casillas, 36 cruces siempre visibles
+   son 36 cosas que se pueden pulsar por error. En táctil no hay «encima», así
+   que ahí se dejan puestas. */
+.casilla:hover .casilla__quitar,
+.casilla:focus-within .casilla__quitar {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .casilla__quitar { opacity: 1; }
+}
+
+.casilla__poner {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  font-size: .9rem;
+  cursor: pointer;
+  color: var(--bs-secondary-color, #adb5bd);
+}
+
+.casilla__poner:hover {
+  color: var(--bs-primary, #0d6efd);
+  background-color: rgba(var(--bs-primary-rgb, 13, 110, 253), .07);
+}
+
+.giros__pie {
+  margin: .8rem 0 0;
+  font-size: .72rem;
+  line-height: 1.4;
+  color: var(--bs-secondary-color, #6c757d);
+}

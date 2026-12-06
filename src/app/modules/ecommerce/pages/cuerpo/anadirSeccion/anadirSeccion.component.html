@@ -1,0 +1,146 @@
+<div class="modal-header bg-gray-800 text-white">
+  <h5 class="modal-title">
+    <i class="fa-solid fa-plus me-2"></i>Añadir una sección
+    @if (cuerpoNombre) { <span class="fw-normal">a «{{ cuerpoNombre }}»</span> }
+  </h5>
+  <button type="button" class="btn-close btn-close-white" aria-label="Cerrar"
+          (click)="cerrar()"></button>
+</div>
+
+<div class="modal-body">
+
+  <!-- EL CATÁLOGO LO MANDA LA BASE: un tipo nuevo de sección sale aquí sin
+       tocar esta pantalla. -->
+  <label class="seccion-rotulo">QUÉ CLASE DE SECCIÓN</label>
+
+  @if (!plantillas.length) {
+    <p class="text-muted mb-0 py-3">
+      <i class="fa-solid fa-circle-info me-1"></i>
+      El catálogo de tipos de sección está vacío.
+    </p>
+  } @else {
+    <!-- CADA TIPO ENSEÑA SU ESQUEMA Y NO UN ÍCONO: con veintiún tipos, un
+         ícono no distingue «Banner lateral + texto» de «Banner lateral +
+         carrusel», y ésa es justo la pregunta de quien está eligiendo. -->
+    <div class="tipos">
+      @for (p of plantillas; track p.id) {
+        <button type="button" class="tipo" [class.is-elegido]="elegida?.id === p.id"
+                [attr.aria-pressed]="elegida?.id === p.id"
+                [title]="p.descripcion || p.nombre" (click)="elegir(p)">
+          <span class="tipo__silueta">
+            <app-silueta-plantilla [codigo]="p.codigo"></app-silueta-plantilla>
+          </span>
+          <span class="tipo__nombre">{{ p.nombre }}</span>
+          @if (p.descripcion) { <span class="tipo__que">{{ p.descripcion }}</span> }
+          @if (p.fuente === 'grupo') {
+            <span class="tipo__marca">Con productos</span>
+          } @else if (p.fuente === 'producto360') {
+            <span class="tipo__marca">Con un producto 360°</span>
+          }
+        </button>
+      }
+    </div>
+  }
+
+  @if (elegida) {
+    <hr>
+
+    <!-- El nombre es el de ESTA LISTA, no el que lee el cliente: ése es el
+         rótulo y se escribe en el editor. Se dice aquí para que nadie lo
+         confunda al crearla. -->
+    <label class="seccion-rotulo" for="anadir-nombre">CÓMO SE LLAMA EN ESTA LISTA</label>
+    <input type="text" class="form-control form-control-sm" id="anadir-nombre"
+           maxlength="100" [(ngModel)]="nombre" [disabled]="trabajando"
+           placeholder="Ej.: Banner de navidad">
+    <p class="campo-hint">
+      <i class="fa-solid fa-circle-info"></i>
+      Es su nombre aquí dentro, para reconocerla entre las demás. Lo que lee el
+      cliente encima de la sección se escribe después, en «Texto».
+    </p>
+
+    @if (pideGrupo) {
+      <label class="seccion-rotulo" for="anadir-grupo">QUÉ GRUPO DE PRODUCTOS ENSEÑA</label>
+
+      @if (cargandoGrupos) {
+        <p class="text-muted mb-0"><i class="fa-solid fa-spinner fa-spin me-1"></i> Cargando…</p>
+      } @else if (!grupos.length) {
+        <p class="campo-hint campo-hint--aviso">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+          No queda ningún grupo por añadir a esta página: o ya están todos, o
+          todavía no hay ninguno creado en «Grupos de productos».
+        </p>
+      } @else {
+        <select class="form-select form-select-sm" id="anadir-grupo"
+                [(ngModel)]="grupoElegido" [disabled]="trabajando">
+          <option [ngValue]="null">Elija el grupo…</option>
+          @for (g of grupos; track g.id) {
+            <option [ngValue]="g.id">{{ rotuloGrupo(g) }}</option>
+          }
+        </select>
+        <p class="campo-hint">
+          <i class="fa-solid fa-circle-info"></i>
+          El mismo grupo puede salir en varias páginas, cada una con su rótulo y
+          sus colores, pero no dos veces en la misma: los que ya están en ésta no
+          salen en la lista.
+        </p>
+      }
+    }
+
+    @if (pideProducto360) {
+      <label class="seccion-rotulo" for="anadir-360">QUÉ PRODUCTO GIRA</label>
+
+      @if (cargando360) {
+        <p class="text-muted mb-0"><i class="fa-solid fa-spinner fa-spin me-1"></i> Cargando…</p>
+      } @else if (!productos360.length) {
+        <p class="campo-hint campo-hint--aviso">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+          No hay ningún producto con su giro completo. Las 36 fotos se suben en
+          «Giros 360° de productos»; aquí sólo salen los que ya las tienen todas,
+          porque a un giro con huecos se le ve el salto.
+        </p>
+      } @else {
+        <select class="form-select form-select-sm" id="anadir-360"
+                [(ngModel)]="producto360Elegido" [disabled]="trabajando">
+          <option [ngValue]="null">Elija el producto…</option>
+          @for (p of productos360; track p.producto_id) {
+            <option [ngValue]="p.producto_id">{{ p.codigo }} — {{ p.nombre }}</option>
+          }
+        </select>
+        <p class="campo-hint">
+          <i class="fa-solid fa-circle-info"></i>
+          Las fotos son del PRODUCTO, no de esta sección: el mismo giro se puede
+          enseñar en varias páginas sin volver a subirlas.
+        </p>
+      }
+    }
+
+    @if (loQueTrae) {
+      <p class="campo-hint">
+        <i class="fa-solid fa-circle-info"></i>
+        <span>{{ loQueTrae }}</span>
+      </p>
+    }
+
+    <p class="campo-hint">
+      <i class="fa-solid fa-lightbulb"></i>
+      <span>
+        <b>Nace apagada y al final de la página.</b> Está vacía, y la tienda se
+        salta las secciones vacías: enciéndela con su interruptor cuando tenga
+        qué enseñar.
+      </span>
+    </p>
+  }
+</div>
+
+<div class="modal-footer">
+  <button type="button" class="btn btn-secondary" [disabled]="trabajando" (click)="cerrar()">
+    <i class="fa fa-times"></i> Cancelar
+  </button>
+  <button type="button" class="btn btn-primary" [disabled]="!puedeAnadir" (click)="anadir()">
+    @if (trabajando) {
+      <i class="fa-solid fa-spinner fa-spin"></i> Añadiendo…
+    } @else {
+      <i class="fa fa-plus"></i> Añadir la sección
+    }
+  </button>
+</div>

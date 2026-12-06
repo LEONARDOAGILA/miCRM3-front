@@ -1,0 +1,245 @@
+<div class="lista-el">
+
+  <!-- ====================== LA CABECERA DE LA LISTA ====================== -->
+  <div class="lista-el__cabecera">
+    <div class="lista-el__titulo">
+      {{ contenido.etiqueta }}
+      <span class="lista-el__cuenta">
+        {{ cuantos }}@if (contenido.maximo !== null) { de {{ contenido.maximo }}}
+      </span>
+      @if (falta) {
+        <!-- NO ES UN ERROR, ES UN AVISO: la sección se puede dejar a medias
+             mientras está apagada; lo que no puede es encenderse así. -->
+        <span class="lista-el__falta" title="Mientras falten, la tienda se salta esta sección">
+          <i class="fa-solid fa-triangle-exclamation"></i> {{ falta }}
+        </span>
+      }
+    </div>
+
+    <!-- CON TREINTA FRASES, ABRIRLAS UNA A UNA NO ES MANERA. -->
+    @if (sePliega) {
+      <button type="button" class="btn btn-link btn-xs lista-el__todos"
+              (click)="alternarTodos()">
+        {{ todosAbiertos ? 'Cerrar todos' : 'Abrir todos' }}
+      </button>
+    }
+
+    @if (puedeCrear && !lleno) {
+      @if (conImagen) {
+        <label class="btn btn-xs btn-primary mb-0" [class.disabled]="anadiendo">
+          @if (anadiendo) {
+            <i class="fa-solid fa-spinner fa-spin"></i> Subiendo…
+          } @else {
+            <i class="fa fa-plus"></i> Añadir
+          }
+          <input type="file" class="d-none" accept="image/*"
+                 [disabled]="anadiendo" (change)="anadir($event)">
+        </label>
+      } @else {
+        <button type="button" class="btn btn-xs btn-primary"
+                [disabled]="anadiendo" (click)="anadir()">
+          @if (anadiendo) {
+            <i class="fa-solid fa-spinner fa-spin"></i> Añadiendo…
+          } @else {
+            <i class="fa fa-plus"></i> Añadir
+          }
+        </button>
+      }
+    } @else if (lleno) {
+      <span class="lista-el__tope">Ya no caben más</span>
+    }
+  </div>
+
+  <!-- LO QUE HAY QUE SABER ANTES DE SUBIR, no después de que falle: la medida,
+       el peso y cuántas caben. -->
+  @if (contenido.ayuda || medida || pesoMaximo) {
+    <p class="lista-el__ayuda">
+      @if (contenido.ayuda) { {{ contenido.ayuda }} }
+      @if (medida) {
+        <b>{{ medida }}</b>@if (pesoMaximo) {, hasta {{ pesoMaximo }}}.
+      } @else if (pesoMaximo) {
+        Hasta <b>{{ pesoMaximo }}</b> cada una.
+      }
+      <span class="text-muted">Caben {{ tope }}.</span>
+    </p>
+  }
+
+  <!-- ====================== LAS FILAS ====================== -->
+  @if (!cuantos) {
+    <p class="lista-el__vacia">
+      <i class="fa-solid fa-circle-info"></i>
+      Todavía no hay nada aquí.
+      @if (contenido.minimo > 0) {
+        Mientras falte, la tienda se salta esta sección.
+      }
+    </p>
+  } @else {
+    <div class="lista-el__filas">
+      @for (e of mios; track e.id) {
+        <div class="el-fila" [class.is-trabajando]="trabajando === e.id"
+             [class.is-plegada]="!abierto(e)">
+
+          <!-- ---------- LO QUE SE VE CON LA FILA CERRADA ----------
+               El número, la foto y el resumen de lo escrito: con eso se sabe
+               cuál es cada una sin abrirlas. -->
+          <div class="el-fila__cabecera">
+
+            @if (sePliega) {
+              <button type="button" class="el-fila__abrir" (click)="alternar(e)"
+                      [attr.aria-expanded]="abierto(e)"
+                      [attr.aria-label]="(abierto(e) ? 'Cerrar' : 'Abrir') + ' los datos del ' + ($index + 1)">
+                <i class="fa-solid fa-fw"
+                   [class.fa-chevron-down]="abierto(e)"
+                   [class.fa-chevron-right]="!abierto(e)"></i>{{ $index + 1 }}
+              </button>
+            } @else {
+              <span class="el-fila__numero">{{ $index + 1 }}</span>
+            }
+
+            <!-- ---------- La imagen ----------
+                 PLEGADA Y SIN ÍCONO NO SE PINTA EL HUECO: una cinta de frases
+                 enseñaría cinco cuadros grises vacíos, que no dicen nada y se
+                 llevan el sitio del texto. Al abrirla sale, que es cuando se
+                 va a poner. -->
+            @if (llevaFoto && (e.imagen_url || abierto(e))) {
+            <div class="el-fila__imagen">
+              @if (e.imagen_url) {
+                <img [src]="e.imagen_url" [alt]="contenido.etiqueta" loading="lazy">
+              } @else {
+                <span class="el-fila__sin">
+                  <i class="fa-regular fa-image"></i>
+                </span>
+              }
+
+              @if (puedeEditar) {
+                <label class="el-fila__cambiar"
+                       [title]="e.imagen_url ? 'Cambiar la imagen' : 'Poner una imagen'">
+                  <i class="fa-solid fa-camera"></i>
+                  <input type="file" class="d-none" accept="image/*"
+                         (change)="cambiarImagen(e, $event, 'pc')">
+                </label>
+              }
+
+              <!-- EN LAS LISTAS DE IMÁGENES NO SE PUEDE QUITAR —un elemento sin
+                   su imagen no es nada y para eso está borrarlo—, pero en una
+                   pieza la foto es opcional: quien puso un ícono por error
+                   tiene que poder dejar sólo la frase. -->
+              @if (puedeEditar && !conImagen && e.imagen_url) {
+                <button type="button" class="el-fila__quitar" title="Quitar el ícono"
+                        [disabled]="trabajando === e.id" (click)="quitarImagen(e, 'pc')">
+                  <i class="fa fa-times"></i>
+                </button>
+              }
+            </div>
+          }
+
+            <!-- ---------- El resumen ---------- -->
+            <div class="el-fila__resumen" [class.es-clicable]="sePliega"
+                 (click)="alternar(e)">
+              <!-- LA MUESTRA DE COLOR VA AQUÍ porque la frase se pinta en él:
+                   dos frases con el mismo texto y distinto color son dos filas
+                   iguales sin esto. -->
+              @if (colorDe(e); as color) {
+                <span class="el-fila__color" [style.background-color]="color"></span>
+              }
+              @if (resumen(e); as texto) {
+                <span class="el-fila__texto">{{ texto }}</span>
+              } @else if (!e.imagen_url) {
+                <span class="el-fila__texto es-vacio">Sin escribir</span>
+              }
+              @if (oculto(e)) {
+                <span class="el-fila__oculto" title="Está, pero la tienda no la enseña">Oculto</span>
+              }
+            </div>
+
+            <!-- ---------- Los botones ---------- -->
+            <div class="el-fila__botones">
+              @if (trabajando === e.id) {
+                <i class="fa-solid fa-spinner fa-spin el-fila__spinner"></i>
+              }
+              @if (puedeEditar) {
+                <button type="button" class="btn btn-xs btn-outline-secondary"
+                        title="Subir" [disabled]="$first || trabajando === e.id"
+                        (click)="mover(e, -1)">
+                  <i class="fa fa-arrow-up"></i>
+                </button>
+                <button type="button" class="btn btn-xs btn-outline-secondary"
+                        title="Bajar" [disabled]="$last || trabajando === e.id"
+                        (click)="mover(e, 1)">
+                  <i class="fa fa-arrow-down"></i>
+                </button>
+              }
+              @if (puedeEliminar) {
+                <button type="button" class="btn btn-xs btn-outline-danger"
+                        title="Borrar" [disabled]="trabajando === e.id"
+                        (click)="borrar(e)">
+                  <i class="fa fa-trash"></i>
+                </button>
+              }
+            </div>
+          </div>
+
+          <!-- ---------- Sus campos: sólo con la fila abierta ---------- -->
+          @if (abierto(e)) {
+          <div class="el-fila__campos">
+            @if (formulario(e); as f) {
+              <!-- TANTAS COLUMNAS COMO QUEPAN, medidas sobre la fila y no
+                   sobre la ventana: con `col-lg-4` eran tres por fila porque
+                   la PANTALLA es ancha, y aquí dentro eso son 90 px por
+                   ajuste —el rótulo «Color de la frase» partido en tres
+                   líneas y la paleta en dos columnas—. -->
+              <div [formGroup]="f" class="el-fila__rejilla">
+                @for (c of campos(); track c.id) {
+                  <div [class.es-ancho]="c.tipo === 'texto_formato'">
+                    <app-campo-plantilla
+                      [campo]="c"
+                      [control]="$any(f.controls[c.clave])"
+                      [prefijo]="'el' + e.id"
+                      [deshabilitado]="!puedeEditar || trabajando === e.id"
+                      (asentado)="guardar(e)">
+                    </app-campo-plantilla>
+                  </div>
+                }
+              </div>
+            }
+
+            <!-- LA DE CELULAR ES UN REEMPLAZO DE LA DE PC, no una imagen
+                 suelta: por eso sólo sale cuando ya hay una de PC. -->
+            @if (conImagen && contenido.acepta_movil && e.imagen) {
+              <div class="el-fila__movil">
+                <span class="el-fila__movil-rotulo">
+                  <i class="fa-solid fa-mobile-screen"></i> En celular
+                  @if (contenido.recomendado_movil_ancho && contenido.recomendado_movil_alto) {
+                    <span class="text-muted">
+                      ({{ contenido.recomendado_movil_ancho }} × {{ contenido.recomendado_movil_alto }} px)
+                    </span>
+                  }
+                </span>
+
+                @if (e.imagen_movil_url) {
+                  <img class="el-fila__movil-foto" [src]="e.imagen_movil_url" alt="" loading="lazy">
+                  @if (puedeEditar) {
+                    <button type="button" class="btn btn-xs btn-outline-secondary"
+                            (click)="quitarImagen(e, 'movil')">
+                      <i class="fa fa-times"></i> Quitar
+                    </button>
+                  }
+                } @else if (puedeEditar) {
+                  <label class="btn btn-xs btn-outline-secondary mb-0">
+                    <i class="fa fa-upload"></i> Poner una
+                    <input type="file" class="d-none" accept="image/*"
+                           (change)="cambiarImagen(e, $event, 'movil')">
+                  </label>
+                  <span class="text-muted el-fila__movil-nota">
+                    Si no se pone, en celular se ve la misma.
+                  </span>
+                }
+              </div>
+            }
+          </div>
+          }
+        </div>
+      }
+    </div>
+  }
+</div>

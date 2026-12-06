@@ -1,0 +1,63 @@
+/*
+  EL ESQUEMA DE UN TIPO DE SECCIÓN.
+
+  LOS COLORES SON VARIABLES Y NO HEXADECIMALES porque el CRM tiene tema claro y
+  tema oscuro: un gris claro escrito a mano se come el dibujo entero sobre
+  fondo oscuro. Se definen aquí con los valores del tema claro y se redefinen
+  para el oscuro justo debajo.
+
+  EL ACENTO SALE DEL TEMA (`--bs-primary`): es el mismo azul que usa el resto
+  del CRM, así que si algún día cambia, los veintiún dibujos cambian con él.
+*/
+:host {
+  display: block;
+  width: 100%;
+  height: 100%;
+
+  --sil-caja:   #ffffff;   /* el fondo de una tarjeta */
+  --sil-borde:  #dee2e6;   /* su contorno */
+  --sil-pieza:  #ced4da;   /* una imagen */
+  --sil-osc:    #495057;   /* una pieza oscura */
+  --sil-linea:  #adb5bd;   /* una línea de texto */
+  --sil-sobre:  #ffffff;   /* una línea SOBRE una pieza oscura */
+  --sil-acento: var(--bs-primary, #1a64a8);
+}
+
+/* En oscuro todo sube un paso: lo que era blanco pasa a ser un gris que se
+   distingue del fondo del modal, y la pieza oscura se aclara para no fundirse
+   con él. */
+:host-context(.dark-theme),
+:host-context([data-bs-theme='dark']) {
+  --sil-caja:   #343a40;
+  --sil-borde:  #495057;
+  --sil-pieza:  #6c757d;
+  --sil-osc:    #212529;
+  --sil-linea:  #868e96;
+  --sil-sobre:  #e9ecef;
+}
+
+svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.caja  { fill: var(--sil-caja); stroke: var(--sil-borde); stroke-width: 1; }
+.pieza { fill: var(--sil-pieza); }
+.osc   { fill: var(--sil-osc); }
+.ace   { fill: var(--sil-acento); }
+.lin   { fill: var(--sil-linea); }
+.sobre { fill: var(--sil-sobre); opacity: .85; }
+
+/* Los círculos de las flechas y los cuadros del contador: fondo de caja con
+   contorno, para que se vean sobre cualquiera de las dos piezas. */
+.boton { fill: var(--sil-caja); stroke: var(--sil-linea); stroke-width: 1; }
+
+/* La órbita del 360: a trazos, para que se lea como un movimiento y no como
+   una sombra. */
+.orbe {
+  fill: none;
+  stroke: var(--sil-acento);
+  stroke-width: 2;
+  stroke-dasharray: 4 3;
+}

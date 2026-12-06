@@ -338,6 +338,15 @@ export interface EncabezadoModel {
   logo?: string | null;
   /** Y su dirección, que la arma el servidor: es la que se enseña. */
   logo_url?: string | null;
+  /**
+   * LA IMAGEN DE FONDO DE LA FILA DEL LOGO (la del buscador y el carrito).
+   *
+   * En su columna y por su puerta, por lo mismo que el logo. null = esa fila
+   * se pinta sólo con su color (`config.encabezado_fondo`), que es como ha
+   * ido siempre; el color se queda debajo de la imagen cuando la hay.
+   */
+  fondo_imagen?: string | null;
+  fondo_imagen_url?: string | null;
   updated_at?: string;
   updated_by?: string | null;
 }

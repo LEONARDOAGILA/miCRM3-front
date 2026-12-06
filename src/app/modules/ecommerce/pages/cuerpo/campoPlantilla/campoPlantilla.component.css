@@ -1,0 +1,115 @@
+/*
+  UN AJUSTE DE UNA SECCIÓN.
+
+  LA CAJA ARRANCA SIEMPRE A LA MISMA ALTURA aunque la etiqueta de al lado
+  ocupe dos líneas: en una rejilla de dos o tres columnas, con las cajas
+  desalineadas no se lee ninguna fila.
+*/
+:host {
+  display: block;
+}
+
+.campo-pla {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.campo-pla__cabecera {
+  display: flex;
+  align-items: center;
+  gap: .35rem;
+  min-height: 1.35rem;
+  margin-bottom: .2rem;
+}
+
+.campo-pla__etiqueta {
+  flex: 1 1 auto;
+  margin: 0;
+  font-size: .72rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-transform: uppercase;
+  letter-spacing: .02em;
+  color: var(--bs-secondary-color, #6c757d);
+}
+
+/* EL QUE ESTÁ TOCADO SE MARCA, porque lo que NO se toca sigue al catálogo y
+   cambiar el catálogo lo mueve. Es la diferencia que más se olvida. */
+.campo-pla.is-cambiado .campo-pla__etiqueta {
+  color: var(--bs-body-color, #212529);
+}
+
+.campo-pla.is-cambiado .campo-pla__etiqueta::after {
+  content: '';
+  display: inline-block;
+  width: .35rem;
+  height: .35rem;
+  margin-left: .3rem;
+  border-radius: 50%;
+  vertical-align: middle;
+  background-color: var(--bs-primary, #0d6efd);
+}
+
+.campo-pla__deshacer {
+  flex: 0 0 auto;
+  padding: 0 .15rem;
+  border: 0;
+  background: none;
+  font-size: .72rem;
+  line-height: 1;
+  cursor: pointer;
+  color: var(--bs-secondary-color, #6c757d);
+}
+
+.campo-pla__deshacer:hover {
+  color: var(--bs-primary, #0d6efd);
+}
+
+.campo-pla__caja {
+  flex: 1 1 auto;
+}
+
+.campo-pla__pie {
+  display: block;
+  font-size: .68rem;
+  line-height: 1.3;
+  color: var(--bs-secondary-color, #6c757d);
+}
+
+.campo-pla__pie--contador {
+  text-align: right;
+}
+
+.campo-pla__ayuda {
+  display: block;
+  margin-top: .15rem;
+  font-size: .68rem;
+  line-height: 1.3;
+  color: var(--bs-secondary-color, #6c757d);
+}
+
+/* La palanca con su «Sí»/«No» al lado: es el estándar de la casa para un
+   interruptor con etiqueta escrita. */
+.campo-pla__palanca {
+  padding-top: .15rem;
+  min-height: 1.9rem;
+}
+
+.campo-pla__palanca .form-check-input {
+  width: 2.25rem;
+  height: 1.15rem;
+  margin-top: .05rem;
+  cursor: pointer;
+}
+
+.campo-pla__palanca .form-check-label {
+  font-size: .8rem;
+  cursor: pointer;
+}
+
+/* El desplegable de la letra enseña cada opción con la suya; la caja cerrada
+   se queda con la del CRM para que el nombre se lea siempre igual. */
+.campo-pla__letra option {
+  font-size: .95rem;
+}

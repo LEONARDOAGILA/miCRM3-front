@@ -32,11 +32,43 @@ export interface CuerpoModel {
    * se elige una sola vez en «Encabezado» y vale para todas.
    */
   fondo: string | null;
+  /**
+   * EL FONDO EN IMAGEN: una para PC y otra para celular.
+   *
+   * Viaja el NOMBRE del fichero y, al lado, la dirección que arma el back
+   * (la clave terminada en «_url»): lo que se vuelve a guardar es el nombre,
+   * así que no se sustituye uno por el otro.
+   *
+   * La de celular es un REEMPLAZO de la de PC: sin la de PC no va sola, y
+   * quitar la de PC se la lleva.
+   */
+  fondo_imagen: string | null;
+  fondo_imagen_url: string | null;
+  fondo_imagen_movil: string | null;
+  fondo_imagen_movil_url: string | null;
+
+  /**
+   * Si las secciones dejan ver la imagen en vez de taparla con su color.
+   *
+   * HACE FALTA PARA QUE LA IMAGEN SE VEA: las piezas de la tienda traen su
+   * propio fondo y entre todas la taparían. Sin imagen no decide nada y la
+   * base la apaga sola.
+   */
+  fondo_transparente: boolean;
+
   /** Debajo de las secciones, la rejilla de su categoría o su marca. */
   catalogo: boolean;
   activo: boolean;
   /** Cuántas secciones tiene, para decirlo en la tarjeta. */
   secciones: number;
+  /**
+   * Y cuántas de ellas se ven, para enseñar «3/7».
+   *
+   * CON UN SOLO NÚMERO NO SE DISTINGUE una página llena de una llena de
+   * apagadas, que es justo lo que pasaba cuando las páginas nacían con seis
+   * secciones de fábrica.
+   */
+  visibles: number;
   estado: 'principal' | 'visible' | 'oculto' | 'papelera';
   deleted_at: string | null;
   deleted_by: string | null;

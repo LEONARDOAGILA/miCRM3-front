@@ -1,0 +1,768 @@
+/* ===========================================================================
+   COPIA DEL ESTILO DE LA TIENDA (seccion-motor.component.scss), portada por
+   scratchpad/portar-previa.js. Si cambia allá, hay que volver a pasarlo.
+   =========================================================================== */
+
+:host {
+  /* LAS MEDIDAS SE MIDEN CONTRA EL LIENZO, NO CONTRA LA VENTANA, y por eso
+     las de más abajo son `@container` y no `@media` como en la tienda. El
+     dibujo se hace a 1200 px (390 en celular) dentro de una ventana de CRM
+     que mide 1800: con `@media`, la previa de celular enseñaría la
+     disposición de computadora encogida, que es lo contrario de lo que se
+     viene a mirar. */
+  container-type: inline-size;
+
+  /* Los colores y las letras de fábrica de la tienda. La sección que no elija
+     color se ve con éstos, que es lo que se verá publicada. */
+  --ae-rojo: #DF1122;
+  --ae-rojo-claro: #FDECEE;
+  --ae-negro: #1D1D1F;
+  --ae-texto: #374151;
+  --ae-gris-borde: #ECECEC;
+  --ae-blanco: #FFFFFF;
+  --ae-fuente-titulos: 'Poppins', sans-serif;
+  --ae-fuente-texto: 'Inter', sans-serif;
+  --ae-fuente-deportiva: 'Saira Condensed', sans-serif;
+  --ae-fuente-serif: 'Playfair Display', serif;
+  --ae-fuente-impacto: 'Bebas Neue', sans-serif;
+  --ae-fuente-manuscrita: 'Caveat', cursive;
+  --ae-fuente-elegante: 'Cormorant Garamond', serif;
+  --ae-fuente-gruesa: 'Archivo Black', sans-serif;
+
+  display: block;
+  /* La previa no hereda la letra del CRM: lo que se mira es cómo queda en la
+     tienda. */
+  font-family: var(--ae-fuente-texto);
+  color: var(--ae-texto);
+}
+
+/*
+  LOS TRECE TIPOS DEL MOTOR DE PLANTILLAS.
+
+  TODO LO QUE SE PUEDE ELEGIR EN EL CRM VA EN UN [style.…] DESDE LA PLANTILLA,
+  no aquí: aquí está la colocación y las medidas que nadie elige. Si un color
+  apareciera escrito en este fichero, el campo del CRM que lo configura no
+  haría nada y nadie sabría por qué.
+
+  LO QUE EL CRM DEJA VACÍO lo pone la variable del tema, que es lo que hace que
+  cambiar los colores de la tienda mueva también estas secciones.
+*/
+
+:host {
+  display: block;
+}
+
+.ae-motor {
+  position: relative;
+}
+
+/* ------------------------------------------------------------------ cabecera */
+
+.ae-motor__cabecera {
+  margin-bottom: 1rem;
+}
+
+.ae-motor__cabecera--centro {
+  text-align: center;
+}
+
+.ae-motor__titulo {
+  margin: 0;
+  font-family: var(--ae-fuente-titulos);
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--ae-texto);
+}
+
+.ae-motor__titulo--grande {
+  text-transform: uppercase;
+  letter-spacing: .01em;
+}
+
+/* El «brillo» de la cuenta regresiva: una sombra difusa del propio color del
+   texto. Sobre una foto es lo que lo despega del fondo. */
+.ae-motor__titulo--brillo {
+  text-shadow: 0 0 .6em currentColor, 0 2px 6px rgba(0, 0, 0, .45);
+}
+
+.ae-motor__subtitulo {
+  margin: .35rem 0 0;
+  line-height: 1.4;
+}
+
+.ae-motor__etiqueta {
+  display: inline-block;
+  margin-bottom: .6rem;
+  padding: .25rem .8rem;
+  border-radius: 999px;
+  font-size: .78rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  background-color: var(--ae-rojo);
+  color: #fff;
+}
+
+.ae-motor__boton {
+  display: inline-block;
+  margin-top: 1rem;
+  padding: .65rem 1.6rem;
+  border-radius: 999px;
+  font-weight: 700;
+  text-decoration: none;
+  background-color: var(--ae-rojo);
+  color: #fff;
+  transition: filter .15s;
+}
+
+.ae-motor__boton:hover {
+  filter: brightness(.92);
+}
+
+/* ------------------------------------------------- banner a todo el ancho */
+
+.ae-motor__ancho {
+  position: relative;
+}
+
+.ae-motor__ancho-foto,
+.ae-motor__ancho-foto img {
+  display: block;
+  width: 100%;
+}
+
+.ae-motor__ancho-foto img {
+  /* COVER Y UN ALTO MÍNIMO: la imagen es 1600 × 450 y en una pantalla ancha
+     se estiraría hasta deformarse. Lo importante va al centro, que es lo que
+     dice la ayuda del campo en el CRM. */
+  height: clamp(220px, 28vw, 460px);
+  object-fit: cover;
+}
+
+.ae-motor__ancho-texto {
+  position: absolute;
+  inset: 0 auto 0 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: min(46%, 34rem);
+  padding: 1.5rem 2rem;
+}
+
+.ae-motor__ancho--derecha .ae-motor__ancho-texto {
+  inset: 0 0 0 auto;
+}
+
+/* EN CELULAR EL TEXTO NO VA ENCIMA: en 360 px de ancho, un título de 48 px
+   sobre la foto tapa el producto y no se lee ninguno de los dos. Baja debajo,
+   con su propio fondo (que es para lo que está el campo «en celular»). */
+@container (max-width: 575.98px) {
+  .ae-motor__ancho-texto {
+    position: static;
+    width: 100%;
+    padding: 1.1rem 1rem 1.3rem;
+    background-color: var(--ae-motor-celular-fondo, transparent);
+  }
+}
+
+/* ------------------------------------------------------- banner + texto */
+
+.ae-motor__lado {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 1.5rem;
+  align-items: center;
+}
+
+.ae-motor__lado--derecha {
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+}
+
+.ae-motor__lado--derecha .ae-motor__lado-foto {
+  order: 2;
+}
+
+.ae-motor__lado-foto {
+  display: block;
+  overflow: hidden;
+}
+
+.ae-motor__lado-foto img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ae-motor__lado-texto {
+  line-height: 1.6;
+  white-space: pre-line;
+}
+
+@container (max-width: 767.98px) {
+  .ae-motor__lado,
+  .ae-motor__lado--derecha {
+    grid-template-columns: 1fr;
+  }
+
+  .ae-motor__lado--derecha .ae-motor__lado-foto {
+    order: 0;
+  }
+}
+
+/* ------------------------------------------------------ franja de llamado */
+
+.ae-motor__franja {
+  position: relative;
+  overflow: hidden;
+  /* NO PINTA NADA: el color de esta sección lo lleva el contenedor de fuera,
+     porque su campo es el `fondo` del bloque de caja, como en las demás. Con
+     un color de respaldo aquí, el elegido en el CRM quedaría tapado. */
+}
+
+.ae-motor__franja-fondo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: .35;
+}
+
+.ae-motor__franja-caja {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding-block: 2rem;
+}
+
+.ae-motor__franja--centro .ae-motor__franja-caja {
+  flex-direction: column;
+  text-align: center;
+}
+
+.ae-motor__franja .ae-motor__boton {
+  margin-top: 0;
+  flex: 0 0 auto;
+}
+
+@container (max-width: 575.98px) {
+  .ae-motor__franja-caja {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+}
+
+/* ------------------------------------------------------------- el carril */
+
+/*
+  UN CARRIL QUE SE ARRASTRA, no un carrusel con flechas.
+
+  Las flechas se comen sitio a los lados justo en la pantalla donde menos
+  sobra, y el dedo ya sabe arrastrar. En escritorio la barra se ve al pasar el
+  ratón, así que tampoco hay que adivinar que se mueve.
+*/
+.ae-motor__carril {
+  display: flex;
+  gap: 1rem;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  padding-bottom: .5rem;
+  -webkit-overflow-scrolling: touch;
+}
+
+.ae-motor__carril > * {
+  scroll-snap-align: start;
+  flex: 0 0 auto;
+}
+
+/* --------------------------------------------------------- tarjetas-imagen */
+
+.ae-motor__vitrina {
+  display: block;
+  width: clamp(8.5rem, 22vw, 11rem);
+  overflow: hidden;
+}
+
+.ae-motor__vitrina img {
+  display: block;
+  width: 100%;
+  /* 600 × 750: la proporción la fija el CSS para que una imagen subida con
+     otra medida no descoloque la fila entera. */
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  transition: transform .25s;
+}
+
+.ae-motor__vitrina:hover img {
+  transform: scale(1.04);
+}
+
+/* --------------------------------------------------------------- las cintas */
+
+.ae-motor__cinta {
+  overflow: hidden;
+  background-color: var(--ae-rojo);
+}
+
+.ae-motor__cinta-tira {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  animation: ae-motor-cinta linear infinite;
+}
+
+/* SE MUEVE MEDIA TIRA Y NO LA TIRA ENTERA: las piezas van duplicadas, así que
+   al llegar al -50 % la segunda copia está exactamente donde empezó la
+   primera y el salto no se ve. */
+@keyframes ae-motor-cinta {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+.ae-motor__cinta--parable:hover .ae-motor__cinta-tira {
+  animation-play-state: paused;
+}
+
+/* QUIEN PIDIÓ NO VER ANIMACIONES NO LAS VE. Una tira que no para de moverse
+   marea a quien tiene sensibilidad al movimiento, y es de las pocas cosas de
+   la tienda que se mueven solas todo el rato. */
+@media (prefers-reduced-motion: reduce) {
+  .ae-motor__cinta-tira {
+    animation: none;
+    /* Y entonces se puede arrastrar, para poder ver el resto. */
+    overflow-x: auto;
+    width: 100%;
+  }
+}
+
+.ae-motor__cinta-pieza {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.ae-motor__cinta-icono {
+  display: block;
+  width: auto;
+}
+
+.ae-motor__cinta-logo {
+  display: flex;
+  align-items: center;
+}
+
+.ae-motor__cinta-logo img {
+  display: block;
+  width: auto;
+  object-fit: contain;
+}
+
+/* ---------------------------------------------------------- cuenta regresiva */
+
+.ae-motor__contador {
+  position: relative;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+
+.ae-motor__contador-fondo,
+.ae-motor__contador-fondo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.ae-motor__contador-fondo img {
+  object-fit: cover;
+}
+
+.ae-motor__contador-velo {
+  position: absolute;
+  inset: 0;
+  background-color: #000;
+}
+
+.ae-motor__contador-caja {
+  position: relative;
+  padding-block: 2.5rem;
+  text-align: center;
+}
+
+.ae-motor__reloj {
+  margin-top: 1.5rem;
+}
+
+.ae-motor__reloj-rotulo {
+  display: block;
+  margin-bottom: .5rem;
+  font-size: .85rem;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+.ae-motor__reloj-cuadros {
+  display: flex;
+  justify-content: center;
+  gap: .6rem;
+}
+
+.ae-motor__reloj-cuadro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 4rem;
+  padding: .5rem .4rem;
+  border-radius: .6rem;
+  background-color: var(--ae-rojo);
+  color: #fff;
+}
+
+.ae-motor__reloj-cuadro b {
+  font-size: 1.9rem;
+  line-height: 1;
+  /* TABULAR: sin esto, el «1» es más estrecho que el «8» y los cuadros bailan
+     de ancho cada segundo. */
+  font-variant-numeric: tabular-nums;
+}
+
+.ae-motor__reloj-cuadro small {
+  margin-top: .15rem;
+  font-size: .62rem;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  opacity: .85;
+}
+
+/* En línea, para la cabecera de las ofertas flash */
+.ae-motor__reloj--linea {
+  margin-top: 0;
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+}
+
+.ae-motor__reloj--linea .ae-motor__reloj-rotulo {
+  margin-bottom: 0;
+}
+
+.ae-motor__reloj--linea .ae-motor__reloj-cuadro {
+  min-width: 3.1rem;
+  padding: .35rem .3rem;
+}
+
+.ae-motor__reloj--linea .ae-motor__reloj-cuadro b {
+  font-size: 1.25rem;
+}
+
+@container (max-width: 575.98px) {
+  .ae-motor__reloj--linea {
+    flex-wrap: wrap;
+  }
+}
+
+/* ------------------------------------------------------------ producto 360 */
+
+.ae-motor__giro {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 2rem;
+  align-items: center;
+}
+
+.ae-motor__giro--derecha .ae-motor__giro-visor {
+  order: 2;
+}
+
+.ae-motor__giro-visor {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  /* `grab` y `touch-action: none`: sin lo segundo, arrastrar en el teléfono
+     desplaza la página en vez de girar el producto. */
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.ae-motor__giro-visor:active {
+  cursor: grabbing;
+}
+
+/* LAS 36 ESTÁN PINTADAS Y 35 ESCONDIDAS: así el navegador las tiene ya
+   descargadas y la primera vuelta no parpadea. Se esconden con `visibility` y
+   no con `display`, para que no haya que recalcular la caja en cada paso. */
+.ae-motor__giro-visor img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.ae-motor__giro-visor img.is-visible {
+  visibility: visible;
+}
+
+.ae-motor__giro-pista {
+  position: absolute;
+  left: 50%;
+  bottom: .25rem;
+  transform: translateX(-50%);
+  padding: .25rem .7rem;
+  border-radius: 999px;
+  font-size: .72rem;
+  white-space: nowrap;
+  background-color: rgba(0, 0, 0, .55);
+  color: #fff;
+  pointer-events: none;
+}
+
+.ae-motor__giro-nombre {
+  margin: 0 0 .5rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.ae-motor__giro-precio {
+  margin: 0 0 1rem;
+}
+
+.ae-motor__giro-precio small {
+  display: block;
+  font-size: .7rem;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  opacity: .7;
+}
+
+.ae-motor__giro-logo {
+  display: block;
+  max-width: 10rem;
+  height: auto;
+}
+
+@container (max-width: 767.98px) {
+  .ae-motor__giro,
+  .ae-motor__giro--derecha {
+    grid-template-columns: 1fr;
+  }
+
+  .ae-motor__giro--derecha .ae-motor__giro-visor {
+    order: 0;
+  }
+}
+
+/* -------------------------------------------------- tarjetas horizontales */
+
+.ae-motor__horizontal {
+  display: flex;
+  gap: .75rem;
+  width: clamp(16rem, 70vw, 21rem);
+  padding: .6rem;
+  border-style: solid;
+  border-color: var(--ae-gris-borde);
+  background-color: var(--ae-blanco);
+  text-decoration: none;
+  color: inherit;
+}
+
+.ae-motor__horizontal-foto {
+  flex: 0 0 auto;
+  width: 6rem;
+  height: 7rem;
+  object-fit: contain;
+}
+
+.ae-motor__horizontal-datos {
+  display: flex;
+  flex-direction: column;
+  gap: .15rem;
+  min-width: 0;
+}
+
+.ae-motor__horizontal-datos b {
+  /* DOS LÍNEAS Y PUNTOS SUSPENSIVOS: los nombres de producto de este catálogo
+     pasan de los cien caracteres y sin esto cada tarjeta mide distinto. */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.25;
+}
+
+.ae-motor__horizontal-precio {
+  margin-top: .2rem;
+  font-weight: 700;
+  color: var(--ae-rojo);
+}
+
+.ae-motor__horizontal-boton,
+.ae-motor__afiche-boton,
+.ae-motor__flash-boton {
+  display: inline-block;
+  margin-top: auto;
+  padding: .4rem .9rem;
+  font-size: .78rem;
+  font-weight: 700;
+  text-align: center;
+  background-color: var(--ae-rojo);
+  color: #fff;
+}
+
+/* ------------------------------------------------------------- los afiches */
+
+.ae-motor__afiches {
+  display: grid;
+  /* La cuenta por fila la elige el CRM; abajo de 900 px manda lo que quepa. */
+  grid-template-columns: repeat(var(--ae-afiches-fila, 4), minmax(0, 1fr));
+  gap: 1rem;
+}
+
+@container (max-width: 899.98px) {
+  .ae-motor__afiches {
+    grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  }
+}
+
+.ae-motor__afiche {
+  display: flex;
+  flex-direction: column;
+  gap: .4rem;
+  padding: .7rem;
+  border-style: solid;
+  border-color: var(--ae-gris-borde);
+  background-color: var(--ae-blanco);
+  text-decoration: none;
+  color: inherit;
+}
+
+.ae-motor__afiche-nombre {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.25;
+}
+
+.ae-motor__afiche-foto {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+
+.ae-motor__afiche-precio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: .5rem;
+  border-radius: .4rem;
+  background-color: var(--ae-negro);
+  color: var(--ae-blanco);
+}
+
+.ae-motor__afiche-precio small {
+  font-size: .62rem;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  opacity: .85;
+}
+
+.ae-motor__afiche-precio b {
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.ae-motor__afiche-precio s {
+  font-size: .78rem;
+  opacity: .8;
+}
+
+.ae-motor__logos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.ae-motor__logos img {
+  height: 2rem;
+  width: auto;
+  object-fit: contain;
+}
+
+/* ----------------------------------------------------------- ofertas flash */
+
+.ae-motor__flash {
+  padding: 1.25rem;
+  background-color: var(--ae-rojo-claro);
+}
+
+.ae-motor__flash-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+@container (max-width: 767.98px) {
+  .ae-motor__flash-cabecera {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+.ae-motor__flash-tarjeta {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: .2rem;
+  width: clamp(10rem, 44vw, 13rem);
+  padding: .7rem;
+  border-style: solid;
+  border-color: var(--ae-gris-borde);
+  background-color: var(--ae-blanco);
+  text-decoration: none;
+  color: inherit;
+}
+
+.ae-motor__flash-etiqueta {
+  position: absolute;
+  top: .5rem;
+  left: .5rem;
+  padding: .15rem .5rem;
+  border-radius: .25rem;
+  font-size: .65rem;
+  font-weight: 700;
+  background-color: var(--ae-rojo);
+  color: #fff;
+}
+
+.ae-motor__flash-foto {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+
+.ae-motor__flash-tarjeta b {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.25;
+}
+
+.ae-motor__flash-precio {
+  font-weight: 700;
+  color: var(--ae-rojo);
+}

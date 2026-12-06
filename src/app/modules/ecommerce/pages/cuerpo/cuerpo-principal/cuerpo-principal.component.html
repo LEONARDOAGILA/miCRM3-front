@@ -1,18 +1,25 @@
 <!-- ============================================================
-     LOS CUERPOS DE LA TIENDA
+     LAS PÁGINAS DE LA TIENDA Y SUS SECCIONES
 
-     Un cuerpo es una página hecha de secciones. Uno es el
-     PRINCIPAL y sale al abrir la tienda; los demás se llegan por
+     Una página —un «cuerpo»— es una pila de secciones. Una es la
+     PRINCIPAL y sale al abrir la tienda; las demás se llegan por
      su dirección, y si apuntan a una categoría o a una marca, el
      clic en ella lleva ahí en vez de al catálogo filtrado.
 
-     Tres columnas: los cuerpos, las secciones del elegido y los
-     campos de la sección elegida.
+     TRES ZONAS: el ÁRBOL (las páginas, y las secciones de la que
+     está abierta), la VISTA PREVIA en grande, y el panel
+     «Estilos», que se cierra para que la previa se lleve todo el
+     sitio.
+
+     DESDE EL 30/11/2026 UNA PÁGINA NUEVA NACE VACÍA y las
+     secciones se añaden una a una desde el catálogo de tipos. Y
+     esta pantalla ya no sabe qué ajustes tiene cada tipo: los
+     dibuja recorriendo su PLANTILLA.
      ============================================================ -->
 
 <ol class="breadcrumb lista-breadcrumb">
   <li class="breadcrumb-item"><a routerLink="/ecommerce/home">Ecommerce</a></li>
-  <li class="breadcrumb-item active">Cuerpos de la tienda</li>
+  <li class="breadcrumb-item active">Páginas de la tienda</li>
 </ol>
 
 <panel [title]="titulo"
@@ -28,59 +35,57 @@
   <div header class="panel-acciones">
     @if (elCuerpo) {
       <span class="inicio-cuenta">
-        {{ enLaPortada }} de {{ secciones.length }} se ven en
+        {{ elCuerpo.visibles }} de {{ elCuerpo.secciones }} se ven en
         <code>{{ urlDelCuerpo }}</code>
       </span>
     }
     <button type="button" class="btn btn-sm btn-outline-light"
-            title="Papelera de cuerpos" (click)="abrirPapelera()">
-      <i class="fa fa-trash-can"></i>
+            title="Papelera de secciones" (click)="abrirPapeleraSecciones()">
+      <i class="fa fa-trash-can"></i><span class="small ms-1">secciones</span>
+    </button>
+    <button type="button" class="btn btn-sm btn-outline-light"
+            title="Papelera de páginas" (click)="abrirPapelera()">
+      <i class="fa fa-trash-can"></i><span class="small ms-1">páginas</span>
     </button>
   </div>
 
-  @if (cargandoCuerpos) {
+  <!-- SÓLO MIENTRAS NO HAY NADA PINTADO. La lista de páginas se vuelve a pedir
+       cada vez que cambia la cuenta de secciones de una —al guardar, al añadir,
+       al borrar—, y atar este spinner a eso hacía desaparecer el árbol, la
+       previa y el panel cada vez que se pulsaba «Guardar cambios». -->
+  @if (arrancando) {
     <div class="text-center py-5 text-muted">
       <i class="fa-solid fa-spinner fa-spin fa-2x"></i>
-      <p class="mt-2 mb-0">Cargando los cuerpos de la tienda…</p>
+      <p class="mt-2 mb-0">Cargando las páginas de la tienda…</p>
     </div>
 
   } @else {
 
-    <!-- ============================================================
-         TRES COLUMNAS, como el catálogo de productos y las características
-         pero con una más delante: los cuerpos, las secciones del cuerpo
-         elegido y los campos de la sección elegida.
-
-         ANTES ERA UN ACORDEÓN: cada sección desplegaba sus campos debajo, y
-         con quince campos abiertos en medio de la lista no se veía dónde
-         acababa una sección y empezaba la otra.
-         ============================================================ -->
     <!-- SIN h-100: esa clase de Bootstrap lleva !important y le ganaba al
-         alto que mide el componente, que es el que hace que las columnas
+         alto que mide el componente, que es el que hace que las zonas
          lleguen hasta abajo aunque estén plegadas -->
-    <div class="file-manager inicio"
-         [class.is-redimensionando]="redimensionando"
-         [style.--bs-file-manager-sidebar-width]="(lateralPlegado ? 34 : anchoLateral) + 'px'"
-         [style.--bs-file-manager-mobile-sidebar-margin]="(-(lateralPlegado ? 34 : anchoLateral)) + 'px'">
-
-      <!-- .file-manager es flex en COLUMNA (el tema); la fila de verdad es
-           .file-manager-container -->
+    <div class="file-manager inicio" [class.is-redimensionando]="redimensionando">
       <div class="file-manager-container">
 
-      <!-- ---------- PRIMERA: LOS CUERPOS ---------- -->
-      <div class="cuerpos-lateral" [class.is-plegado]="cuerposPlegado"
-           [style.flex]="'0 0 ' + (cuerposPlegado ? 34 : anchoCuerpos) + 'px'">
+      <!-- ============================================================
+           ZONA 1 · EL ÁRBOL: LAS PÁGINAS Y SUS SECCIONES
 
-        <!-- PLEGADA: la columna entera se vuelve una tira vertical, como el
-             árbol del catálogo de productos. La tira ES el botón de volver a
-             abrirla —no un botón suelto dentro de 34 px, que no cabe— y lleva
-             su chapa con cuántos cuerpos hay, para que plegada no parezca
-             que no hay nada. -->
-        @if (cuerposPlegado) {
-          <button type="button" class="inicio-tira" (click)="alternarCuerpos()"
-                  title="Ver los cuerpos">
+           UN SOLO ÁRBOL y no dos columnas: una sección no se entiende sin
+           su página —el mismo grupo de productos sale en varias, cada una
+           con su rótulo—, y en listas separadas había que mirar a dos
+           sitios para saber qué se estaba tocando.
+           ============================================================ -->
+      <div class="arbol-lateral" [class.is-plegado]="arbolPlegado"
+           [style.flex]="'0 0 ' + (arbolPlegado ? 34 : anchoArbol) + 'px'">
+
+        <!-- PLEGADA: la zona entera se vuelve una tira vertical que ES el
+             botón de volver a abrirla —no un botón suelto dentro de 34 px,
+             que no cabe— con su chapa de cuántas páginas hay. -->
+        @if (arbolPlegado) {
+          <button type="button" class="inicio-tira" (click)="alternarArbol()"
+                  title="Ver las páginas">
             <i class="fa fa-angles-right inicio-tira__flecha"></i>
-            <span class="inicio-tira__texto">Cuerpos</span>
+            <span class="inicio-tira__texto">Páginas</span>
             @if (cuerpos.length) {
               <span class="inicio-tira__chapa">{{ cuerpos.length }}</span>
             }
@@ -88,562 +93,500 @@
         } @else {
 
           <div class="inicio-lateral__cabecera">
-            <span class="inicio-lateral__titulo">Cuerpos</span>
+            <span class="inicio-lateral__titulo">
+              <i class="fa-solid fa-file-lines"></i> Páginas
+              <span class="arbol-cuenta">{{ cuerposQueSeVen.length }}</span>
+            </span>
 
             <div class="inicio-lateral__acciones">
+              <button type="button" class="btn btn-xs btn-white"
+                      title="Papelera de secciones" (click)="abrirPapeleraSecciones()">
+                <i class="fa fa-trash-can"></i>
+              </button>
               @if (puedeCrear) {
-                <button type="button" class="btn btn-xs btn-outline-theme"
-                        title="Una página nueva de secciones"
+                <button type="button" class="btn btn-xs btn-theme"
+                        title="Una página nueva, vacía"
                         [disabled]="trabajando" (click)="nuevoCuerpo()">
-                  <i class="fa fa-plus"></i> Cuerpo
+                  <i class="fa fa-plus"></i>
                 </button>
               }
               <button type="button" class="btn btn-xs btn-white"
-                      title="Plegar los cuerpos" (click)="alternarCuerpos()">
+                      title="Plegar el árbol" (click)="alternarArbol()">
                 <i class="fa fa-angles-left"></i>
               </button>
             </div>
           </div>
 
+          <!-- BUSCAR, aunque hoy sean ocho: en cuanto se arman las páginas de
+               cada campaña son veinte, y entonces bajar por la lista para
+               encontrar «navidad» es el paso que sobra. Se filtra aquí, sin
+               pedir nada: son ocho filas que ya están en memoria. -->
+          <div class="arbol-buscar">
+            <input type="search" class="form-control form-control-sm"
+                   id="arbol-busqueda" [(ngModel)]="busqueda" [ngModelOptions]="{ standalone: true }"
+                   placeholder="Buscar página o ruta..." autocomplete="off"
+                   aria-label="Buscar página">
+          </div>
+
           <div class="cuerpos-lista">
 
-            <p class="campo-hint inicio-lateral__ayuda">
-              <i class="fa-solid fa-circle-info"></i>
-              <span>
-                El que lleva <i class="fa-solid fa-house"></i> es el que sale al
-                abrir la tienda. Los demás viven en su dirección.
-              </span>
-            </p>
+            @for (c of cuerposQueSeVen; track trackCuerpo($index, c)) {
 
-            @for (c of cuerpos; track c.id) {
+              <!-- ---------- LA PÁGINA ----------
+                   DOS LÍNEAS Y NADA MÁS: el nombre con su interruptor arriba y
+                   la dirección debajo. Los botones NO ocupan sitio en la fila:
+                   salen flotando sobre ella al pasar el mouse o al abrirla, en
+                   su propia cajita. Con ellos dentro, cada página medía noventa
+                   píxeles y en la pantalla cabían cinco. -->
               <div class="cuerpo" [class.is-elegido]="cuerpoElegido === c.id"
                    [class.is-apagado]="!c.activo"
                    role="button" tabindex="0"
-                   [attr.aria-pressed]="cuerpoElegido === c.id"
-                   (click)="elegirCuerpo(c)" (keydown.enter)="elegirCuerpo(c)">
+                   [attr.aria-expanded]="cuerpoElegido === c.id"
+                   (click)="alternarCuerpo(c)" (keydown.enter)="alternarCuerpo(c)">
 
-                <!-- La palanca a la IZQUIERDA del texto, como en el catálogo -->
-                @if (!c.principal) {
-                  <label class="cuerpo__palanca form-check check-lista"
-                         [title]="c.activo ? 'Se ve en la tienda' : 'Apagado'"
-                         (click)="alternarActivoCuerpo(c, $event)">
-                    <input class="form-check-input" type="checkbox"
-                           [checked]="c.activo" [disabled]="!puedeEditar || trabajando">
-                  </label>
-                } @else {
-                  <span class="cuerpo__casa" title="Es la entrada de la tienda">
-                    <i class="fa-solid fa-house"></i>
-                  </span>
-                }
+                <div class="cuerpo__linea">
+                  <i class="fa-solid fa-fw cuerpo__flecha"
+                     [class.fa-chevron-down]="cuerpoElegido === c.id"
+                     [class.fa-chevron-right]="cuerpoElegido !== c.id" aria-hidden="true"></i>
 
-                <div class="cuerpo__textos">
+                  <!-- EL INTERRUPTOR, PALANCA Y NO CASILLA: es lo que más se
+                       toca de la lista, y una palanca dice «encendido /
+                       apagado» de un vistazo donde una casilla dice «marcado».
+                       La principal no se puede apagar: la tienda se quedaría
+                       sin entrada, así que ahí no hay palanca que ofrecer. -->
+                  @if (!c.principal) {
+                    <span class="cuerpo__palanca" (click)="$event.stopPropagation()">
+                      <label class="form-check form-switch palanca mb-0"
+                             [title]="c.activo ? 'Se ve en la tienda' : 'Apagada'">
+                        <input class="form-check-input" type="checkbox" role="switch"
+                               [checked]="c.activo" [disabled]="!puedeEditar || trabajando"
+                               (change)="alternarActivoCuerpo(c, $event)">
+                      </label>
+                    </span>
+                  } @else {
+                    <span class="cuerpo__casa" title="Es la entrada de la tienda: no se puede apagar">
+                      <i class="fa-solid fa-house"></i>
+                    </span>
+                  }
+
+                  <!-- LA ESTRELLA DICE CUÁL ES LA DE ENTRADA, y es el botón de
+                       hacerla: lo que marca y lo que se pulsa es lo mismo. -->
+                  <button type="button" class="cuerpo__estrella"
+                          [class.is-marcada]="c.principal"
+                          [disabled]="!puedeEditar || trabajando || c.principal"
+                          [title]="c.principal ? 'Es la página de entrada de la tienda'
+                                               : 'Hacerla la entrada de la tienda'"
+                          (click)="hacerPrincipal(c, $event)">
+                    <i class="fa-star" [class.fa-solid]="c.principal"
+                       [class.fa-regular]="!c.principal"></i>
+                  </button>
+
                   <span class="cuerpo__nombre">
-                    <!-- El principal ya lleva su casita a la izquierda: repetirla
-                         aquí serían dos casas en la misma tarjeta -->
                     @if (!c.principal) {
                       <i class="fa-solid cuerpo__icono" [ngClass]="iconoDe(c)"></i>
                     }
                     {{ c.nombre }}
-                  </span>
-                  <span class="cuerpo__detalle">{{ aDondeApunta(c) }}</span>
-                  <span class="cuerpo__pie">
-                    <code>{{ c.url }}</code>
-                    <!-- Con su icono y no «6 sec.»: abreviado se lee «segundos»,
-                         que es justo lo que hay en la sección de al lado -->
-                    <span class="cuerpo__cuantas"
-                          [title]="c.secciones + ' secciones'">
-                      <i class="fa-solid fa-layer-group"></i> {{ c.secciones }}
-                    </span>
-                    @if (c.catalogo) {
-                      <span class="chip chip-muted" title="Debajo de las secciones va el catálogo">
-                        <i class="fa-solid fa-table-cells"></i>
-                      </span>
+                    @if (c.principal) {
+                      <span class="cuerpo__marca">Inicio</span>
                     }
+                  </span>
+
+                  <!-- CUÁNTAS SE VEN DE LAS QUE TIENE: con un solo número no se
+                       distingue una página llena de una llena de apagadas -->
+                  <span class="cuerpo__cuantas"
+                        [title]="c.visibles + ' visible(s) de ' + c.secciones + ' sección(es)'">
+                    {{ cuantasSecciones(c) }}
                   </span>
                 </div>
 
-                <div class="cuerpo__botones">
-                  @if (puedeEditar && !c.principal) {
-                    <button type="button" class="btn btn-xs btn-ver"
-                            title="Hacerlo la entrada de la tienda"
-                            [disabled]="trabajando" (click)="hacerPrincipal(c, $event)">
-                      <i class="fa fa-house"></i>
-                    </button>
+                <div class="cuerpo__ruta">
+                  <code>{{ c.url }}</code>
+                  <span class="cuerpo__detalle">{{ aDondeApunta(c) }}</span>
+                  @if (c.catalogo) {
+                    <i class="fa-solid fa-table-cells"
+                       title="Debajo de las secciones va el catálogo"></i>
+                  }
+                  @if (c.fondo_imagen) {
+                    <i class="fa-solid fa-image" title="Tiene una imagen de fondo"></i>
+                  }
+                </div>
+
+                <!-- Flotando sobre la fila, no dentro: así no estiran la lista -->
+                <div class="cuerpo__acciones" (click)="$event.stopPropagation()">
+                  @if (c.fijo) {
+                    <span class="btn btn-xs btn-ver disabled"
+                          title="La tienda necesita esta página: no se puede borrar ni mudar">
+                      <i class="fa fa-lock"></i>
+                    </span>
                   }
                   @if (puedeEditar) {
                     <button type="button" class="btn btn-xs btn-editar"
-                            title="Su nombre, su dirección y a dónde apunta"
-                            [disabled]="trabajando" (click)="editarCuerpo(c); $event.stopPropagation()">
+                            title="Su nombre, su dirección, su fondo y a dónde apunta"
+                            [disabled]="trabajando" (click)="editarCuerpo(c, $event)">
                       <i class="fa fa-pen"></i>
                     </button>
                   }
-                  @if (puedeEliminar && !c.principal) {
+                  <button type="button" class="btn btn-xs btn-ver"
+                          title="Quién la tocó y qué cambió"
+                          (click)="auditarCuerpo(c, $event)">
+                    <i class="fa fa-clock-rotate-left"></i>
+                  </button>
+                  @if (puedeEliminar && !c.principal && !c.fijo) {
                     <button type="button" class="btn btn-xs btn-borrar"
-                            title="Enviarlo a la papelera con sus secciones"
+                            title="Enviarla a la papelera con sus secciones"
                             [disabled]="trabajando" (click)="borrarCuerpo(c, $event)">
                       <i class="fa fa-trash"></i>
                     </button>
                   }
                 </div>
               </div>
-            } @empty {
-              <p class="text-muted mb-0">No hay ningún cuerpo todavía.</p>
-            }
-          </div>
-        }
-      </div>
 
-      <!-- ---------- EL DIVISOR DE LOS CUERPOS ---------- -->
-      <div class="inicio-divisor"
-           [class.is-inerte]="cuerposPlegado"
-           role="separator"
-           aria-orientation="vertical"
-           title="Arrastra para cambiar el ancho de los cuerpos (doble clic: el de siempre)"
-           (pointerdown)="iniciarRedimension($event, 'cuerpos')"
-           (dblclick)="anchoPorDefecto('cuerpos')">
-      </div>
+              <!-- ---------- SUS SECCIONES ----------
+                   Sólo las de la página abierta. El orden se arrastra y se
+                   guarda al soltar: lo que se ve aquí es lo que ve el cliente. -->
+              @if (cuerpoElegido === c.id) {
+                <div class="arbol-secciones">
 
-      <!-- ---------- IZQUIERDA: LAS SECCIONES ---------- -->
-      <div class="file-manager-sidebar inicio-lateral" [class.is-plegado]="lateralPlegado">
+                  @if (cargando) {
+                    <div class="inicio-vacio">
+                      <i class="fa-solid fa-spinner fa-spin"></i>
+                      <p class="mb-0">Cargando las secciones…</p>
+                    </div>
 
-        <!-- PLEGADA: igual que la columna de los cuerpos, una tira vertical
-             que es su propio botón -->
-        @if (lateralPlegado) {
-          <button type="button" class="inicio-tira" (click)="alternarLateral()"
-                  title="Ver las secciones">
-            <i class="fa fa-angles-right inicio-tira__flecha"></i>
-            <span class="inicio-tira__texto">Secciones</span>
-            @if (secciones.length) {
-              <span class="inicio-tira__chapa">{{ secciones.length }}</span>
-            }
-          </button>
-        } @else {
+                  } @else {
+                    <div class="arbol-secciones__lista" cdkDropList
+                         [cdkDropListDisabled]="!puedeEditar || trabajando"
+                         (cdkDropListDropped)="soltar($event)">
 
-        <div class="inicio-lateral__cabecera">
-          <span class="inicio-lateral__titulo">Secciones</span>
+                      @for (s of secciones; track trackSeccion($index, s)) {
+                        <div class="seccion-fila" cdkDrag cdkDragLockAxis="y"
+                             [id]="'seccion-fila-' + s.id"
+                             [class.is-elegida]="elegida === s.id"
+                             [class.is-apagada]="!s.visible"
+                             role="button" tabindex="0"
+                             [attr.aria-pressed]="elegida === s.id"
+                             (click)="elegir(s.id)" (keydown.enter)="elegir(s.id)">
 
-          <div class="inicio-lateral__acciones">
-            <!-- Lo único que se crea desde esta pantalla -->
-            @if (puedeCrear && !creandoBanner) {
-              <button type="button" class="btn btn-xs btn-outline-theme"
-                      title="Añadir un banner" [disabled]="!!bannerOcupado"
-                      (click)="abrirNuevoBanner()">
-                <i class="fa fa-plus"></i> Banner
-              </button>
-            }
-            <!-- Y lo que se trae de «Grupos de productos»: la misma sección
-                 puede salir en varias páginas -->
-            @if (puedeCrear && !anadiendoSeccionProductos) {
-              <button type="button" class="btn btn-xs btn-outline-theme"
-                      title="Enseñar aquí una sección de productos de «Grupos de productos»"
-                      [disabled]="trabajando" (click)="abrirAnadirSeccionProductos()">
-                <i class="fa fa-plus"></i> Sección
-              </button>
-            }
-            <button type="button" class="btn btn-xs btn-white"
-                    title="Plegar la lista" (click)="alternarLateral()">
-              <i class="fa fa-angles-left"></i>
-            </button>
-          </div>
-        </div>
+                          <div class="seccion-fantasma" *cdkDragPlaceholder></div>
 
-        <div class="inicio-lateral__cuerpo">
+                          @if (puedeEditar) {
+                            <span class="seccion-asa" cdkDragHandle
+                                  title="Arrastra para cambiar el orden"
+                                  (click)="$event.stopPropagation()">
+                              <i class="fa-solid fa-grip-vertical"></i>
+                            </span>
+                          }
 
-          <p class="campo-hint inicio-lateral__ayuda">
-            <i class="fa-solid fa-circle-info"></i>
-            <span>
-              En el orden en que se ven en la tienda: arrástralas desde
-              <i class="fa-solid fa-grip-vertical"></i> para moverlas y pulsa
-              una para configurarla a la derecha.
-            </span>
-          </p>
+                          <span class="seccion-numero">{{ $index + 1 }}</span>
 
-          <!-- ---------- El filtro ----------
-               Cada botón lleva su número: así se sabe cuántas hay de cada clase sin
-               tener que pulsarlo, y un «Inactivas 0» dice que no hay ninguna
-               apagada mejor que una lista vacía. -->
-          <div class="inicio-filtro">
-            <div class="btn-group btn-group-sm" role="group" aria-label="Ver sólo activas o inactivas">
-              @for (f of filtros; track f.valor) {
-                <button type="button" class="btn"
-                        [class.btn-primary]="filtro === f.valor"
-                        [class.btn-white]="filtro !== f.valor"
-                        [attr.aria-pressed]="filtro === f.valor"
-                        (click)="filtro = f.valor">
-                  <i class="fa-solid me-1" [ngClass]="f.icono"></i>{{ f.texto }}
-                  <span class="inicio-filtro__cuantas">{{ cuantasDe(f.valor) }}</span>
-                </button>
-              }
-            </div>
+                          <!-- EL INTERRUPTOR, A LA IZQUIERDA DEL NOMBRE: es lo que
+                               más se toca y lo primero que se mira. Guarda solo, y
+                               funciona aunque a la sección le falte algo. -->
+                          <span class="seccion-palanca" (click)="$event.stopPropagation()">
+                            <label class="form-check form-switch palanca mb-0"
+                                   [title]="s.visible ? 'Se ve en la tienda' : 'Apagada'">
+                              <input class="form-check-input" type="checkbox" role="switch"
+                                     [id]="'seccion-' + s.id"
+                                     [checked]="s.visible"
+                                     [disabled]="!puedeEditar || trabajando"
+                                     (change)="alternarVisible(s, $event)">
+                            </label>
+                          </span>
 
-            <!-- Se mueve igual con filtro, pero conviene decir contra qué se mueve:
-                 lo que no se ve no se toca -->
-            @if (filtrando) {
-              <span class="inicio-filtro__aviso">
-                <i class="fa-solid fa-circle-info"></i>
-                Al mover con el filtro puesto, la sección se coloca entre las que
-                ves; las que no salen se quedan donde están.
-              </span>
-            }
+                          <!-- DOS LÍNEAS: cómo se llama y de qué está hecha. Lo
+                               demás —su estado, cuántas imágenes tiene— no va en
+                               chips: con diez secciones eran treinta pastillas de
+                               colores y no se leía ninguna. Lo que de verdad hay
+                               que ver sale a la derecha, y sólo cuando pasa algo. -->
+                          <span class="seccion-textos">
+                            <b class="seccion-nombre">{{ comoSeLlama(s) }}</b>
+                            <span class="seccion-de-fabrica">{{ s.plantilla }}</span>
+                          </span>
 
-            <!-- «Añadir banner» NO está aquí: se fue a la cabecera de la
-                 columna, con el botón de plegar. Es una acción de la lista
-                 entera, no del filtro, y ahí arriba se ve siempre -->
-          </div>
-
-          <!-- El renglón de crear: un campo y dos botones, sin modal. Lo único que
-               hace falta para nacer es el nombre; las imágenes se le meten después,
-               en su propia fila -->
-          @if (creandoBanner) {
-            <div class="inicio-nuevo">
-              <label class="inicio-nuevo__rotulo" for="nuevo-banner">CÓMO SE VA A LLAMAR</label>
-              <input id="nuevo-banner" type="text" class="form-control form-control-sm"
-                     placeholder="Ej.: Banner de Navidad" maxlength="100"
-                     [(ngModel)]="nombreNuevoBanner" [ngModelOptions]="{ standalone: true }"
-                     [disabled]="!!bannerOcupado"
-                     (keydown.enter)="crearBanner()" (keydown.escape)="cerrarNuevoBanner()">
-              <button type="button" class="btn btn-sm btn-primary"
-                      [disabled]="!nombreNuevoBanner.trim() || !!bannerOcupado"
-                      (click)="crearBanner()">
-                {{ bannerOcupado === NACIENDO ? 'Creando…' : 'Crear' }}
-              </button>
-              <button type="button" class="btn btn-sm btn-white"
-                      [disabled]="!!bannerOcupado" (click)="cerrarNuevoBanner()">
-                Cancelar
-              </button>
-              <span class="inicio-nuevo__pie">
-                Nace apagado y vacío: enciéndelo cuando le metas imágenes.
-              </span>
-            </div>
-          }
-
-          <!-- Traer una sección de productos de «Grupos de productos»: la misma puede
-               salir en varias páginas, cada una con su rótulo y sus colores -->
-          @if (anadiendoSeccionProductos) {
-            <div class="inicio-nuevo">
-              <label class="inicio-nuevo__rotulo" for="nueva-seccion-productos">CUÁL SE ENSEÑA AQUÍ</label>
-              @if (cargandoSeccionesProductos) {
-                <span class="text-muted">
-                  <i class="fa-solid fa-spinner fa-spin me-1"></i> Cargando…
-                </span>
-              } @else if (seccionesProductos.length === 0) {
-                <span class="inicio-nuevo__pie">
-                  Esta página ya enseña todos las secciones de productos que hay. Se crean en
-                  «Grupos de productos».
-                </span>
-              } @else {
-                <select id="nueva-seccion-productos" class="form-select form-select-sm"
-                        [(ngModel)]="seccionProductosElegida" [ngModelOptions]="{ standalone: true }"
-                        [disabled]="trabajando">
-                  <option [ngValue]="null">Elige un grupo de productos…</option>
-                  @for (e of seccionesProductos; track e.id) {
-                    <option [ngValue]="e.id">{{ rotuloSeccionProductos(e) }}</option>
-                  }
-                </select>
-                <button type="button" class="btn btn-sm btn-primary"
-                        [disabled]="!seccionProductosElegida || trabajando"
-                        (click)="anadirSeccionProductos()">
-                  Añadir
-                </button>
-              }
-              <button type="button" class="btn btn-sm btn-white"
-                      [disabled]="trabajando" (click)="cerrarAnadirSeccionProductos()">
-                Cancelar
-              </button>
-              <span class="inicio-nuevo__pie">
-                Se pone al final y encendida. Sus productos se siguen eligiendo en
-                «Grupos de productos», y son los mismos en todas las páginas donde salga.
-              </span>
-            </div>
-          }
-
-          <!-- `cdkDropListData` es la lista DE VERDAD, que es la que se
-               reordena; las posiciones que da el arrastre son las de la lista
-               que se ve y las traduce `soltar()` -->
-          <div class="inicio-lista" cdkDropList cdkDropListLockAxis="y" [cdkDropListData]="secciones"
-               [cdkDropListDisabled]="!puedeEditar || trabajando"
-               (cdkDropListDropped)="soltar($event)">
-
-            @for (s of seccionesVisibles; track s.id) {
-              <div class="seccion" [class.is-elegida]="elegida === s.id"
-                   [id]="'seccion-caja-' + s.id" cdkDrag
-                   role="button" tabindex="0"
-                   [attr.aria-pressed]="elegida === s.id"
-                   (click)="elegir(s.id)" (keydown.enter)="elegir(s.id)">
-
-                <div class="seccion-fantasma" *cdkDragPlaceholder></div>
-
-                @if (puedeEditar) {
-                  <span class="seccion-asa" cdkDragHandle title="Arrastra para cambiar el orden"
-                        (click)="$event.stopPropagation()">
-                    <i class="fa-solid fa-grip-vertical"></i>
-                  </span>
-                }
-
-                <!-- EL INTERRUPTOR, A LA IZQUIERDA DEL NOMBRE: es lo que más se
-                     toca de la lista y lo primero que se mira. Guarda solo y no
-                     cambia de sección.
-                     Dice «activa», no «en la portada»: lo segundo lo decide
-                     además la vigencia, y eso lo cuenta la etiqueta de abajo -->
-                <span class="seccion-palanca" (click)="$event.stopPropagation()">
-                  <label class="form-check check-lista mb-0"
-                         [title]="s.activo ? 'Activa' : 'Inactiva'">
-                    <input class="form-check-input" type="checkbox"
-                           [id]="'seccion-' + s.id"
-                           [checked]="s.activo"
-                           [disabled]="!puedeEditar || trabajando"
-                           (change)="alternarActivo(s, $event)">
-                  </label>
-                </span>
-
-                <span class="seccion-icono" [class.seccion-icono--apagado]="s.estado !== 'visible'">
-                  <i class="fa-solid" [ngClass]="vista(s).icono"></i>
-                </span>
-
-                <span class="seccion-textos">
-                  <!-- El nombre que lee el cliente en cuanto se pone uno; debajo,
-                       el de siempre, para seguir reconociendo la sección -->
-                  <b class="seccion-nombre">{{ comoSeLlama(s) }}</b>
-                  @if (renombrada(s)) {
-                    <span class="seccion-de-fabrica">
-                      <i class="fa-solid fa-tag"></i> {{ s.nombre }} en el CRM
-                    </span>
-                  }
-                  <span class="seccion-etiquetas">
-                    <span class="chip" [ngClass]="estados[s.estado].clase">
-                      <i class="fa-solid" [ngClass]="estados[s.estado].icono"></i>
-                      {{ estados[s.estado].texto }}
-                    </span>
-
-                    <span class="chip" [class.chip-muted]="s.fuente.tipo !== 'pendiente'"
-                          [class.chip-warn]="s.fuente.tipo === 'pendiente'">
-                      @switch (s.fuente.tipo) {
-                        @case ('galeria')    { <i class="fa-solid fa-images"></i> }
-                        @case ('promocion')  { <i class="fa-solid fa-tags"></i> }
-                        @case ('destacadas') { <i class="fa-solid fa-star"></i> }
-                        @case ('marcas')     { <i class="fa-solid fa-award"></i> }
-                        @case ('productos')  { <i class="fa-solid fa-basket-shopping"></i> }
-                        @case ('catalogo')   { <i class="fa-solid fa-store"></i> }
-                        @default             { <i class="fa-solid fa-hammer"></i> }
+                          <!-- LO EXCEPCIONAL, Y NADA MÁS. Una sección encendida,
+                               en fecha y con contenido no enseña ningún icono:
+                               que no haya nada que mirar ES la información. -->
+                          @if (sinContenido(s)) {
+                            <i class="seccion-aviso seccion-aviso--mal fa-solid fa-triangle-exclamation"
+                               title="No sale: está encendida pero vacía, y la tienda se salta las vacías"></i>
+                          } @else if (estadoDe(s) === 'programada') {
+                            <i class="seccion-aviso fa-solid fa-clock"
+                               title="Programada: todavía no le toca salir"></i>
+                          } @else if (estadoDe(s) === 'terminada') {
+                            <i class="seccion-aviso fa-solid fa-hourglass-end"
+                               title="Terminada: ya pasó su fecha"></i>
+                          }
+                        </div>
+                      } @empty {
+                        <!-- UNA PÁGINA NUEVA NACE VACÍA, y eso hay que decirlo: si
+                             no, parece que no se creó bien. -->
+                        <div class="inicio-vacio">
+                          <i class="fa-solid fa-layer-group"></i>
+                          <p class="mb-0">
+                            Esta página está vacía. Añádele secciones una a una.
+                          </p>
+                        </div>
                       }
-                      {{ resumen(s) }}
-                    </span>
+                    </div>
 
-                    <!-- Encendida y sin nada que enseñar: la tienda se la salta -->
-                    @if (sinContenido(s)) {
-                      <span class="chip chip-warn">
-                        <i class="fa-solid fa-triangle-exclamation"></i> No sale: está vacía
-                      </span>
+                    @if (puedeCrear) {
+                      <div class="arbol-secciones__pie">
+                        <button type="button" class="btn btn-sm btn-outline-theme w-100"
+                                [disabled]="trabajando" (click)="anadirSeccion()">
+                          <i class="fa fa-plus"></i> Añadir sección
+                        </button>
+                      </div>
                     }
-                  </span>
-                </span>
-
-                <!-- QUITAR LA SECCIÓN DE ESTA PÁGINA, en la misma lista donde
-                     se añadió con «Sección»: es donde se busca.
-
-                     Sólo las secciones de productos: las de fábrica se apagan con su
-                     palanca y los banners se borran desde sus campos, porque
-                     eso sí se lleva sus imágenes por delante. Quitar un
-                     sección no borra nada, y por eso vive aquí. -->
-                @if (s.grupo_productos_id && puedeEliminar) {
-                  <span class="seccion-botones" (click)="$event.stopPropagation()">
-                    <button type="button" class="btn btn-xs btn-borrar"
-                            title="Quitar de esta página (la sección y sus productos siguen en «Grupos de productos»)"
-                            [disabled]="trabajando" (click)="quitarSeccionProductos(s)">
-                      <i class="fa fa-xmark"></i>
-                    </button>
-                  </span>
-                }
-              </div>
-            } @empty {
-              <!-- Al cambiar de cuerpo la lista se vacía hasta que llega la
-                   suya: enseñar la del cuerpo anterior sería invitar a tocar
-                   la sección de otra página -->
-              @if (cargando) {
-                <div class="inicio-vacio">
-                  <i class="fa-solid fa-spinner fa-spin"></i>
-                  <p class="mb-0">Cargando las secciones…</p>
-                </div>
-              } @else if (filtrando) {
-                <!-- Con el filtro puesto y nada que enseñar. Se dice qué falta y se
-                     ofrece la salida, en vez de dejar un hueco en blanco -->
-                <div class="inicio-vacio">
-                  <i class="fa-solid" [ngClass]="filtro === 'activas' ? 'fa-circle-check' : 'fa-circle-minus'"></i>
-                  <p class="mb-2">
-                    {{ filtro === 'activas'
-                       ? 'No hay ninguna sección activa.'
-                       : 'No hay ninguna sección inactiva: están todas activas.' }}
-                  </p>
-                  <button type="button" class="btn btn-sm btn-white" (click)="filtro = 'todas'">
-                    Ver todas
-                  </button>
-                </div>
-              } @else {
-                <div class="inicio-vacio">
-                  <i class="fa-solid fa-circle-info"></i>
-                  <p class="mb-0">Este cuerpo no tiene secciones.</p>
+                  }
                 </div>
               }
+
+            } @empty {
+              <p class="text-muted mb-0">No hay ninguna página todavía.</p>
             }
           </div>
-        </div>
         }
       </div>
 
-      <!-- ---------- EL DIVISOR ---------- -->
+      <!-- ---------- EL DIVISOR DEL ÁRBOL ---------- -->
       <div class="inicio-divisor"
-           [class.is-inerte]="lateralPlegado"
+           [class.is-inerte]="arbolPlegado"
            role="separator"
            aria-orientation="vertical"
-           title="Arrastra para cambiar el ancho de la lista (doble clic: el de siempre)"
-           (pointerdown)="iniciarRedimension($event)"
-           (dblclick)="anchoPorDefecto()">
+           title="Arrastra para cambiar el ancho del árbol (doble clic: el de siempre)"
+           (pointerdown)="iniciarRedimension($event, 'arbol')"
+           (dblclick)="anchoPorDefecto('arbol')">
       </div>
 
-      <!-- ---------- DERECHA: LO QUE SE CONFIGURA ---------- -->
-      <div class="file-manager-content inicio-contenido">
+      <!-- ============================================================
+           ZONA 2 · LA SECCIÓN ELEGIDA: SU BARRA Y SU VISTA PREVIA
+
+           La previa en GRANDE y en el medio, no metida en el panel de los
+           campos: es la respuesta a «¿y cómo va a salir?», y es lo que se
+           mira mientras se toca cualquier cosa.
+           ============================================================ -->
+      <div class="zona-previa">
+
         @if (laElegida; as s) {
 
-          <div class="inicio-contenido__cabecera">
-            <span class="seccion-icono" [class.seccion-icono--apagado]="s.estado !== 'visible'">
-              <i class="fa-solid" [ngClass]="vista(s).icono"></i>
-            </span>
-            <div class="inicio-contenido__textos">
-              <b>{{ comoSeLlama(s) }}</b>
-              <span class="seccion-que-es">{{ vista(s).descripcion }}</span>
-            </div>
-            <!-- GUARDAR, ARRIBA Y SIEMPRE A LA VISTA: la cabecera es pegajosa,
-                 así que el botón no se va aunque el panel baje. Antes estaba al
-                 final de todo y, con las pestañas, quedaba a distinta altura en
-                 cada una.
-
-                 AQUÍ ESTABA EL ESTADO («En la portada»), y no se pierde: cada
-                 sección lo lleva en su ficha de la lista de al lado, que es donde
-                 se mira para comparar unas con otras. A quien sólo puede mirar se
-                 le sigue enseñando ahí, que para eso no hay botón. -->
-            @if (puedeEditar) {
-              <button type="button" class="btn btn-sm btn-primary inicio-contenido__guardar"
-                      [disabled]="guardando === s.id" (click)="guardarSeccion(s)">
-                <i class="fa fa-save"></i>
-                {{ guardando === s.id ? 'Guardando…' : 'Guardar la sección' }}
-              </button>
-            } @else {
-              <span class="chip" [ngClass]="estados[s.estado].clase">
-                <i class="fa-solid" [ngClass]="estados[s.estado].icono"></i>
-                {{ estados[s.estado].texto }}
+          <!-- DOS BLOQUES FIJOS: los datos a la izquierda —que se recortan— y
+               los botones a la derecha, que nunca se mueven. Los avisos ocupan
+               su sitio siempre: que aparezca «Cambios sin guardar» no corre
+               nada de lo demás. -->
+          <div class="barra-seccion">
+            <div class="barra-seccion__datos">
+              <span class="seccion-icono">
+                <i class="fa-solid" [ngClass]="s.icono || vista(s).icono"></i>
               </span>
-            }
+              <div class="barra-seccion__textos"
+                   [title]="comoSeLlama(s) + ' · ' + s.plantilla">
+                <b>{{ comoSeLlama(s) }}</b>
+                <span class="seccion-que-es">{{ vista(s).descripcion }}</span>
+              </div>
+              <div class="barra-seccion__avisos">
+                @if (!s.visible) {
+                  <span class="chip chip-muted"><i class="fa-solid fa-eye-slash"></i> Apagada</span>
+                }
+                <span class="chip chip-warn"
+                      [style.visibility]="hayCambios ? 'visible' : 'hidden'">
+                  <i class="fa-solid fa-circle-exclamation"></i> Cambios sin guardar
+                </span>
+              </div>
+            </div>
+
+            <div class="barra-seccion__botones">
+              <!-- PC / celular: la tienda enseña menos cosas por fila en un
+                   móvil, y la previa tiene que decir lo mismo -->
+              <div class="btn-group btn-group-sm" role="group" aria-label="Ver como">
+                <button type="button" class="btn"
+                        [class.btn-theme]="modo === 'pc'"
+                        [class.btn-white]="modo !== 'pc'"
+                        title="Como en una computadora" (click)="modo = 'pc'">
+                  <i class="fa fa-desktop"></i>
+                </button>
+                <button type="button" class="btn"
+                        [class.btn-theme]="modo === 'celular'"
+                        [class.btn-white]="modo !== 'celular'"
+                        title="Como en un celular" (click)="modo = 'celular'">
+                  <i class="fa fa-mobile-screen"></i>
+                </button>
+              </div>
+
+              <button type="button" class="btn btn-sm btn-white"
+                      title="Quién tocó esta sección y qué cambió"
+                      (click)="auditarSeccion()">
+                <i class="fa fa-clock-rotate-left"></i>
+              </button>
+
+              @if (puedeEliminar) {
+                <button type="button" class="btn btn-sm btn-white"
+                        title="Enviar la sección a la papelera (hay que apagarla antes)"
+                        [disabled]="trabajando" (click)="borrarSeccion()">
+                  <i class="fa fa-trash"></i>
+                </button>
+              }
+
+              @if (puedeEditar) {
+                <button type="button" class="btn btn-sm btn-white text-nowrap"
+                        [disabled]="!hayCambios || guardando" (click)="descartar()">
+                  <i class="fa fa-undo"></i> Descartar
+                </button>
+                <button type="button" class="btn btn-sm btn-primary text-nowrap"
+                        [disabled]="!hayCambios || guardando" (click)="guardar()">
+                  <i class="fa fa-save"></i>
+                  {{ guardando ? 'Guardando…' : 'Guardar cambios' }}
+                </button>
+              }
+            </div>
           </div>
 
-          <div class="inicio-campos" [formGroup]="formularios[s.id]">
+          <div class="lienzo-vista">
+            @if (cargandoFicha || !formulario) {
+              <div class="inicio-vacio">
+                <i class="fa-solid fa-spinner fa-spin"></i>
+                <p class="mb-0">Cargando la sección…</p>
+              </div>
+
+            } @else {
+            <div [formGroup]="formulario">
 
               <!-- ===================== LA VISTA PREVIA =====================
-                   UN BOCETO DE CÓMO VA A SALIR, no la tienda: cajas del alto y la forma
-                   que van a tener, con el rótulo y los colores de verdad. Se pinta con lo
-                   que hay EN EL FORMULARIO, así que se mueve mientras se escribe y antes
-                   de guardar.
+                   UN BOCETO DE CÓMO VA A SALIR, no la tienda: cajas del alto y
+                   la forma que van a tener, con el rótulo y los colores de
+                   verdad. Se pinta con lo que hay EN EL FORMULARIO, así que se
+                   mueve mientras se escribe y antes de guardar.
 
-                   NO SE VA CON LA PESTAÑA: es la respuesta a «¿y cómo queda?», y esa
-                   pregunta se hace tocando las cuatro.
+                   Y SE TOCA: cada pieza es un botón y abre su mando debajo, con
+                   lo justo para cambiarla. El título y la línea de abajo se
+                   escriben aquí mismo. Lo que no tiene pieza —de dónde salen,
+                   cuántos, las fechas— sigue estando en «Estilos», y el mando
+                   lleva un enlace a su pestaña.
 
-                   Fondo blanco en los dos temas del CRM, porque blanco es el fondo de la
-                   sección en la tienda; nada de aquí dentro usa los colores del tema. -->
-              <!-- ===================== LA VISTA PREVIA =====================
-                   UN BOCETO DE CÓMO VA A SALIR, no la tienda: cajas del alto y la forma
-                   que van a tener, con el rótulo y los colores de verdad. Se pinta con lo
-                   que hay EN EL FORMULARIO, así que se mueve mientras se escribe y antes
-                   de guardar.
-
-                   Y SE TOCA: cada pieza es un botón y abre su mando debajo, con lo justo
-                   para cambiarla. El título y la línea de abajo se escriben aquí mismo.
-                   Lo que no tiene pieza —de dónde salen, cuántos, las fechas— sigue
-                   estando en las pestañas, y el mando lleva un enlace a la suya.
-
-                   NO SE VA CON LA PESTAÑA: es la respuesta a «¿y cómo queda?», y esa
-                   pregunta se hace tocando las cuatro.
-
-                   Fondo blanco en los dos temas del CRM, porque blanco es el fondo de la
-                   sección en la tienda; nada de aquí dentro usa los colores del tema. -->
-              <div class="previa">
+                   Fondo blanco en los dos temas del CRM, porque blanco es el
+                   fondo de la sección en la tienda; nada de aquí dentro usa los
+                   colores del tema. -->
+              <div class="previa" [class.previa--celular]="modo === 'celular'">
                 <div class="previa__papel">
 
-                  <!-- El aire de encima también se toca: es el «Alto» de la sección -->
-                  <button type="button" class="previa__aire"
-                          [class.is-tocada]="tocando('aire')"
-                          [style.height.px]="aireMuestra(s)"
-                          title="El alto de la sección: el aire que deja encima"
-                          (click)="tocar('aire', 'El alto de la sección')">
-                    <span class="previa__aire-marca">{{ aireMuestra(s) }} px de aire</span>
-                  </button>
+                  <!-- ================= LOS TRECE DEL MOTOR =================
+                       NO UN BOCETO: el MISMO dibujo que pinta la tienda. Un
+                       banner o una cinta son cuarenta ajustes de color,
+                       tamaño y letra, y unas cajas grises no contestan la
+                       única pregunta que importa, que es cómo va a quedar.
 
-                  @if (vista(s).rotulo !== 'ninguno') {
+                       SE DIBUJA A SU ANCHO DE VERDAD Y SE ACHICA, en vez de
+                       pintarlo en los 700 px del hueco: a 700 px la tienda
+                       cambia de disposición —es responsiva— y la previa
+                       enseñaría el celular mientras el mando dice
+                       «computadora». -->
+                  @if (previaConDibujo) {
+                    <div class="previa-motor" [style.height.px]="altoDeLaPrevia">
+                      <div class="previa-motor__lienzo" #lienzoPrevia
+                           [style.width.px]="anchoDeDiseno"
+                           [style.transform]="'scale(' + escalaDeLaPrevia + ')'">
+                        <app-previa-motor [seccion]="seccionDeLaPrevia" />
+                      </div>
+                    </div>
+                  } @else if (previaClasicaConDibujo) {
+
+                  <!-- ============ Y LAS SEIS CLÁSICAS QUE TAMBIÉN SE DIBUJAN ============
+                       El mismo lienzo y el mismo achicado: lo único distinto
+                       es qué pieza pinta dentro. Las imágenes, las categorías
+                       y las marcas vienen del servidor (previaContenido);
+                       todo lo demás, del formulario. -->
+                    <div class="previa-motor" [style.height.px]="altoDeLaPrevia">
+                      <div class="previa-motor__lienzo" #lienzoPrevia
+                           [style.width.px]="anchoDeDiseno"
+                           [style.transform]="'scale(' + escalaDeLaPrevia + ')'">
+                        <app-previa-clasica [seccion]="seccionClasicaDeLaPrevia"
+                                            [celular]="modo === 'celular'" />
+                      </div>
+                    </div>
+                  } @else {
+
+                  <!-- El aire de encima también se toca: es el «Alto» de la sección -->
+                  @if (tiene('alto')) {
+                    <button type="button" class="previa__aire"
+                            [class.is-tocada]="tocando('aire')"
+                            [style.height.px]="aireMuestra"
+                            title="El alto de la sección: el aire que deja encima"
+                            (click)="tocar('aire', 'El alto de la sección')">
+                      <span class="previa__aire-marca">{{ aireMuestra }} px de aire</span>
+                    </button>
+                  }
+
+                  @if (conRotulo && tiene('titulo')) {
                     <!-- El rótulo: se pulsa y se escribe encima, con su misma letra -->
                     @if (tocando('titulo')) {
-                      <input class="previa__escribir" formControlName="titulo" maxlength="80"
-                             [placeholder]="ejemploRotulo(s)"
-                             [style.font-size.px]="tamanoMuestra(s)"
-                             [style.color]="colorMuestra(s)"
-                             [style.font-family]="fuenteMuestra(s).css"
-                             [style.font-style]="fuenteMuestra(s).cursiva ? 'italic' : 'normal'"
-                             [style.text-transform]="fuenteMuestra(s).versalitas ? 'uppercase' : 'none'"
+                      <input class="previa__escribir" formControlName="titulo"
+                             [maxlength]="campo('titulo')?.largo_maximo || 80"
+                             [placeholder]="ejemploRotulo"
+                             [style.font-size.px]="tamanoMuestra"
+                             [style.color]="colorMuestra"
+                             [style.font-family]="fuenteMuestra.css"
+                             [style.font-style]="fuenteMuestra.cursiva ? 'italic' : 'normal'"
+                             [style.text-transform]="fuenteMuestra.versalitas ? 'uppercase' : 'none'"
                              (keydown.enter)="cerrarPieza()">
                     } @else {
                       <button type="button" class="previa__titulo"
                               title="El título: pulsa para escribirlo y elegir su letra"
-                              [style.font-size.px]="tamanoMuestra(s)"
-                              [style.color]="colorMuestra(s)"
-                              [style.font-family]="fuenteMuestra(s).css"
-                              [style.font-style]="fuenteMuestra(s).cursiva ? 'italic' : 'normal'"
-                              [style.text-transform]="fuenteMuestra(s).versalitas ? 'uppercase' : 'none'"
+                              [style.font-size.px]="tamanoMuestra"
+                              [style.color]="colorMuestra"
+                              [style.font-family]="fuenteMuestra.css"
+                              [style.font-style]="fuenteMuestra.cursiva ? 'italic' : 'normal'"
+                              [style.text-transform]="fuenteMuestra.versalitas ? 'uppercase' : 'none'"
                               (click)="tocar('titulo', 'El título')">
-                        {{ textoMuestra(s) }}
+                        {{ textoMuestra }}
                       </button>
                     }
 
-                    @if (vista(s).rotulo === 'titulo_subtitulo') {
+                    @if (conSubtitulo) {
                       @if (tocando('subtitulo')) {
-                        <input class="previa__escribir previa__escribir--chico" formControlName="subtitulo"
-                               maxlength="80" placeholder="Debajo del nombre, más pequeña"
+                        <input class="previa__escribir previa__escribir--chico"
+                               formControlName="subtitulo"
+                               [maxlength]="campo('subtitulo')?.largo_maximo || 80"
+                               placeholder="Debajo del nombre, más pequeña"
                                (keydown.enter)="cerrarPieza()">
                       } @else {
                         <button type="button" class="previa__subtitulo"
                                 title="La línea de abajo: pulsa para escribirla"
                                 (click)="tocar('subtitulo', 'La línea de abajo')">
-                          {{ subtituloMuestra(s) || 'La línea de abajo' }}
+                          {{ subtituloMuestra || 'La línea de abajo' }}
                         </button>
                       }
                     }
                   }
 
-                  <!-- Una tarjeta de producto, con los colores elegidos. Se escribe una vez
-                       y se usa en las dos filas que la llevan. Cada parte lleva a su color -->
+                  <!-- Una tarjeta de producto, con los colores elegidos. Se
+                       escribe una vez y se usa en las dos filas que la llevan.
+                       Cada parte lleva a su color -->
                   <ng-template #tarjetaPrevia>
                     <span class="previa__tarjeta"
                           [class.is-tocada]="tocando('color', 'La tarjeta')"
-                          [style.background-color]="fondoTarjeta(s)"
-                          [style.border-color]="bordeTarjeta(s)"
-                          [style.box-shadow]="sombraMuestra(s)">
+                          [style.background-color]="fondoTarjeta"
+                          [style.border-color]="bordeTarjeta"
+                          [style.box-shadow]="sombraMuestra">
 
                       <span class="previa__foto">
                         <!-- El cartel del descuento, en su esquina -->
                         <button type="button" class="previa__descuento"
                                 [class.is-tocada]="tocando('color', 'El cartel del descuento')"
-                                [style.background-color]="colorBoton(s, colorPorCampo('descuento_color')!)"
-                                [style.color]="textoBoton(s, colorPorCampo('descuento_color')!)"
+                                [style.background-color]="colorBoton(cartel)"
+                                [style.color]="textoBoton(cartel)"
                                 title="El cartel del descuento y la etiqueta de encima"
-                                (click)="tocar('color', 'El cartel del descuento',
-                                               [colorPorCampo('descuento_color')!, colorPorCampo('etiqueta_color')!])">-12%</button>
+                                (click)="tocar('color', 'El cartel del descuento', [cartel, etiqueta])">-12%</button>
                       </span>
 
-                      <span class="previa__linea" [style.background-color]="letraTarjeta(s)"></span>
-                      <span class="previa__linea previa__linea--corta" [style.background-color]="letraFlojaTarjeta(s)"></span>
+                      <span class="previa__linea" [style.background-color]="letraTarjeta"></span>
+                      <span class="previa__linea previa__linea--corta"
+                            [style.background-color]="letraFlojaTarjeta"></span>
 
                       <!-- Los cuatro botones: cada punto abre el suyo -->
                       <span class="previa__puntos">
                         @for (b of botones; track b.campo) {
                           <button type="button" class="previa__punto"
                                   [class.is-tocada]="tocando('color', b.texto)"
-                                  [style.background-color]="colorBoton(s, b)"
+                                  [style.background-color]="colorBoton(b)"
                                   [title]="'El botón «' + b.texto + '»'"
                                   (click)="tocar('color', b.texto, [b])"></button>
                         }
@@ -653,32 +596,34 @@
                       <button type="button" class="previa__tarjeta-fondo"
                               title="El fondo y el borde de la tarjeta"
                               (click)="tocar('color', 'La tarjeta',
-                                             [colorPorCampo('tarjeta_fondo_color')!, colorPorCampo('tarjeta_borde_color')!])"></button>
+                                             [colorPorCampo('tarjeta_fondo_color')!,
+                                              colorPorCampo('tarjeta_borde_color')!])"></button>
                     </span>
                   </ng-template>
 
-                  @switch (formaDeLaPrevia(s)) {
+                  @switch (formaDeLaPrevia) {
 
-                    <!-- Un banner: la franja del alto elegido, o del que traiga la imagen -->
+                    <!-- Un banner: la franja del alto elegido, o del que traiga
+                         la imagen -->
                     @case ('banner_franja') {
                       <button type="button" class="previa__franja"
                               [class.is-tocada]="tocando('franja')"
-                              [class.previa__franja--libre]="altoFranjaPrevia(s) === null"
-                              [style.height.px]="altoFranjaPrevia(s)"
+                              [class.previa__franja--libre]="altoFranjaPrevia === null"
+                              [style.height.px]="altoFranjaPrevia"
                               title="El alto de las imágenes y cómo se enseñan"
                               (click)="tocar('franja', 'La franja de imágenes')">
-                        {{ pxImagen(s) ? 'Aquí va la imagen' : 'El alto lo pone cada imagen' }}
+                        {{ pxImagen ? 'Aquí va la imagen' : 'El alto lo pone cada imagen' }}
                       </button>
                     }
 
                     <!-- El mismo banner, en carteles -->
                     @case ('banner_carteles') {
                       <span class="previa__fila">
-                        @for (i of cuantasEnLaPrevia(s); track i) {
+                        @for (i of cuantasEnLaPrevia; track i) {
                           <button type="button" class="previa__cartel"
                                   [class.is-tocada]="tocando('franja')"
-                                  [class.previa__cartel--cuadrado]="altoFranjaPrevia(s) === null"
-                                  [style.height.px]="altoFranjaPrevia(s)"
+                                  [class.previa__cartel--cuadrado]="altoFranjaPrevia === null"
+                                  [style.height.px]="altoFranjaPrevia"
                                   title="El alto de las imágenes y cómo se enseñan"
                                   (click)="tocar('franja', 'Los carteles')"></button>
                         }
@@ -688,7 +633,7 @@
                     <!-- Las categorías destacadas: en círculo o en cuadro -->
                     @case ('circulos') {
                       <span class="previa__fila">
-                        @for (i of cuantasEnLaPrevia(s); track i) {
+                        @for (i of cuantasEnLaPrevia; track i) {
                           <button type="button" class="previa__circulo"
                                   [class.is-tocada]="tocando('forma')"
                                   title="En círculo o en cuadro"
@@ -698,7 +643,7 @@
                     }
                     @case ('cuadros') {
                       <span class="previa__fila">
-                        @for (i of cuantasEnLaPrevia(s); track i) {
+                        @for (i of cuantasEnLaPrevia; track i) {
                           <button type="button" class="previa__cuadro"
                                   [class.is-tocada]="tocando('forma')"
                                   title="En círculo o en cuadro"
@@ -707,11 +652,12 @@
                       </span>
                     }
 
-                    <!-- Los carteles grandes de las categorías o las marcas en promoción.
-                         No se tocan: sus colores los pone la tienda por la posición -->
+                    <!-- Los carteles grandes de las categorías o las marcas en
+                         promoción. No se tocan: sus colores los pone la tienda
+                         por la posición -->
                     @case ('promos') {
                       <span class="previa__fila">
-                        @for (i of cuantasEnLaPrevia(s); track i) {
+                        @for (i of cuantasEnLaPrevia; track i) {
                           <span class="previa__promo"></span>
                         }
                       </span>
@@ -720,23 +666,25 @@
                     <!-- Los logos de las marcas -->
                     @case ('logos') {
                       <span class="previa__fila">
-                        @for (i of cuantasEnLaPrevia(s); track i) {
+                        @for (i of cuantasEnLaPrevia; track i) {
                           <span class="previa__logo"></span>
                         }
                       </span>
                     }
 
-                    <!-- Una sección de productos: sus tarjetas, y la imagen de al lado si la lleva -->
+                    <!-- Una sección de productos: sus tarjetas, y la imagen de
+                         al lado si la lleva -->
                     @case ('productos') {
-                      <span class="previa__conjunto" [class.previa__conjunto--derecha]="ladoDeLaPrevia(s) === 'derecha'">
-                        @if (ladoDeLaPrevia(s)) {
+                      <span class="previa__conjunto"
+                            [class.previa__conjunto--derecha]="ladoDeLaPrevia === 'derecha'">
+                        @if (ladoDeLaPrevia) {
                           <button type="button" class="previa__lateral"
                                   [class.is-tocada]="tocando('imagen')"
                                   title="La imagen de al lado: de qué lado va"
                                   (click)="tocar('imagen', 'La imagen de al lado')">Imagen</button>
                         }
                         <span class="previa__fila previa__fila--tarjetas">
-                          @for (i of cuantasEnLaPrevia(s); track i) {
+                          @for (i of cuantasEnLaPrevia; track i) {
                             <ng-container [ngTemplateOutlet]="tarjetaPrevia" />
                           }
                         </span>
@@ -745,9 +693,11 @@
 
                     <!-- El catálogo: su barra de resultados y la rejilla -->
                     @case ('catalogo') {
-                      <span class="previa__barra">Mostrando 12 de {{ s.cuantas ?? 0 }} productos</span>
+                      <span class="previa__barra">
+                        Mostrando {{ porPaginaDe }} de {{ s.cuantas ?? 0 }} productos
+                      </span>
                       <span class="previa__fila previa__fila--tarjetas">
-                        @for (i of cuantasEnLaPrevia(s); track i) {
+                        @for (i of cuantasEnLaPrevia; track i) {
                           <ng-container [ngTemplateOutlet]="tarjetaPrevia" />
                         }
                       </span>
@@ -757,22 +707,35 @@
                       <span class="previa__franja previa__franja--libre">Esta sección</span>
                     }
                   }
+                  }
                 </div>
 
+                @if (previaConDibujo || previaClasicaConDibujo) {
+                  <span class="previa__pie">
+                    <i class="fa-solid fa-eye"></i>
+                    Así va a verse, con lo que hay escrito ahora mismo
+                    {{ modo === 'celular' ? 'en celular' : 'en computadora' }}.
+                    Los colores que no haya elegido son los del tema de la tienda.
+                  </span>
+                } @else {
                 <span class="previa__pie">
                   <i class="fa-solid fa-hand-pointer"></i>
-                  Pulsa cualquier parte para cambiarla. Es un boceto: el aire y el rótulo son los de verdad en computadora;
-                  lo de dentro es del tamaño que le toca, no la foto que va a salir.
+                  Pulsa cualquier parte para cambiarla. Es un boceto: el aire y el
+                  rótulo son los de verdad
+                  {{ modo === 'celular' ? 'en celular' : 'en computadora' }}; lo de
+                  dentro es del tamaño que le toca, no la foto que va a salir.
                 </span>
+                }
 
                 <!-- ============ EL MANDO DE LA PIEZA QUE SE ESTÁ TOCANDO ============
-                     Debajo de la previa y no flotando encima: el panel es estrecho y un
-                     cuadro flotante taparía justo lo que se está mirando. -->
+                     Debajo de la previa y no flotando encima: taparía justo lo
+                     que se está mirando. -->
                 @if (pieza) {
                   <div class="mando">
                     <div class="mando__cabecera">
                       <b>{{ piezaNombre }}</b>
-                      <button type="button" class="mando__cerrar" title="Cerrar (Esc)" (click)="cerrarPieza()">
+                      <button type="button" class="mando__cerrar" title="Cerrar (Esc)"
+                              (click)="cerrarPieza()">
                         <i class="fa-solid fa-xmark"></i>
                       </button>
                     </div>
@@ -782,86 +745,98 @@
 
                         <!-- El rótulo: se escribe arriba; aquí va su pinta -->
                         @case ('titulo') {
-                          <div class="rotulo-campo">
-                            <label [attr.for]="'m-tamano-' + s.id">Tamaño</label>
-                            <select class="form-select form-select-sm" formControlName="tamano"
-                                    [id]="'m-tamano-' + s.id">
-                              @for (t of tamanos; track t.valor) {
-                                <option [value]="t.valor">{{ t.texto }}</option>
-                              }
-                            </select>
-                          </div>
-                          <div class="rotulo-campo rotulo-campo--ancho">
-                            <label [attr.for]="'m-fuente-' + s.id">Letra</label>
-                            <select class="form-select form-select-sm" formControlName="fuente"
-                                    [id]="'m-fuente-' + s.id">
-                              @for (f of fuentes; track f.valor) {
-                                <option [value]="f.valor">{{ f.texto }}</option>
-                              }
-                            </select>
-                          </div>
-                          <div class="rotulo-campo color-bloque">
-                            <label [attr.for]="'m-color-' + s.id">Color</label>
-                            <app-campoColor [idCampo]="'m-color-' + s.id"
-                                            [valor]="colorMuestra(s)"
-                                            [propio]="colorPropio(s)"
-                                            porDefecto="El de la tienda"
-                                            etiqueta="Color del rótulo"
-                                            [paleta]="colores"
-                                            [deshabilitado]="!puedeEditar"
-                                            (cambia)="elegirColor(s, $event)" />
-                          </div>
+                          @if (tiene('rotulo_tamano')) {
+                            <div class="rotulo-campo">
+                              <label for="m-tamano">Tamaño</label>
+                              <select class="form-select form-select-sm"
+                                      formControlName="rotulo_tamano" id="m-tamano">
+                                @for (t of opciones('rotulo_tamano'); track t.valor) {
+                                  <option [value]="t.valor">{{ t.texto }}</option>
+                                }
+                              </select>
+                            </div>
+                          }
+                          @if (tiene('rotulo_fuente')) {
+                            <div class="rotulo-campo rotulo-campo--ancho">
+                              <label for="m-fuente">Letra</label>
+                              <select class="form-select form-select-sm"
+                                      formControlName="rotulo_fuente" id="m-fuente">
+                                @for (f of fuentes; track f.valor) {
+                                  <option [value]="f.valor">{{ f.texto }}</option>
+                                }
+                              </select>
+                            </div>
+                          }
+                          @if (tiene('rotulo_color')) {
+                            <div class="rotulo-campo color-bloque">
+                              <label for="m-color">Color</label>
+                              <app-campoColor idCampo="m-color"
+                                              [valor]="colorMuestra"
+                                              [propio]="colorPropio"
+                                              porDefecto="El de la tienda"
+                                              etiqueta="Color del rótulo"
+                                              [paleta]="colores"
+                                              [deshabilitado]="!puedeEditar"
+                                              (cambia)="elegirColor($event)" />
+                            </div>
+                          }
                         }
 
                         <!-- La línea de abajo se pinta sola: no tiene nada que elegir -->
                         @case ('subtitulo') {
                           <p class="mando__nota mb-0">
-                            Se escribe arriba. Se lee siempre igual, debajo del título y más pequeña.
+                            Se escribe arriba. Se lee siempre igual, debajo del
+                            título y más pequeña.
                           </p>
                         }
 
                         @case ('aire') {
                           <div class="rotulo-campo rotulo-campo--ancho">
-                            <label [attr.for]="'m-alto-' + s.id">Alto de la sección</label>
-                            <select class="form-select form-select-sm" formControlName="alto"
-                                    [id]="'m-alto-' + s.id">
-                              @for (a of altos; track a.valor) {
+                            <label for="m-alto">Alto de la sección</label>
+                            <select class="form-select form-select-sm"
+                                    formControlName="alto" id="m-alto">
+                              @for (a of opciones('alto'); track a.valor) {
                                 <option [value]="a.valor">{{ a.texto }}</option>
                               }
                             </select>
                           </div>
                           <p class="mando__nota mb-0">
-                            Es el aire que deja alrededor, no el tamaño de lo que hay dentro.
+                            Es el aire que deja alrededor, no el tamaño de lo que
+                            hay dentro.
                           </p>
                         }
 
                         @case ('franja') {
-                          <div class="rotulo-campo rotulo-campo--ancho">
-                            <label [attr.for]="'m-altoimg-' + s.id">Alto de las imágenes</label>
-                            <select class="form-select form-select-sm" formControlName="alto_imagen"
-                                    [id]="'m-altoimg-' + s.id">
-                              @for (a of altosImagen; track a.valor) {
-                                <option [value]="a.valor">{{ a.texto }}@if (a.px) { — {{ a.px }} px }</option>
+                          @if (tiene('alto_imagen')) {
+                            <div class="rotulo-campo rotulo-campo--ancho">
+                              <label for="m-altoimg">Alto de las imágenes</label>
+                              <select class="form-select form-select-sm"
+                                      formControlName="alto_imagen" id="m-altoimg">
+                                @for (a of opciones('alto_imagen'); track a.valor) {
+                                  <option [value]="a.valor">{{ a.texto }}</option>
+                                }
+                              </select>
+                            </div>
+                          }
+                          @if (tiene('vista')) {
+                            <div class="mando__botones">
+                              @for (v of vistasBanner; track v.valor) {
+                                <button type="button" class="mando__opcion"
+                                        [class.is-activa]="vistaDe === v.valor"
+                                        [disabled]="!puedeEditar" [title]="v.ayuda"
+                                        (click)="ponerVista(v.valor)">{{ v.texto }}</button>
                               }
-                            </select>
-                          </div>
-                          <div class="mando__botones">
-                            @for (v of vistasBanner; track v.valor) {
-                              <button type="button" class="mando__opcion"
-                                      [class.is-activa]="vistaDe(s) === v.valor"
-                                      [disabled]="!puedeEditar" [title]="v.ayuda"
-                                      (click)="ponerVista(s, v.valor)">{{ v.texto }}</button>
-                            }
-                          </div>
+                            </div>
+                          }
                         }
 
                         @case ('forma') {
                           <div class="mando__botones">
                             @for (f of formasFicha; track f.valor) {
                               <button type="button" class="mando__opcion"
-                                      [class.is-activa]="formaDe(s) === f.valor"
+                                      [class.is-activa]="formaDe === f.valor"
                                       [disabled]="!puedeEditar" [title]="f.ayuda"
-                                      (click)="ponerForma(s, f.valor)">{{ f.texto }}</button>
+                                      (click)="ponerForma(f.valor)">{{ f.texto }}</button>
                             }
                           </div>
                         }
@@ -870,26 +845,26 @@
                           <div class="mando__botones">
                             @for (d of disposiciones; track d.valor) {
                               <button type="button" class="mando__opcion"
-                                      [class.is-activa]="disposicionDe(s) === d.valor"
+                                      [class.is-activa]="disposicionDe === d.valor"
                                       [disabled]="!puedeEditar" [title]="d.ayuda"
-                                      (click)="ponerDisposicion(s, d.valor)">{{ d.texto }}</button>
+                                      (click)="ponerDisposicion(d.valor)">{{ d.texto }}</button>
                             }
                           </div>
                           <p class="mando__nota mb-0">
-                            La foto se cambia en «Diseño», aquí debajo.
+                            La foto se cambia en «Diseño», en el panel de la derecha.
                           </p>
                         }
 
-                        <!-- Los colores: el mismo mando para los cuatro botones, el fondo,
-                             el borde, el cartel del descuento y la etiqueta. El de la
-                             tarjeta lleva además su sombra, que es lo otro que se decide
-                             mirándola -->
+                        <!-- Los colores: el mismo mando para los cuatro botones,
+                             el fondo, el borde, el cartel del descuento y la
+                             etiqueta. El de la tarjeta lleva además su sombra,
+                             que es lo otro que se decide mirándola -->
                         @case ('color') {
                           @if (tocando('color', 'La tarjeta')) {
                             <div class="rotulo-campo rotulo-campo--ancho">
-                              <label [attr.for]="'m-sombra-' + s.id">Sombra</label>
-                              <select class="form-select form-select-sm" formControlName="tarjeta_sombra"
-                                      [id]="'m-sombra-' + s.id">
+                              <label for="m-sombra">Sombra</label>
+                              <select class="form-select form-select-sm"
+                                      formControlName="tarjeta_sombra" id="m-sombra">
                                 @for (x of sombras; track x.valor) {
                                   <option [value]="x.valor">{{ x.texto }} — {{ x.pista }}</option>
                                 }
@@ -899,46 +874,47 @@
                           @for (c of piezaColores; track c.campo) {
                             <div class="mando__color">
                               <div class="rotulo-campo color-bloque">
-                                <label [attr.for]="'m-' + c.campo + '-' + s.id">{{ c.texto }}</label>
-                                <app-campoColor [idCampo]="'m-' + c.campo + '-' + s.id"
-                                                [valor]="colorBoton(s, c)"
-                                                [propio]="botonPropio(s, c)"
+                                <label [attr.for]="'m-' + c.campo">{{ c.texto }}</label>
+                                <app-campoColor [idCampo]="'m-' + c.campo"
+                                                [valor]="colorBoton(c)"
+                                                [propio]="botonPropio(c)"
                                                 porDefecto="El de la tienda"
                                                 [etiqueta]="c.texto"
                                                 [paleta]="colores"
                                                 [deshabilitado]="!puedeEditar"
-                                                (cambia)="ponerColorBoton(s, c, $event)" />
+                                                (cambia)="ponerColorBoton(c, $event)" />
                               </div>
 
                               @if (c.campoTexto) {
                                 <div class="rotulo-campo color-bloque">
-                                  <label [attr.for]="'m-' + c.campoTexto + '-' + s.id">Su letra</label>
-                                  <app-campoColor [idCampo]="'m-' + c.campoTexto + '-' + s.id"
-                                                  [valor]="textoBoton(s, c)"
-                                                  [propio]="textoPropio(s, c)"
+                                  <label [attr.for]="'m-' + c.campoTexto">Su letra</label>
+                                  <app-campoColor [idCampo]="'m-' + c.campoTexto"
+                                                  [valor]="textoBoton(c)"
+                                                  [propio]="textoPropio(c)"
                                                   porDefecto="La que se lea"
                                                   [etiqueta]="'Letra de ' + c.texto"
                                                   [paleta]="colores"
                                                   [deshabilitado]="!puedeEditar"
-                                                  (cambia)="ponerTextoBoton(s, c, $event)" />
+                                                  (cambia)="ponerTextoBoton(c, $event)" />
                                 </div>
                               }
 
                               @if (c.campoRotulo) {
                                 <div class="rotulo-campo rotulo-campo--ancho">
-                                  <label [attr.for]="'m-etiqueta-' + s.id">Lo que dice</label>
+                                  <label for="m-etiqueta">Lo que dice</label>
                                   <input type="text" class="form-control form-control-sm"
-                                         [id]="'m-etiqueta-' + s.id" formControlName="etiqueta"
+                                         id="m-etiqueta" formControlName="etiqueta"
                                          maxlength="30" placeholder="Sin etiqueta"
                                          [attr.disabled]="puedeEditar ? null : ''">
                                 </div>
                               }
                             </div>
 
-                            @if (botonFlojo(s, c)) {
+                            @if (botonFlojo(c)) {
                               <p class="campo-hint campo-hint--aviso mb-0">
                                 <i class="fa-solid fa-triangle-exclamation"></i>
-                                Así cuesta leerlo ({{ contrasteBotonTexto(s, c) }} a 1, y lo mínimo son 4,5 a 1).
+                                Así cuesta leerlo ({{ contrasteBotonTexto(c) }} a 1, y
+                                lo mínimo son 4,5 a 1).
                               </p>
                             }
                           }
@@ -953,884 +929,8 @@
                   </div>
                 }
               </div>
-
-              <!-- ===================== LAS CUATRO PESTAÑAS ===================== -->
-              <div class="pestanas" role="tablist">
-                @for (p of pestanasDe(s); track p.valor) {
-                  <button type="button" class="pestanas__boton" role="tab"
-                          [class.is-activa]="enPestana(s, p.valor)"
-                          [attr.aria-selected]="enPestana(s, p.valor)"
-                          [title]="p.pista"
-                          (click)="verPestana(p.valor)">
-                    <i class="fa-solid" [ngClass]="p.icono"></i>
-                    <span>{{ p.texto }}</span>
-                  </button>
-                }
-              </div>
-
-                <div class="row g-2">
-                <!-- ======================== CONTENIDO ========================
-                     Qué enseña y de dónde sale. Lo primero que se decide. -->
-                @if (enPestana(s, 'contenido')) {
-                <!-- ---------- De dónde sale lo que enseña ----------
-                     Sólo en un cuerpo que apunte a una categoría o a una
-                     marca: en el principal no hay «lo de esta página», y en un
-                     banner o una sección de productos el campo no diría nada.
-
-                     Se dice CON SUS NOMBRES lo que va a enseñar cada opción:
-                     «las categorías que cuelgan de Movilidad» se entiende y
-                     «de esta página» hay que adivinarlo. -->
-                @if (miraElAlcance(s)) {
-                  <div class="col-12">
-                    <label class="seccion-rotulo">DE DÓNDE SALEN</label>
-
-                    <div class="destinos">
-                      @for (a of alcances; track a.valor) {
-                        <button type="button" class="destino"
-                                [class.is-activo]="alcanceDe(s) === a.valor"
-                                [attr.aria-pressed]="alcanceDe(s) === a.valor"
-                                [disabled]="!puedeEditar"
-                                (click)="ponerAlcance(s, a.valor)">
-                          <i class="fa-solid" [ngClass]="a.valor === 'cuerpo' ? 'fa-sitemap' : 'fa-store'"></i>
-                          {{ a.texto }}
-                        </button>
-                      }
-                    </div>
-
-                    <p class="campo-hint">
-                      <i class="fa-solid fa-circle-info"></i>
-                      <span>{{ queEnsena(s) }}</span>
-                    </p>
-                  </div>
-                }
-                  @if (conBotones(s)) {
-                  <!-- ---------- Cuántas antes del botón ----------
-                       Sólo la paginada: las otras cuatro son una fila, y en una
-                       fila «cuántas salen» lo decide el ancho de la pantalla. -->
-                  @if (esSeccionProductos(s) && esPaginadaLa(s)) {
-                    <div class="col-12">
-                      <label class="seccion-rotulo" [attr.for]="'por-pagina-' + s.id">
-                        CUÁNTAS SALEN ANTES DEL BOTÓN
-                      </label>
-
-                      <div class="input-group input-group-sm campo-segundos">
-                        <input type="number" class="form-control form-control-sm"
-                               [id]="'por-pagina-' + s.id" formControlName="por_pagina"
-                               min="2" max="48" step="1" placeholder="12"
-                               [attr.disabled]="puedeEditar ? null : ''">
-                        <span class="input-group-text">productos</span>
-                      </div>
-
-                      <p class="campo-hint">
-                        <i class="fa-solid fa-circle-info"></i>
-                        <span>
-                          Entre 2 y 48; vacío, <b>12</b>, que es lo que usa el
-                          catálogo de la tienda. Debajo sale «Ver más productos»
-                          mientras queden, y la dirección va contando las páginas
-                          —así el botón «atrás» del navegador funciona y se puede
-                          compartir una página concreta—.
-                        </span>
-                      </p>
-
-                      <!-- Dónde se arman los filtros, que es lo primero que se
-                           busca aquí: la columna sale sola y no hay nada que
-                           elegir en esta pantalla -->
-                      <p class="campo-hint">
-                        <i class="fa-solid fa-circle-info"></i>
-                        <span>
-                          <b>La columna de filtros no se arma aquí</b>: sale de
-                          la ficha de los productos. La categoría, la marca y
-                          cada característica que esté llena filtran solas, y el
-                          precio siempre. Las que el diccionario marca como
-                          <b>NÚMERO</b> —el kilometraje, el año de fabricación—
-                          salen con una barra de «desde–hasta» cuando tienen
-                          muchos valores distintos; con pocos, con casillas, y
-                          con su unidad detrás.
-                        </span>
-                      </p>
-                    </div>
-                  }
-                  <!-- ---------- Si la fila pasa sola ----------
-                       La fila se mueve con las flechas desde siempre; esto la
-                       hace pasar sola cada tantos segundos. Con palanca y no
-                       sólo con el número en blanco porque son dos preguntas
-                       distintas —si se mueve, y cada cuánto—, y porque
-                       apagarla sin perder el número deja volver atrás.
-
-                       La paginada no se mueve: se baja. -->
-                  @if (esSeccionProductos(s) && !esPaginadaLa(s)) {
-                    <div class="col-12">
-                      <label class="seccion-rotulo">CÓMO SE MUEVE LA FILA</label>
-
-                      <div class="segundos-fila">
-                        <label class="form-check form-switch palanca mb-0">
-                          <input class="form-check-input" type="checkbox" role="switch"
-                                 [id]="'mueve-' + s.id" formControlName="mueve_sola"
-                                 [attr.disabled]="puedeEditar ? null : ''">
-                          <span class="form-check-label">
-                            {{ seMueveSola(s) ? 'Pasa sola' : 'Sólo con las flechas' }}
-                          </span>
-                        </label>
-
-                        @if (seMueveSola(s)) {
-                          <div class="input-group input-group-sm campo-segundos">
-                            <input type="number" class="form-control form-control-sm"
-                                   [id]="'segundos-' + s.id" formControlName="segundos"
-                                   min="2" max="60" step="1" placeholder="5"
-                                   [attr.disabled]="puedeEditar ? null : ''">
-                            <span class="input-group-text">segundos</span>
-                          </div>
-                        }
-                      </div>
-
-                      <p class="campo-hint">
-                        <i class="fa-solid fa-circle-info"></i>
-                        Apagada, la fila se queda quieta y el cliente la mueve
-                        con las flechas, como hasta ahora. Encendida, pasa de
-                        tarjeta cada tantos segundos —entre 2 y 60; vacío, 5— y
-                        para mientras él tiene el mouse encima.
-                      </p>
-                    </div>
-                  }
-                  }
-                <!-- ---------- Cada cuánto se mueve ----------
-                     Sólo en los banners: el principal y los simples. Rotando
-                     cambia la imagen; en carteles, la página de carteles. -->
-                @if (tieneGaleria(s)) {
-                  <div class="col-12">
-                    <label class="seccion-rotulo" [attr.for]="'segundos-' + s.id">
-                      CADA CUÁNTO CAMBIA {{ queCambia(s) === 'de imagen' ? 'DE IMAGEN' : 'DE PÁGINA' }}
-                      <span>opcional</span>
-                    </label>
-                    <div class="row g-2">
-                      <div class="col-6 col-md-3">
-                        <div class="input-group input-group-sm">
-                          <input type="number" class="form-control form-control-sm"
-                                 [id]="'segundos-' + s.id" formControlName="segundos"
-                                 min="2" max="60" step="1" placeholder="5"
-                                 [attr.disabled]="puedeEditar ? null : ''">
-                          <span class="input-group-text">segundos</span>
-                        </div>
-                      </div>
-                    </div>
-                    <p class="campo-hint">
-                      <i class="fa-solid fa-circle-info"></i>
-                      Cada cuánto cambia {{ queCambia(s) }}, entre 2 y 60
-                      segundos. Vacío, cada 5, que es como ha ido siempre. Para
-                      mientras el cliente tiene el mouse encima.
-                    </p>
-                  </div>
-                }
-                }
-
-                <!-- ========================== TEXTO ==========================
-                     Lo que el cliente lee encima de la sección, y con qué pinta. -->
-                @if (enPestana(s, 'texto')) {
-                @if (vista(s).rotulo !== 'ninguno') {
-                  <div class="col-12" [class.col-md-6]="vista(s).rotulo === 'titulo_subtitulo'">
-                    <app-campoTexto
-                      [control]="$any(formularios[s.id].controls['titulo'])"
-                      label="CÓMO SE LLAMA EN LA TIENDA"
-                      [placeholder]="ejemploRotulo(s)"
-                      [maxLength]="80"
-                      [trimEspacios]="true">
-                    </app-campoTexto>
-                    <p class="campo-hint">
-                      <i class="fa-solid fa-circle-info"></i>
-                      Es lo que lee el cliente encima de esta sección en la
-                      página web. {{ rotuloVacio(s) }}
-                    </p>
-                  </div>
-                }
-                @if (vista(s).rotulo === 'titulo_subtitulo') {
-                  <div class="col-12 col-md-6">
-                    <app-campoTexto
-                      [control]="$any(formularios[s.id].controls['subtitulo'])"
-                      label="LA LÍNEA DE ABAJO"
-                      placeholder="Debajo del nombre, más pequeña"
-                      [maxLength]="80"
-                      [trimEspacios]="true">
-                    </app-campoTexto>
-                  </div>
-                }
-                  <div class="col-12">
-                    <label class="seccion-rotulo">CON QUÉ LETRA SE LEE</label>
-
-                    <div class="rotulo-pinta">
-                    @if (vista(s).rotulo !== 'ninguno') {
-                      <div class="rotulo-campo">
-                        <label [attr.for]="'tamano-' + s.id">Tamaño de la letra</label>
-                        <select class="form-select form-select-sm" formControlName="tamano"
-                                [id]="'tamano-' + s.id">
-                          @for (t of tamanos; track t.valor) {
-                            <option [value]="t.valor">{{ t.texto }}</option>
-                          }
-                        </select>
-                      </div>
-
-                      <div class="rotulo-campo rotulo-campo--ancho">
-                        <label [attr.for]="'fuente-' + s.id">Tipo de letra</label>
-                        <select class="form-select form-select-sm" formControlName="fuente"
-                                [id]="'fuente-' + s.id">
-                          @for (f of fuentes; track f.valor) {
-                            <option [value]="f.valor">{{ f.texto }} — {{ f.pista }}</option>
-                          }
-                        </select>
-                      </div>
-
-                      <!-- La misma paleta del administrador de archivos: el
-                           selector del navegador escondido en una muestra
-                           redonda, el código al lado y los colores de siempre -->
-                      <div class="rotulo-campo rotulo-campo--ancho color-bloque">
-                        <label [attr.for]="'color-' + s.id">Color</label>
-                        <app-campoColor [idCampo]="'color-' + s.id"
-                                        [valor]="colorMuestra(s)"
-                                        [propio]="colorPropio(s)"
-                                        porDefecto="El de la tienda"
-                                        etiqueta="Color del rótulo"
-                                        [paleta]="colores"
-                                        [deshabilitado]="!puedeEditar"
-                                        (cambia)="elegirColor(s, $event)" />
-                      </div>
-                    }
-                    </div>
-
-                  @if (colorFlojo(s)) {
-                    <p class="campo-hint campo-hint--aviso">
-                      <i class="fa-solid fa-triangle-exclamation"></i>
-                      Ese color se lee flojo sobre el fondo blanco de la tienda
-                      ({{ contraste(s) }} a 1, y lo mínimo son 3 a 1). Se guarda
-                      igual, pero a un cliente con la pantalla al sol le va a costar.
-                    </p>
-                  }
-                  </div>
-                }
-
-                <!-- ========================= DISEÑO ==========================
-                     Cómo se ve: su alto, su forma y sus colores. -->
-                @if (enPestana(s, 'diseno')) {
-                  <div class="col-12">
-                    <label class="seccion-rotulo">EL ALTO</label>
-
-                    <div class="rotulo-pinta">
-                    <div class="rotulo-campo">
-                      <label [attr.for]="'alto-' + s.id">Alto de la sección</label>
-                      <select class="form-select form-select-sm" formControlName="alto"
-                              [id]="'alto-' + s.id">
-                        @for (a of altos; track a.valor) {
-                          <option [value]="a.valor">{{ a.texto }}</option>
-                        }
-                      </select>
-                    </div>
-                    <!-- Y el alto de la FRANJA DE IMÁGENES, que es otra cosa: el de
-                         arriba es el aire de alrededor y éste lo que miden las fotos.
-                         Sólo en los banners: en una sección de productos no hay
-                         ninguna franja que medir. -->
-                    @if (tieneGaleria(s)) {
-                      <div class="rotulo-campo rotulo-campo--ancho">
-                        <label [attr.for]="'altoimg-' + s.id">Alto de las imágenes</label>
-                        <select class="form-select form-select-sm" formControlName="alto_imagen"
-                                [id]="'altoimg-' + s.id">
-                          @for (a of altosImagen; track a.valor) {
-                            <option [value]="a.valor">
-                              {{ a.texto }}@if (a.px) { — {{ a.px }} px } — {{ a.pista }}
-                            </option>
-                          }
-                        </select>
-                      </div>
-                    }
-                    </div>
-
-                  <p class="campo-hint">
-                    <i class="fa-solid fa-circle-info"></i>
-                    El alto es el espacio que ocupa la sección: lo que cambia es el
-                    aire que deja, no el tamaño de las fotos ni de las tarjetas.
-                    @if (vista(s).rotulo === 'ninguno') {
-                      Esta sección no lleva nada escrito encima en la tienda:
-                      {{ vista(s).sinRotulo }}.
-                    }
-                    @if (tieneGaleria(s)) {
-                      El de las imágenes sí las mide: es el alto de la franja, y vale
-                      igual rotando, de borde a borde y en carteles.
-                    }
-                  </p>
-                  </div>
-                <!-- ---------- En qué forma salen las categorías ----------
-                     Sólo «Categorías destacadas», que es la única sección con
-                     dos maneras de pintarse. Con dibujos y no con un
-                     desplegable: «en cuadro» se entiende de un vistazo
-                     viéndolo. -->
-                @if (esDestacadas(s)) {
-                  <div class="col-12">
-                    <label class="seccion-rotulo">CÓMO SE PINTAN LAS CATEGORÍAS</label>
-
-                    <div class="disposiciones">
-                      @for (f of formasFicha; track f.valor) {
-                        <button type="button" class="disposicion"
-                                [class.is-activa]="formaDe(s) === f.valor"
-                                [attr.aria-pressed]="formaDe(s) === f.valor"
-                                [disabled]="!puedeEditar"
-                                [title]="f.ayuda"
-                                (click)="ponerForma(s, f.valor)">
-                          <span class="disposicion__dibujo"
-                                [ngClass]="'forma--' + f.valor" aria-hidden="true">
-                            <i></i><i></i><i></i>
-                          </span>
-                          <span class="disposicion__texto">{{ f.texto }}</span>
-                        </button>
-                      }
-                    </div>
-
-                    <p class="campo-hint">
-                      <i class="fa-solid fa-circle-info"></i>
-                      En círculo salen seis por fila con el nombre debajo, como
-                      hasta ahora. En cuadro salen cinco fichas anchas, con la
-                      foto entera y el nombre escrito encima.
-                    </p>
-                  </div>
-                }
-                  @if (conBotones(s)) {
-                  <!-- ---------- Cómo se enseña la sección ----------
-                       Sola, o con una imagen a un lado que puede llevar a
-                       otra página. Los cuatro dibujos y no un desplegable:
-                       «imagen a la izquierda» se entiende de un vistazo
-                       viéndolo, y leyéndolo hay que imaginárselo. -->
-                  <div class="col-12">
-                    <label class="seccion-rotulo">CÓMO SE ENSEÑA LA SECCIÓN</label>
-
-                    <div class="disposiciones">
-                      @for (d of disposiciones; track d.valor) {
-                        <button type="button" class="disposicion"
-                                [class.is-activa]="disposicionDe(s) === d.valor"
-                                [attr.aria-pressed]="disposicionDe(s) === d.valor"
-                                [disabled]="!puedeEditar"
-                                [title]="d.ayuda"
-                                (click)="ponerDisposicion(s, d.valor)">
-                          <span class="disposicion__dibujo"
-                                [ngClass]="'disposicion__dibujo--' + d.valor" aria-hidden="true">
-                            <span class="disposicion__banda"></span>
-                            <span class="disposicion__cartas"><i></i><i></i><i></i></span>
-                          </span>
-                          <span class="disposicion__texto">{{ d.texto }}</span>
-                        </button>
-                      }
-                    </div>
-
-                    <!-- Sólo con imagen a un lado: «sólo productos» y «en carteles» no llevan ninguna -->
-                    @if (conImagenAlLado(s)) {
-                      <div class="imagen-lado">
-                        <!-- La imagen tal cual la va a ver el cliente -->
-                        <div class="imagen-lado__foto">
-                          @if (hayImagen(s)) {
-                            <img [src]="s.imagen.url"
-                                 [alt]="s.imagen.alt || 'Imagen de ' + s.nombre">
-                          } @else {
-                            <span class="imagen-lado__hueco">
-                              <i class="fa-solid fa-image"></i>
-                              Todavía sin imagen
-                            </span>
-                          }
-                        </div>
-
-                        <div class="imagen-lado__campos">
-                          <div class="imagen-lado__botones">
-                            <!-- El <input type="file"> va dentro de la etiqueta:
-                                 el nativo no se puede pintar y cambia por
-                                 navegador -->
-                            <label class="btn btn-sm btn-outline-theme imagen-lado__subir"
-                                   [class.disabled]="!puedeEditar || subiendoImagen === s.id">
-                              @if (subiendoImagen === s.id) {
-                                <i class="fa-solid fa-spinner fa-spin"></i> Subiendo…
-                              } @else {
-                                <i class="fa-solid fa-upload"></i>
-                                {{ hayImagen(s) ? 'Cambiar imagen' : 'Subir imagen' }}
-                              }
-                              <input type="file" accept="image/png,image/jpeg,image/webp,image/gif"
-                                     [disabled]="!puedeEditar || subiendoImagen === s.id"
-                                     (change)="elegirImagen(s, $event)" hidden>
-                            </label>
-
-                            @if (hayImagen(s)) {
-                              <button type="button" class="btn btn-sm btn-link rotulo-quitar"
-                                      [disabled]="!puedeEditar || subiendoImagen === s.id"
-                                      (click)="quitarImagen(s)">
-                                Quitar imagen
-                              </button>
-                            }
-                          </div>
-
-                          <p class="campo-hint mb-0">
-                            <i class="fa-solid fa-circle-info"></i>
-                            jpg, png, webp o gif, hasta 4 MB. Se guarda al
-                            elegirla, sin pulsar «Guardar». Queda del alto de las
-                            tarjetas y recortada por el centro, así que una
-                            imagen más o menos cuadrada es la que mejor cae.
-                          </p>
-
-                          <app-campoTexto
-                            [control]="$any(formularios[s.id].controls['imagen_alt'])"
-                            label="QUÉ SE VE EN LA IMAGEN"
-                            placeholder="Ej.: Motos con 3 meses de gracia"
-                            [maxLength]="120"
-                            [trimEspacios]="true">
-                          </app-campoTexto>
-                          <p class="campo-hint">
-                            <i class="fa-solid fa-circle-info"></i>
-                            No se lee en pantalla: lo oye quien navega sin ver, y
-                            es lo que sale si la imagen no carga.
-                          </p>
-
-                          <app-campoTexto
-                            [control]="$any(formularios[s.id].controls['imagen_enlace'])"
-                            label="A DÓNDE LLEVA AL PULSARLA"
-                            placeholder="/motos  o  https://…"
-                            [maxLength]="250"
-                            [trimEspacios]="true">
-                          </app-campoTexto>
-                          <p class="campo-hint">
-                            <i class="fa-solid fa-circle-info"></i>
-                            Una ruta de la tienda (<code>/motos</code>) o una
-                            dirección completa. Vacío, la imagen no lleva a
-                            ningún sitio.
-                          </p>
-
-                          <!-- Sólo decide algo en los https://: lo de casa nunca
-                               abre pestaña y un http:// siempre la abre -->
-                          @if (puedeAbrirPestana(s)) {
-                            <app-checkbox
-                              [control]="$any(formularios[s.id].controls['imagen_nueva_pestana'])"
-                              [id]="'pestana-' + s.id"
-                              label="Abrirla en otra pestaña">
-                            </app-checkbox>
-                          }
-                        </div>
-                      </div>
-
-                      <!-- Se avisa y se guarda igual: el lado elegido se
-                           conserva, así que subir la imagen luego lo recupera -->
-                      @if (faltaImagen(s)) {
-                        <p class="campo-hint campo-hint--aviso">
-                          <i class="fa-solid fa-triangle-exclamation"></i>
-                          Hasta que subas la imagen, la tienda enseña esta sección
-                          sola. Lo que elegiste aquí se queda guardado.
-                        </p>
-                      }
-                    }
-                  </div>
-                <!-- ---------- El color de los botones de la tarjeta ----------
-                     Las secciones que pintan tarjetas de producto: los
-                     secciones de productos y el catálogo (desde el 09/11/2026 la tienda
-                     usa UNA sola tarjeta en todas sus pantallas). Se elige el
-                     FONDO; la letra y el icono los calcula la tienda para que
-                     se lean encima. -->
-                  <div class="col-12">
-                    <label class="seccion-rotulo">EL COLOR DE LOS BOTONES</label>
-
-                    <div class="botones-colores">
-                      @for (b of botones; track b.campo) {
-                        <div class="boton-color">
-                          <!-- La muestra ES el botón: con su fondo y con la
-                               letra que la tienda le va a poner encima -->
-                          <span class="boton-color__muestra"
-                                [style.background-color]="colorBoton(s, b)"
-                                [style.color]="textoBoton(s, b)"
-                                [title]="b.ayuda">
-                            <i class="fa-solid" [ngClass]="b.icono"></i>
-                            {{ b.texto }}
-                          </span>
-
-                          <!-- ---------- El fondo ---------- -->
-                          <span class="boton-color__que">Fondo</span>
-                          <app-campoColor [idCampo]="b.campo + '-' + s.id"
-                                          [valor]="colorBoton(s, b)"
-                                          [propio]="botonPropio(s, b)"
-                                          porDefecto="El de la tienda"
-                                          [etiqueta]="'Fondo del botón ' + b.texto"
-                                          [paleta]="colores"
-                                          [deshabilitado]="!puedeEditar"
-                                          [apilado]="true"
-                                          [compacto]="true"
-                                          (cambia)="ponerColorBoton(s, b, $event)" />
-
-                          <!-- ---------- La letra ----------
-                               Sin elegir ninguna, la tienda pone la que se lea
-                               encima del fondo; por eso la muestra de arriba
-                               ya enseña cuál sería. -->
-                          <span class="boton-color__que">Letra e icono</span>
-                          <app-campoColor [idCampo]="b.campoTexto + '-' + s.id"
-                                          [valor]="textoBoton(s, b)"
-                                          [propio]="textoPropio(s, b)"
-                                          porDefecto="La que se lea"
-                                          [etiqueta]="'Letra del botón ' + b.texto"
-                                          [paleta]="colores"
-                                          [deshabilitado]="!puedeEditar"
-                                          [apilado]="true"
-                                          [compacto]="true"
-                                          (cambia)="ponerTextoBoton(s, b, $event)" />
-
-                          <!-- Se avisa, no se prohíbe: igual que con el rótulo -->
-                          @if (botonFlojo(s, b)) {
-                            <p class="campo-hint campo-hint--aviso mb-0">
-                              <i class="fa-solid fa-triangle-exclamation"></i>
-                              Así cuesta leerlo ({{ contrasteBotonTexto(s, b) }} a 1, y lo
-                              mínimo son 4,5 a 1). Se guarda igual.
-                            </p>
-                          }
-                        </div>
-                      }
-                    </div>
-
-                    <p class="campo-hint">
-                      <i class="fa-solid fa-circle-info"></i>
-                      Se elige el fondo; la letra y el icono los pone la tienda
-                      en blanco o en negro, el que se lea encima. Sin elegir
-                      ninguno, cada botón se queda con el color de siempre.
-                    </p>
-                  </div>
-                  <!-- ---------- La tarjeta entera y su cartel ----------
-                       El fondo, el borde y el «-12%» de la esquina. Van con su
-                       muestra: el fondo y el borde por separado no dicen nada,
-                       y juntos en una tarjeta se ve en un vistazo si pegan. -->
-                  <div class="col-12">
-                    <label class="seccion-rotulo">LA TARJETA Y SU CARTEL</label>
-
-                    <!-- LA SOMBRA ES DE LA TARJETA ENTERA, como el fondo y el borde, así
-                         que va con ellos y no con los colores: no se elige ningún color,
-                         se elige cuánto se levanta del fondo de la página -->
-                    <div class="rotulo-pinta mb-2">
-                      <div class="rotulo-campo rotulo-campo--ancho">
-                        <label [attr.for]="'sombra-' + s.id">Sombra de la tarjeta</label>
-                        <select class="form-select form-select-sm" formControlName="tarjeta_sombra"
-                                [id]="'sombra-' + s.id">
-                          @for (x of sombras; track x.valor) {
-                            <option [value]="x.valor">{{ x.texto }} — {{ x.pista }}</option>
-                          }
-                        </select>
-                      </div>
-                    </div>
-
-                    <div class="tarjeta-colores">
-                      <!-- La muestra es una tarjeta de verdad, en pequeño, con
-                           los mismos colores que va a usar la tienda. Nada de
-                           aquí dentro usa variables del tema del CRM: en el
-                           tema oscuro desaparecerían sobre el fondo elegido -->
-                      <div class="tarjeta-muestra"
-                           [style.background-color]="fondoTarjeta(s)"
-                           [style.border-color]="bordeTarjeta(s)">
-                        <div class="tarjeta-muestra__media">
-                          <!-- Las dos pastillas, en el mismo orden que en la
-                               tienda: la etiqueta encima del descuento. La
-                               etiqueta sólo si hay texto, que es lo que hace
-                               la tienda -->
-                          <div class="tarjeta-muestra__carteles">
-                            @if (textoEtiqueta(s)) {
-                              <span class="tarjeta-muestra__cartel"
-                                    [style.background-color]="colorBoton(s, etiqueta)"
-                                    [style.color]="textoBoton(s, etiqueta)">{{ textoEtiqueta(s) }}</span>
-                            }
-                            <span class="tarjeta-muestra__cartel"
-                                  [style.background-color]="colorBoton(s, cartel)"
-                                  [style.color]="textoBoton(s, cartel)">-12%</span>
-                          </div>
-                          <span class="tarjeta-muestra__foto"></span>
-                        </div>
-
-                        <span class="tarjeta-muestra__nombre" [style.color]="letraTarjeta(s)">
-                          Televisor QLED 55 pulgadas 4K
-                        </span>
-
-                        <div class="tarjeta-muestra__precios" [style.border-color]="lineaTarjeta(s)">
-                          <div class="tarjeta-muestra__precio">
-                            <span class="tarjeta-muestra__rotulo" [style.color]="acentoTarjeta(s)">Tarjeta Crédito</span>
-                            <b [style.color]="letraTarjeta(s)">$160,90</b>
-                            <del [style.color]="letraFlojaTarjeta(s)">$181,82</del>
-                          </div>
-                          <div class="tarjeta-muestra__precio" [style.border-left-color]="lineaTarjeta(s)">
-                            <span class="tarjeta-muestra__rotulo" [style.color]="acentoTarjeta(s)">Crédito Directo</span>
-                            <span [style.color]="letraFlojaTarjeta(s)">Cuotas desde</span>
-                            <b [style.color]="letraTarjeta(s)">$13,41</b>
-                          </div>
-                        </div>
-                      </div>
-
-                      <div class="tarjeta-colores__campos">
-                        @for (c of coloresTarjeta; track c.campo) {
-                          <div class="tarjeta-color">
-                            <span class="boton-color__que" [title]="c.ayuda">{{ c.texto }}</span>
-
-                            <!-- La etiqueta es la única que lleva palabras: el
-                                 descuento las saca de los precios y el fondo y
-                                 el borde no llevan nada escrito. Va primero
-                                 porque sin texto no hay etiqueta, así que
-                                 elegir color antes no sirve de nada -->
-                            @if (c.campoRotulo) {
-                              <app-campoTexto
-                                [control]="$any(formularios[s.id].controls[c.campoRotulo])"
-                                label="QUÉ DICE"
-                                placeholder="Ej.: NUEVO, LIQUIDACIÓN"
-                                [maxLength]="30"
-                                [trimEspacios]="true">
-                              </app-campoTexto>
-                              <p class="campo-hint mb-0">
-                                <i class="fa-solid fa-circle-info"></i>
-                                Vacío, no sale la pastilla. Sale en todas las
-                                tarjetas de esta sección.
-                              </p>
-                            }
-
-                            <app-campoColor [idCampo]="c.campo + '-' + s.id"
-                                            [valor]="colorBoton(s, c)"
-                                            [propio]="botonPropio(s, c)"
-                                            porDefecto="El de la tienda"
-                                            [etiqueta]="c.texto"
-                                            [paleta]="colores"
-                                            [deshabilitado]="!puedeEditar"
-                                            (cambia)="ponerColorBoton(s, c, $event)" />
-
-                            <!-- Sólo el cartel tiene letra: el fondo y el borde
-                                 de la tarjeta no llevan nada escrito -->
-                            @if (c.campoTexto) {
-                              <!-- «Letra» a secas: cada caja ya lleva arriba de
-                                   qué es, y «Letra del cartel» dentro de la de
-                                   la etiqueta decía otra cosa -->
-                              <span class="boton-color__que">Letra</span>
-                              <app-campoColor [idCampo]="c.campoTexto + '-' + s.id"
-                                              [valor]="textoBoton(s, c)"
-                                              [propio]="textoPropio(s, c)"
-                                              porDefecto="La que se lea"
-                                              [etiqueta]="'Letra del ' + c.texto"
-                                              [paleta]="colores"
-                                              [deshabilitado]="!puedeEditar"
-                                              (cambia)="ponerTextoBoton(s, c, $event)" />
-
-                              @if (botonFlojo(s, c)) {
-                                <p class="campo-hint campo-hint--aviso mb-0">
-                                  <i class="fa-solid fa-triangle-exclamation"></i>
-                                  Así cuesta leerlo ({{ contrasteBotonTexto(s, c) }} a 1, y lo
-                                  mínimo son 4,5 a 1). Se guarda igual.
-                                </p>
-                              }
-                            }
-
-                            <!-- Que no se lea la letra es una cosa; que el
-                                 cartel entero se pierda dentro de la tarjeta,
-                                 otra -->
-                            @if (cartelSeConfunde(s, c)) {
-                              <p class="campo-hint campo-hint--aviso mb-0">
-                                <i class="fa-solid fa-triangle-exclamation"></i>
-                                Con ese fondo, el cartel casi no se distingue de
-                                la tarjeta. Se guarda igual.
-                              </p>
-                            }
-                          </div>
-                        }
-                      </div>
-                    </div>
-
-                    <p class="campo-hint">
-                      <i class="fa-solid fa-circle-info"></i>
-                      El nombre y los precios no se eligen: la tienda los aclara
-                      o los oscurece sola para que se lean encima del fondo que
-                      pongas. Sin elegir nada, la tarjeta se queda blanca con su
-                      borde gris, como hoy.
-                    </p>
-                  </div>
-                  }
-                }
-
-                <!-- ======================= CUÁNDO SE VE ======================
-                     Entre qué fechas sale sola. -->
-                @if (enPestana(s, 'cuando')) {
-                <div class="col-12">
-                  <label class="seccion-rotulo">ENTRE QUÉ FECHAS SE VE <span>opcional</span></label>
-                  <div class="row g-2">
-                    <div class="col-6 col-md-3">
-                      <input type="datetime-local" class="form-control form-control-sm"
-                             formControlName="desde" aria-label="Desde">
-                      <small class="seccion-pie">Desde</small>
-                    </div>
-                    <div class="col-6 col-md-3">
-                      <input type="datetime-local" class="form-control form-control-sm"
-                             formControlName="hasta" aria-label="Hasta">
-                      <small class="seccion-pie">Hasta</small>
-                    </div>
-                  </div>
-                  <p class="campo-hint">
-                    <i class="fa-solid fa-circle-info"></i>
-                    Para dejar lista la sección de una campaña: se enciende y se
-                    apaga sola. Vacías, se ve siempre.
-                  </p>
-                </div>
-                }
-                </div>
-
-              <!-- ---------- Lo que sólo tienen los banners ----------
-                   Su nombre y el botón de borrarlo. El nombre va por su
-                   propia puerta y no con «Guardar la sección»: lo lleva
-                   también a su galería, y mezclarlo con lo demás haría que un
-                   guardado del rótulo pudiera renombrar la galería sin que
-                   nadie lo pidiera. -->
-              @if (s.es_banner) {
-                @if (enPestana(s, 'diseno')) {
-                <!-- ---------- Cómo se enseña este banner ----------
-                     Las mismas imágenes, con sus mismos enlaces, de dos
-                     maneras. Con dibujos y no con un desplegable: «en
-                     carteles» se entiende viéndolo. -->
-                <div class="col-12">
-                  <label class="seccion-rotulo">CÓMO SE ENSEÑAN SUS IMÁGENES</label>
-
-                  <div class="disposiciones">
-                    @for (v of vistasBanner; track v.valor) {
-                      <button type="button" class="disposicion"
-                              [class.is-activa]="vistaDe(s) === v.valor"
-                              [attr.aria-pressed]="vistaDe(s) === v.valor"
-                              [disabled]="!puedeEditar"
-                              [title]="v.ayuda"
-                              (click)="ponerVista(s, v.valor)">
-                        <span class="disposicion__dibujo"
-                              [ngClass]="'vista-banner--' + v.valor" aria-hidden="true">
-                          @if (v.valor === 'rotativo') {
-                            <span class="vista-banner__franja"></span>
-                          } @else {
-                            <span class="vista-banner__carteles"><i></i><i></i><i></i><i></i></span>
-                          }
-                        </span>
-                        <span class="disposicion__texto">{{ v.texto }}</span>
-                      </button>
-                    }
-                  </div>
-
-                  <p class="campo-hint">
-                    <i class="fa-solid fa-circle-info"></i>
-                    En carteles salen todas a la vez, como las categorías en
-                    promoción pero sin texto ni botón: sólo la imagen. Cada una
-                    sigue llevando a donde le pusiste en «A dónde lleva».
-                  </p>
-                </div>
-                }
-
-                <!-- El nombre es de los que administran, no de la tienda: va con el contenido -->
-                @if (enPestana(s, 'contenido')) {
-                <div class="banner-propio">
-                  <div class="banner-propio__nombre">
-                    <label class="seccion-rotulo" [attr.for]="'nombre-' + s.id">
-                      CÓMO SE LLAMA AQUÍ DENTRO
-                    </label>
-                    <div class="banner-propio__fila">
-                      <input type="text" class="form-control form-control-sm"
-                             [id]="'nombre-' + s.id" formControlName="nombre"
-                             maxlength="100" placeholder="Ej.: Banner de Navidad"
-                             [attr.disabled]="puedeEditar ? null : ''">
-                      <button type="button" class="btn btn-sm btn-white"
-                              [disabled]="!puedeRenombrar(s)"
-                              (click)="renombrarBanner(s)">
-                        {{ bannerOcupado === s.id ? 'Guardando…' : 'Guardar nombre' }}
-                      </button>
-                    </div>
-                    <p class="campo-hint">
-                      <i class="fa-solid fa-circle-info"></i>
-                      Es para reconocerlo en esta lista; el cliente no lo lee.
-                      Encima de un banner no se escribe nada.
-                    </p>
-                  </div>
-
-                  @if (puedeEliminar) {
-                    <button type="button" class="btn btn-sm btn-outline-danger"
-                            [disabled]="!!bannerOcupado" (click)="borrarBanner(s)">
-                      <i class="fa fa-trash"></i> Borrar este banner
-                    </button>
-                  }
-                </div>
-                }
-              }
-
-              <!-- ---------- Quitar una sección de productos de ESTA página ----------
-                   No es la papelera: la sección y sus productos siguen en
-                   «Grupos de productos», y se puede volver a añadir. Por eso
-                   el botón dice lo que hace y el aviso lo repite. -->
-              @if (s.grupo_productos_id && puedeEliminar && enPestana(s, 'contenido')) {
-                <div class="seccion-productos-propia">
-                  <p class="campo-hint mb-0">
-                    <i class="fa-solid fa-circle-info"></i>
-                    <span>
-                      Los productos de esta sección se eligen en
-                      <a routerLink="/ecommerce/grupo-productos">Grupos de productos</a>,
-                      y son los mismos en todas las páginas donde salga. Lo de aquí
-                      —el rótulo, los colores, el sitio— es sólo de esta página.
-                    </span>
-                  </p>
-                  <button type="button" class="btn btn-sm btn-outline-danger"
-                          [disabled]="trabajando" (click)="quitarSeccionProductos(s)">
-                    <i class="fa fa-eye-slash"></i> Quitar de esta página
-                  </button>
-                </div>
-              }
-
-
-              <!-- Lo que enseña: su galería, dónde se llena, o lo que falta.
-                   Va en «Contenido», que es su pregunta: las imágenes de un banner son
-                   lo que enseña, no cómo se ve -->
-              @if (enPestana(s, 'contenido')) {
-              <div class="seccion-contenido">
-                @if (s.fuente.tipo === 'galeria') {
-                  <app-galeriaImagenes
-                    [clave]="$any(s.fuente.galeria)"
-                    [puedeCrear]="puedeCrear"
-                    [puedeEditar]="puedeEditar"
-                    [puedeEliminar]="puedeEliminar"
-                    (cambiada)="galeriaCambiada()">
-                  </app-galeriaImagenes>
-
-                } @else if (seLlenaEn(s); as donde) {
-                  <!-- Se llena en otra pantalla, y no es un «falta»: se dice
-                       la regla y se lleva allí, que es lo que se va a hacer. -->
-                  <div class="seccion-enlace">
-                    <i class="fa-solid" [ngClass]="vista(s).icono"></i>
-                    <div>
-                      <b>Esta sección se llena en «{{ donde.pantalla }}».</b>
-                      {{ donde.regla }}
-
-                      <!-- Lo que todavía no hace en la tienda, aparte de la
-                           regla: una cosa es dónde se llena y otra si el
-                           cliente la ve. -->
-                      @if (avisoTienda(s); as aviso) {
-                        <p class="campo-hint campo-hint--aviso mt-2 mb-0">
-                          <i class="fa-solid fa-triangle-exclamation"></i> {{ aviso }}
-                        </p>
-                      }
-
-                      <div class="mt-2">
-                        <!-- Con la sección puesta: llegar a la lista y tener que
-                             buscar la que se estaba mirando es el paso que sobra -->
-                        <a class="btn btn-xs btn-primary"
-                           [routerLink]="donde.ruta"
-                           [queryParams]="donde.params ?? null">
-                          <i class="fa fa-arrow-right"></i> Ir a {{ donde.pantalla }}
-                        </a>
-                      </div>
-                    </div>
-                  </div>
-
-                } @else {
-                  <div class="seccion-pendiente">
-                    <i class="fa-solid fa-hammer"></i>
-                    <div>
-                      <b>Todavía no se puede llenar desde aquí.</b>
-                      Falta {{ s.fuente.falta }}. Mientras tanto la tienda se
-                      salta esta sección, así que puede quedarse encendida sin
-                      estropear nada: el orden y las fechas que pongas ahora
-                      valen igual cuando llegue.
-                    </div>
-                  </div>
-                }
-              </div>
-              }
-
-              @if (s.updated_at) {
-                <small class="seccion-pie">
-                  Último cambio: {{ s.updated_at }} · {{ s.updated_by || '—' }}
-                </small>
-              }
+            </div>
+            }
           </div>
 
         } @else {
@@ -1838,10 +938,1159 @@
                pantalla en blanco -->
           <div class="inicio-elige">
             <i class="fa-solid fa-hand-pointer"></i>
-            <p class="mb-0">Elige una sección de la izquierda para configurarla.</p>
+            <p class="mb-0">
+              {{ cuerpoElegido
+                 ? 'Elige una sección del árbol para verla aquí.'
+                 : 'Pulsa una página del árbol para ver sus secciones.' }}
+            </p>
           </div>
         }
       </div>
+
+      <!-- ---------- EL DIVISOR DEL PANEL (sólo con el panel abierto) ---------- -->
+      @if (panelAbierto) {
+        <div class="inicio-divisor"
+             role="separator"
+             aria-orientation="vertical"
+             title="Arrastra para cambiar el ancho de los estilos (doble clic: el de siempre)"
+             (pointerdown)="iniciarRedimension($event, 'panel')"
+             (dblclick)="anchoPorDefecto('panel')">
+        </div>
+      }
+
+      <!-- ============================================================
+           ZONA 3 · EL PANEL «ESTILOS»
+
+           LOS CAMPOS SALEN DE LA PLANTILLA: cada bloque se pinta si el
+           tipo de sección tiene ese ajuste. Un tipo nuevo que lleve rótulo
+           y alto enseña sus dos campos sin que nadie añada un caso aquí.
+
+           SE CIERRA DEL TODO con su pestaña lateral, y entonces la previa
+           se lleva todo el sitio: es para lo que está.
+           ============================================================ -->
+      @if (panelAbierto) {
+        <aside class="panel-estilos" id="panel_estilos"
+               [style.flex]="'0 0 ' + anchoPanel + 'px'"
+               aria-label="Estilos de la sección">
+
+          <div class="inicio-lateral__cabecera">
+            <span class="inicio-lateral__titulo">
+              <i class="fa-solid fa-palette"></i> Estilos
+            </span>
+            <button type="button" class="btn btn-xs btn-white" title="Ocultar los estilos"
+                    (click)="alternarPanel()">
+              <i class="fa fa-xmark"></i>
+            </button>
+          </div>
+
+          <div class="panel-estilos__cuerpo">
+            @if (laElegida; as s) {
+              @if (formulario) {
+                <div [formGroup]="formulario">
+
+                  <!-- ===================== LAS PESTAÑAS =====================
+                       Las que no tienen nada que enseñar en esta sección no se
+                       pintan, y ahora se sabe mirando la plantilla. -->
+                  <div class="pestanas" role="tablist">
+                    @for (p of pestanasDeLaElegida; track p.valor) {
+                      <button type="button" class="pestanas__boton" role="tab"
+                              [class.is-activa]="enPestana(p.valor)"
+                              [attr.aria-selected]="enPestana(p.valor)"
+                              [title]="p.pista"
+                              (click)="pestana = p.valor">
+                        <i class="fa-solid" [ngClass]="p.icono"></i>
+                        <span>{{ p.texto }}</span>
+                        <!-- CUÁNTAS PIEZAS LLEVA DENTRO, sin tener que entrar:
+                             en una cinta es la pregunta de siempre («¿le puse
+                             ya las frases?»), y el árbol sólo dice si está
+                             vacía o no. -->
+                        @if (p.valor === 'contenido' && esDelMotor && contenidos.length) {
+                          <span class="pestanas__cuenta">{{ elementos.length }}</span>
+                        }
+                      </button>
+                    }
+                  </div>
+
+                  <div class="row g-2">
+
+                  <!-- ==================================================================
+                       LAS OCHO CLÁSICAS: su editor escrito a mano.
+                       ==================================================================
+                       Los trece tipos de la etapa 5 van por el editor genérico de más
+                       abajo, y LAS DOS CARAS SON EXCLUYENTES: hay claves que están en los
+                       dos lados y quieren decir cosas distintas (`segundos` lo manda una
+                       palanca aquí y el campo `rotar_solo` allá; `alto` es una opción
+                       aquí y un número de píxeles en la cuenta regresiva). -->
+                  @if (!esDelMotor) {
+
+                  <!-- ======================== CONTENIDO ========================
+                       Qué enseña y de dónde sale. Lo primero que se decide. -->
+                  @if (enPestana('contenido')) {
+
+                    <!-- CÓMO SE LLAMA AQUÍ DENTRO. Lo tienen TODAS las secciones:
+                         es su nombre en el árbol, y es como se reconoce entre
+                         las demás. No es el rótulo, y se dice. -->
+                    <div class="col-12">
+                      <label class="seccion-rotulo" for="sec-nombre">
+                        CÓMO SE LLAMA AQUÍ DENTRO
+                      </label>
+                      <input type="text" class="form-control form-control-sm"
+                             id="sec-nombre" formControlName="nombre"
+                             maxlength="100" placeholder="Ej.: Banner de Navidad"
+                             [attr.disabled]="puedeEditar ? null : ''">
+                      <p class="campo-hint">
+                        <i class="fa-solid fa-circle-info"></i>
+                        Es para reconocerla en el árbol; el cliente no lo lee.
+                        @if (conRotulo) {
+                          Lo que él lee encima se escribe en «Texto».
+                        }
+                      </p>
+                    </div>
+
+                    <!-- ---------- De dónde sale lo que enseña ----------
+                         Sólo si la plantilla tiene el campo, y sólo en una
+                         página que apunte a una categoría o a una marca: en la
+                         principal no hay «lo de esta página».
+
+                         Se dice CON SUS NOMBRES lo que va a enseñar cada
+                         opción: «las categorías que cuelgan de Movilidad» se
+                         entiende y «de esta página» hay que adivinarlo. -->
+                    @if (miraElAlcance) {
+                      <div class="col-12">
+                        <label class="seccion-rotulo">DE DÓNDE SALEN</label>
+
+                        <div class="destinos">
+                          @for (a of alcances; track a.valor) {
+                            <button type="button" class="destino"
+                                    [class.is-activo]="alcanceDe === a.valor"
+                                    [attr.aria-pressed]="alcanceDe === a.valor"
+                                    [disabled]="!puedeEditar"
+                                    (click)="poner('alcance', a.valor)">
+                              <i class="fa-solid"
+                                 [ngClass]="a.valor === 'cuerpo' ? 'fa-sitemap' : 'fa-store'"></i>
+                              {{ a.texto }}
+                            </button>
+                          }
+                        </div>
+
+                        <p class="campo-hint">
+                          <i class="fa-solid fa-circle-info"></i>
+                          <span>{{ queEnsena }}</span>
+                        </p>
+                      </div>
+                    }
+
+                    <!-- ---------- Cuántas antes del botón ----------
+                         Sólo la vista paginada: las otras cuatro son una fila, y
+                         en una fila «cuántas salen» lo decide el ancho de la
+                         pantalla. -->
+                    @if (tiene('por_pagina') && esDeGrupo && esPaginadaLa()) {
+                      <div class="col-12">
+                        <label class="seccion-rotulo" for="por-pagina">
+                          CUÁNTAS SALEN ANTES DEL BOTÓN
+                        </label>
+
+                        <div class="input-group input-group-sm campo-segundos">
+                          <input type="number" class="form-control form-control-sm"
+                                 id="por-pagina" formControlName="por_pagina"
+                                 [min]="campo('por_pagina')?.minimo"
+                                 [max]="campo('por_pagina')?.maximo" step="1" placeholder="12"
+                                 [attr.disabled]="puedeEditar ? null : ''">
+                          <span class="input-group-text">productos</span>
+                        </div>
+
+                        <p class="campo-hint">
+                          <i class="fa-solid fa-circle-info"></i>
+                          <span>
+                            Entre {{ campo('por_pagina')?.minimo }} y
+                            {{ campo('por_pagina')?.maximo }}; vacío, <b>12</b>, que
+                            es lo que usa el catálogo de la tienda. Debajo sale «Ver
+                            más productos» mientras queden, y la dirección va
+                            contando las páginas —así el botón «atrás» del navegador
+                            funciona y se puede compartir una página concreta—.
+                          </span>
+                        </p>
+
+                        <p class="campo-hint">
+                          <i class="fa-solid fa-circle-info"></i>
+                          <span>
+                            <b>La columna de filtros no se arma aquí</b>: sale de la
+                            ficha de los productos. La categoría, la marca y cada
+                            característica que esté llena filtran solas, y el precio
+                            siempre. Las que el diccionario marca como <b>NÚMERO</b>
+                            —el kilometraje, el año de fabricación— salen con una
+                            barra de «desde–hasta» cuando tienen muchos valores
+                            distintos; con pocos, con casillas, y con su unidad detrás.
+                          </span>
+                        </p>
+                      </div>
+                    }
+
+                    <!-- ---------- Si la fila pasa sola ----------
+                         La fila se mueve con las flechas desde siempre; esto la
+                         hace pasar sola cada tantos segundos. Con palanca y no
+                         sólo con el número en blanco porque son dos preguntas
+                         distintas —si se mueve, y cada cuánto—, y porque
+                         apagarla sin perder el número deja volver atrás.
+
+                         La paginada no se mueve: se baja. -->
+                    @if (tiene('segundos') && esDeGrupo && !esPaginadaLa()) {
+                      <div class="col-12">
+                        <label class="seccion-rotulo">CÓMO SE MUEVE LA FILA</label>
+
+                        <div class="segundos-fila">
+                          <label class="form-check form-switch palanca mb-0">
+                            <input class="form-check-input" type="checkbox" role="switch"
+                                   id="mueve-sola" formControlName="mueve_sola"
+                                   [attr.disabled]="puedeEditar ? null : ''">
+                            <span class="form-check-label">
+                              {{ seMueveSola ? 'Pasa sola' : 'Sólo con las flechas' }}
+                            </span>
+                          </label>
+
+                          @if (seMueveSola) {
+                            <div class="input-group input-group-sm campo-segundos">
+                              <input type="number" class="form-control form-control-sm"
+                                     id="segundos-fila" formControlName="segundos"
+                                     [min]="campo('segundos')?.minimo"
+                                     [max]="campo('segundos')?.maximo" step="1" placeholder="5"
+                                     [attr.disabled]="puedeEditar ? null : ''">
+                              <span class="input-group-text">segundos</span>
+                            </div>
+                          }
+                        </div>
+
+                        <p class="campo-hint">
+                          <i class="fa-solid fa-circle-info"></i>
+                          Apagada, la fila se queda quieta y el cliente la mueve con
+                          las flechas. Encendida, pasa de tarjeta cada tantos
+                          segundos —entre {{ campo('segundos')?.minimo }} y
+                          {{ campo('segundos')?.maximo }}; vacío, 5— y para mientras
+                          él tiene el mouse encima.
+                        </p>
+                      </div>
+                    }
+
+                    <!-- ---------- Cada cuánto se mueve ----------
+                         En los banners. Rotando cambia la imagen; en carteles, la
+                         página de carteles. -->
+                    @if (tiene('segundos') && tieneGaleria) {
+                      <div class="col-12">
+                        <label class="seccion-rotulo" for="segundos-banner">
+                          CADA CUÁNTO CAMBIA
+                          {{ queCambia === 'de imagen' ? 'DE IMAGEN' : 'DE PÁGINA' }}
+                          <span>opcional</span>
+                        </label>
+                        <div class="row g-2">
+                          <div class="col-6 col-md-5">
+                            <div class="input-group input-group-sm">
+                              <input type="number" class="form-control form-control-sm"
+                                     id="segundos-banner" formControlName="segundos"
+                                     [min]="campo('segundos')?.minimo"
+                                     [max]="campo('segundos')?.maximo" step="1" placeholder="5"
+                                     [attr.disabled]="puedeEditar ? null : ''">
+                              <span class="input-group-text">segundos</span>
+                            </div>
+                          </div>
+                        </div>
+                        <p class="campo-hint">
+                          <i class="fa-solid fa-circle-info"></i>
+                          Cada cuánto cambia {{ queCambia }}, entre
+                          {{ campo('segundos')?.minimo }} y
+                          {{ campo('segundos')?.maximo }} segundos. Vacío, cada 5,
+                          que es como ha ido siempre. Para mientras el cliente tiene
+                          el mouse encima.
+                        </p>
+                      </div>
+                    }
+
+                    <!-- Lo que enseña: su galería, o dónde se llena.
+                         Va en «Contenido», que es su pregunta: las imágenes de un
+                         banner son lo que enseña, no cómo se ve. -->
+                    <div class="col-12">
+                      <div class="seccion-contenido">
+                        @if (tieneGaleria && s.galeria_clave) {
+                          <app-galeriaImagenes
+                            [clave]="s.galeria_clave"
+                            [puedeCrear]="puedeCrear"
+                            [puedeEditar]="puedeEditar"
+                            [puedeEliminar]="puedeEliminar"
+                            (cambiada)="galeriaCambiada()">
+                          </app-galeriaImagenes>
+
+                        } @else if (seLlenaEn; as donde) {
+                          <!-- Se llena en otra pantalla, y no es un «falta»: se
+                               dice la regla y se lleva allí, que es lo que se va
+                               a hacer. -->
+                          <div class="seccion-enlace">
+                            <i class="fa-solid" [ngClass]="s.icono || vista(s).icono"></i>
+                            <div>
+                              <b>Esta sección se llena en «{{ donde.pantalla }}».</b>
+                              {{ donde.regla }}
+
+                              <div class="mt-2">
+                                <!-- Con el grupo puesto: llegar a la lista y tener
+                                     que buscar el que se estaba mirando es el paso
+                                     que sobra -->
+                                <a class="btn btn-xs btn-primary"
+                                   [routerLink]="donde.ruta"
+                                   [queryParams]="donde.params ?? null">
+                                  <i class="fa fa-arrow-right"></i> Ir a {{ donde.pantalla }}
+                                </a>
+                              </div>
+                            </div>
+                          </div>
+                        }
+                      </div>
+                    </div>
+                  }
+
+                  <!-- ========================== TEXTO ==========================
+                       Lo que el cliente lee encima de la sección, y con qué pinta. -->
+                  @if (enPestana('texto')) {
+                    @if (tiene('titulo')) {
+                      <div class="col-12" [class.col-md-6]="conSubtitulo">
+                        <app-campoTexto
+                          [control]="$any(formulario.controls['titulo'])"
+                          label="CÓMO SE LLAMA EN LA TIENDA"
+                          [placeholder]="ejemploRotulo"
+                          [maxLength]="campo('titulo')?.largo_maximo || 80"
+                          [trimEspacios]="true">
+                        </app-campoTexto>
+                        <p class="campo-hint">
+                          <i class="fa-solid fa-circle-info"></i>
+                          Es lo que lee el cliente encima de esta sección en la
+                          página web. {{ rotuloVacio }}
+                        </p>
+                      </div>
+                    }
+                    @if (conSubtitulo) {
+                      <div class="col-12 col-md-6">
+                        <app-campoTexto
+                          [control]="$any(formulario.controls['subtitulo'])"
+                          label="LA LÍNEA DE ABAJO"
+                          placeholder="Debajo del nombre, más pequeña"
+                          [maxLength]="campo('subtitulo')?.largo_maximo || 80"
+                          [trimEspacios]="true">
+                        </app-campoTexto>
+                      </div>
+                    }
+
+                    @if (tiene('rotulo_tamano') || tiene('rotulo_fuente') || tiene('rotulo_color')) {
+                      <div class="col-12">
+                        <label class="seccion-rotulo">CON QUÉ LETRA SE LEE</label>
+
+                        <div class="rotulo-pinta">
+                          @if (tiene('rotulo_tamano')) {
+                            <div class="rotulo-campo">
+                              <label for="tamano">Tamaño de la letra</label>
+                              <select class="form-select form-select-sm"
+                                      formControlName="rotulo_tamano" id="tamano">
+                                @for (t of opciones('rotulo_tamano'); track t.valor) {
+                                  <option [value]="t.valor">{{ t.texto }}</option>
+                                }
+                              </select>
+                            </div>
+                          }
+
+                          @if (tiene('rotulo_fuente')) {
+                            <div class="rotulo-campo rotulo-campo--ancho">
+                              <label for="fuente">Tipo de letra</label>
+                              <select class="form-select form-select-sm"
+                                      formControlName="rotulo_fuente" id="fuente">
+                                @for (f of fuentes; track f.valor) {
+                                  <option [value]="f.valor">{{ f.texto }} — {{ f.pista }}</option>
+                                }
+                              </select>
+                            </div>
+                          }
+
+                          <!-- La misma paleta del administrador de archivos: el
+                               selector del navegador escondido en una muestra
+                               redonda, el código al lado y los colores de siempre -->
+                          @if (tiene('rotulo_color')) {
+                            <div class="rotulo-campo rotulo-campo--ancho color-bloque">
+                              <label for="color">Color</label>
+                              <app-campoColor idCampo="color"
+                                              [valor]="colorMuestra"
+                                              [propio]="colorPropio"
+                                              porDefecto="El de la tienda"
+                                              etiqueta="Color del rótulo"
+                                              [paleta]="colores"
+                                              [deshabilitado]="!puedeEditar"
+                                              (cambia)="elegirColor($event)" />
+                            </div>
+                          }
+                        </div>
+
+                        @if (colorFlojo) {
+                          <p class="campo-hint campo-hint--aviso">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                            Ese color se lee flojo sobre el fondo blanco de la tienda
+                            ({{ contraste }} a 1, y lo mínimo son 3 a 1). Se guarda
+                            igual, pero a un cliente con la pantalla al sol le va a
+                            costar.
+                          </p>
+                        }
+                      </div>
+                    }
+                  }
+
+                  <!-- ========================= DISEÑO ==========================
+                       Cómo se ve: su alto, su forma y sus colores. -->
+                  @if (enPestana('diseno')) {
+
+                    @if (tiene('alto')) {
+                      <div class="col-12">
+                        <label class="seccion-rotulo">EL ALTO</label>
+
+                        <div class="rotulo-pinta">
+                          <div class="rotulo-campo">
+                            <label for="alto">Alto de la sección</label>
+                            <select class="form-select form-select-sm"
+                                    formControlName="alto" id="alto">
+                              @for (a of opciones('alto'); track a.valor) {
+                                <option [value]="a.valor">{{ a.texto }}</option>
+                              }
+                            </select>
+                          </div>
+                          <!-- Y el alto de la FRANJA DE IMÁGENES, que es otra
+                               cosa: el de arriba es el aire de alrededor y éste lo
+                               que miden las fotos. -->
+                          @if (tiene('alto_imagen')) {
+                            <div class="rotulo-campo rotulo-campo--ancho">
+                              <label for="altoimg">Alto de las imágenes</label>
+                              <select class="form-select form-select-sm"
+                                      formControlName="alto_imagen" id="altoimg">
+                                @for (a of opciones('alto_imagen'); track a.valor) {
+                                  <option [value]="a.valor">
+                                    {{ a.texto }}@if (a.pista) { — {{ a.pista }} }
+                                  </option>
+                                }
+                              </select>
+                            </div>
+                          }
+                        </div>
+
+                        <p class="campo-hint">
+                          <i class="fa-solid fa-circle-info"></i>
+                          El alto es el espacio que ocupa la sección: lo que cambia
+                          es el aire que deja, no el tamaño de las fotos ni de las
+                          tarjetas.
+                          @if (!conRotulo) {
+                            Esta sección no lleva nada escrito encima en la tienda:
+                            {{ vista(s).sinRotulo }}.
+                          }
+                          @if (tiene('alto_imagen')) {
+                            El de las imágenes sí las mide: es el alto de la franja,
+                            y vale igual rotando, de borde a borde y en carteles.
+                          }
+                        </p>
+                      </div>
+                    }
+
+                    <!-- ---------- Cómo se enseñan sus imágenes ----------
+                         Las mismas imágenes, con sus mismos enlaces, de dos
+                         maneras. Con dibujos y no con un desplegable: «en
+                         carteles» se entiende viéndolo. -->
+                    @if (tiene('vista')) {
+                      <div class="col-12">
+                        <label class="seccion-rotulo">CÓMO SE ENSEÑAN SUS IMÁGENES</label>
+
+                        <div class="disposiciones">
+                          @for (v of vistasBanner; track v.valor) {
+                            <button type="button" class="disposicion"
+                                    [class.is-activa]="vistaDe === v.valor"
+                                    [attr.aria-pressed]="vistaDe === v.valor"
+                                    [disabled]="!puedeEditar"
+                                    [title]="v.ayuda"
+                                    (click)="ponerVista(v.valor)">
+                              <span class="disposicion__dibujo"
+                                    [ngClass]="'vista-banner--' + v.valor" aria-hidden="true">
+                                @if (v.valor === 'rotativo') {
+                                  <span class="vista-banner__franja"></span>
+                                } @else {
+                                  <span class="vista-banner__carteles"><i></i><i></i><i></i><i></i></span>
+                                }
+                              </span>
+                              <span class="disposicion__texto">{{ v.texto }}</span>
+                            </button>
+                          }
+                        </div>
+
+                        <p class="campo-hint">
+                          <i class="fa-solid fa-circle-info"></i>
+                          En carteles salen todas a la vez, como las categorías en
+                          promoción pero sin texto ni botón: sólo la imagen. Cada una
+                          sigue llevando a donde le pusiste en «A dónde lleva».
+                        </p>
+                      </div>
+                    }
+
+                    <!-- ---------- En qué forma salen las categorías ----------
+                         Con dibujos y no con un desplegable: «en cuadro» se
+                         entiende de un vistazo viéndolo. -->
+                    @if (tiene('forma')) {
+                      <div class="col-12">
+                        <label class="seccion-rotulo">CÓMO SE PINTAN LAS CATEGORÍAS</label>
+
+                        <div class="disposiciones">
+                          @for (f of formasFicha; track f.valor) {
+                            <button type="button" class="disposicion"
+                                    [class.is-activa]="formaDe === f.valor"
+                                    [attr.aria-pressed]="formaDe === f.valor"
+                                    [disabled]="!puedeEditar"
+                                    [title]="f.ayuda"
+                                    (click)="ponerForma(f.valor)">
+                              <span class="disposicion__dibujo"
+                                    [ngClass]="'forma--' + f.valor" aria-hidden="true">
+                                <i></i><i></i><i></i>
+                              </span>
+                              <span class="disposicion__texto">{{ f.texto }}</span>
+                            </button>
+                          }
+                        </div>
+
+                        <p class="campo-hint">
+                          <i class="fa-solid fa-circle-info"></i>
+                          En círculo salen seis por fila con el nombre debajo, como
+                          hasta ahora. En cuadro salen cinco fichas anchas, con la
+                          foto entera y el nombre escrito encima.
+                        </p>
+                      </div>
+                    }
+
+                    <!-- ---------- Cómo se enseña la sección ----------
+                         Sola, o con una imagen a un lado que puede llevar a otra
+                         página. Los cuatro dibujos y no un desplegable: «imagen a
+                         la izquierda» se entiende de un vistazo. -->
+                    @if (tiene('disposicion')) {
+                      <div class="col-12">
+                        <label class="seccion-rotulo">CÓMO SE ENSEÑA LA SECCIÓN</label>
+
+                        <div class="disposiciones">
+                          @for (d of disposiciones; track d.valor) {
+                            <button type="button" class="disposicion"
+                                    [class.is-activa]="disposicionDe === d.valor"
+                                    [attr.aria-pressed]="disposicionDe === d.valor"
+                                    [disabled]="!puedeEditar"
+                                    [title]="d.ayuda"
+                                    (click)="ponerDisposicion(d.valor)">
+                              <span class="disposicion__dibujo"
+                                    [ngClass]="'disposicion__dibujo--' + d.valor" aria-hidden="true">
+                                <span class="disposicion__banda"></span>
+                                <span class="disposicion__cartas"><i></i><i></i><i></i></span>
+                              </span>
+                              <span class="disposicion__texto">{{ d.texto }}</span>
+                            </button>
+                          }
+                        </div>
+
+                        <!-- Sólo con imagen a un lado: «sólo productos» y «en
+                             carteles» no llevan ninguna -->
+                        @if (conImagenAlLado && tiene('imagen')) {
+                          <div class="imagen-lado">
+                            <!-- La imagen tal cual la va a ver el cliente -->
+                            <div class="imagen-lado__foto">
+                              @if (hayImagen) {
+                                <img [src]="imagenUrl"
+                                     [alt]="valor('imagen_alt') || ('Imagen de ' + s.nombre)">
+                              } @else {
+                                <span class="imagen-lado__hueco">
+                                  <i class="fa-solid fa-image"></i>
+                                  Todavía sin imagen
+                                </span>
+                              }
+                            </div>
+
+                            <div class="imagen-lado__campos">
+                              <div class="imagen-lado__botones">
+                                <!-- El <input type="file"> va dentro de la
+                                     etiqueta: el nativo no se puede pintar y
+                                     cambia por navegador -->
+                                <label class="btn btn-sm btn-outline-theme imagen-lado__subir"
+                                       [class.disabled]="!puedeEditar || subiendoImagen">
+                                  @if (subiendoImagen) {
+                                    <i class="fa-solid fa-spinner fa-spin"></i> Subiendo…
+                                  } @else {
+                                    <i class="fa-solid fa-upload"></i>
+                                    {{ hayImagen ? 'Cambiar imagen' : 'Subir imagen' }}
+                                  }
+                                  <input type="file"
+                                         accept="image/png,image/jpeg,image/webp,image/gif"
+                                         [disabled]="!puedeEditar || subiendoImagen"
+                                         (change)="elegirImagen($event)" hidden>
+                                </label>
+
+                                @if (hayImagen) {
+                                  <button type="button" class="btn btn-sm btn-link rotulo-quitar"
+                                          [disabled]="!puedeEditar || subiendoImagen"
+                                          (click)="quitarImagen()">
+                                    Quitar imagen
+                                  </button>
+                                }
+                              </div>
+
+                              <p class="campo-hint mb-0">
+                                <i class="fa-solid fa-circle-info"></i>
+                                jpg, png, webp o gif, hasta 4 MB. <b>Se guarda al
+                                elegirla</b>, sin pulsar «Guardar cambios»: el
+                                guardado escribe los ajustes enteros y la borraría.
+                                Queda del alto de las tarjetas y recortada por el
+                                centro, así que una imagen más o menos cuadrada es la
+                                que mejor cae.
+                              </p>
+
+                              @if (tiene('imagen_alt')) {
+                                <app-campoTexto
+                                  [control]="$any(formulario.controls['imagen_alt'])"
+                                  label="QUÉ SE VE EN LA IMAGEN"
+                                  placeholder="Ej.: Motos con 3 meses de gracia"
+                                  [maxLength]="campo('imagen_alt')?.largo_maximo || 120"
+                                  [trimEspacios]="true">
+                                </app-campoTexto>
+                                <p class="campo-hint">
+                                  <i class="fa-solid fa-circle-info"></i>
+                                  No se lee en pantalla: lo oye quien navega sin ver,
+                                  y es lo que sale si la imagen no carga.
+                                </p>
+                              }
+
+                              @if (tiene('imagen_enlace')) {
+                                <app-campoTexto
+                                  [control]="$any(formulario.controls['imagen_enlace'])"
+                                  label="A DÓNDE LLEVA AL PULSARLA"
+                                  placeholder="/motos  o  https://…"
+                                  [maxLength]="campo('imagen_enlace')?.largo_maximo || 250"
+                                  [trimEspacios]="true">
+                                </app-campoTexto>
+                                <p class="campo-hint">
+                                  <i class="fa-solid fa-circle-info"></i>
+                                  Una ruta de la tienda (<code>/motos</code>) o una
+                                  dirección completa. Vacío, la imagen no lleva a
+                                  ningún sitio.
+                                </p>
+                              }
+
+                              <!-- Sólo decide algo en los https://: lo de casa
+                                   nunca abre pestaña y un http:// siempre la abre -->
+                              @if (tiene('imagen_nueva_pestana') && puedeAbrirPestana) {
+                                <app-checkbox
+                                  [control]="$any(formulario.controls['imagen_nueva_pestana'])"
+                                  id="pestana-imagen"
+                                  label="Abrirla en otra pestaña">
+                                </app-checkbox>
+                              }
+                            </div>
+                          </div>
+
+                          <!-- Se avisa y se guarda igual: el lado elegido se
+                               conserva, así que subir la imagen luego lo recupera -->
+                          @if (faltaImagen) {
+                            <p class="campo-hint campo-hint--aviso">
+                              <i class="fa-solid fa-triangle-exclamation"></i>
+                              Hasta que subas la imagen, la tienda enseña esta
+                              sección sola. Lo que elegiste aquí se queda guardado.
+                            </p>
+                          }
+                        }
+                      </div>
+                    }
+
+                    <!-- ---------- El color de los botones de la tarjeta ----------
+                         Las secciones que pintan tarjetas de producto. Lo dice su
+                         PLANTILLA: las que las pintan llevan colgada la plantilla
+                         de la tarjeta.
+
+                         Se elige el FONDO; la letra y el icono los calcula la
+                         tienda para que se lean encima. -->
+                    @if (conBotones) {
+                      <div class="col-12">
+                        <label class="seccion-rotulo">EL COLOR DE LOS BOTONES</label>
+
+                        <div class="botones-colores">
+                          @for (b of botones; track b.campo) {
+                            <div class="boton-color">
+                              <!-- La muestra ES el botón: con su fondo y con la
+                                   letra que la tienda le va a poner encima -->
+                              <span class="boton-color__muestra"
+                                    [style.background-color]="colorBoton(b)"
+                                    [style.color]="textoBoton(b)"
+                                    [title]="b.ayuda">
+                                <i class="fa-solid" [ngClass]="b.icono"></i>
+                                {{ b.texto }}
+                              </span>
+
+                              <span class="boton-color__que">Fondo</span>
+                              <app-campoColor [idCampo]="b.campo"
+                                              [valor]="colorBoton(b)"
+                                              [propio]="botonPropio(b)"
+                                              porDefecto="El de la tienda"
+                                              [etiqueta]="'Fondo del botón ' + b.texto"
+                                              [paleta]="colores"
+                                              [deshabilitado]="!puedeEditar"
+                                              [apilado]="true"
+                                              [compacto]="true"
+                                              (cambia)="ponerColorBoton(b, $event)" />
+
+                              <!-- Sin elegir ninguna, la tienda pone la que se lea
+                                   encima del fondo; por eso la muestra de arriba ya
+                                   enseña cuál sería. -->
+                              <span class="boton-color__que">Letra e icono</span>
+                              <app-campoColor [idCampo]="$any(b.campoTexto)"
+                                              [valor]="textoBoton(b)"
+                                              [propio]="textoPropio(b)"
+                                              porDefecto="La que se lea"
+                                              [etiqueta]="'Letra del botón ' + b.texto"
+                                              [paleta]="colores"
+                                              [deshabilitado]="!puedeEditar"
+                                              [apilado]="true"
+                                              [compacto]="true"
+                                              (cambia)="ponerTextoBoton(b, $event)" />
+
+                              <!-- Se avisa, no se prohíbe: igual que con el rótulo -->
+                              @if (botonFlojo(b)) {
+                                <p class="campo-hint campo-hint--aviso mb-0">
+                                  <i class="fa-solid fa-triangle-exclamation"></i>
+                                  Así cuesta leerlo ({{ contrasteBotonTexto(b) }} a 1,
+                                  y lo mínimo son 4,5 a 1). Se guarda igual.
+                                </p>
+                              }
+                            </div>
+                          }
+                        </div>
+
+                        <p class="campo-hint">
+                          <i class="fa-solid fa-circle-info"></i>
+                          Se elige el fondo; la letra y el icono los pone la tienda
+                          en blanco o en negro, el que se lea encima. Sin elegir
+                          ninguno, cada botón se queda con el color de siempre.
+                        </p>
+                      </div>
+
+                      <!-- ---------- La tarjeta entera y su cartel ----------
+                           El fondo, el borde y el «-12%» de la esquina. Van con su
+                           muestra: el fondo y el borde por separado no dicen nada,
+                           y juntos en una tarjeta se ve en un vistazo si pegan. -->
+                      <div class="col-12">
+                        <label class="seccion-rotulo">LA TARJETA Y SU CARTEL</label>
+
+                        <!-- LA SOMBRA ES DE LA TARJETA ENTERA, como el fondo y el
+                             borde, así que va con ellos y no con los colores: no se
+                             elige ningún color, se elige cuánto se levanta del fondo
+                             de la página -->
+                        <div class="rotulo-pinta mb-2">
+                          <div class="rotulo-campo rotulo-campo--ancho">
+                            <label for="sombra">Sombra de la tarjeta</label>
+                            <select class="form-select form-select-sm"
+                                    formControlName="tarjeta_sombra" id="sombra">
+                              @for (x of sombras; track x.valor) {
+                                <option [value]="x.valor">{{ x.texto }} — {{ x.pista }}</option>
+                              }
+                            </select>
+                          </div>
+                        </div>
+
+                        <div class="tarjeta-colores">
+                          <!-- La muestra es una tarjeta de verdad, en pequeño, con
+                               los mismos colores que va a usar la tienda. Nada de
+                               aquí dentro usa variables del tema del CRM: en el tema
+                               oscuro desaparecerían sobre el fondo elegido -->
+                          <div class="tarjeta-muestra"
+                               [style.background-color]="fondoTarjeta"
+                               [style.border-color]="bordeTarjeta">
+                            <div class="tarjeta-muestra__media">
+                              <!-- Las dos pastillas, en el mismo orden que en la
+                                   tienda: la etiqueta encima del descuento, y sólo
+                                   si hay texto -->
+                              <div class="tarjeta-muestra__carteles">
+                                @if (textoEtiqueta) {
+                                  <span class="tarjeta-muestra__cartel"
+                                        [style.background-color]="colorBoton(etiqueta)"
+                                        [style.color]="textoBoton(etiqueta)">{{ textoEtiqueta }}</span>
+                                }
+                                <span class="tarjeta-muestra__cartel"
+                                      [style.background-color]="colorBoton(cartel)"
+                                      [style.color]="textoBoton(cartel)">-12%</span>
+                              </div>
+                              <span class="tarjeta-muestra__foto"></span>
+                            </div>
+
+                            <span class="tarjeta-muestra__nombre" [style.color]="letraTarjeta">
+                              Televisor QLED 55 pulgadas 4K
+                            </span>
+
+                            <div class="tarjeta-muestra__precios" [style.border-color]="lineaTarjeta">
+                              <div class="tarjeta-muestra__precio">
+                                <span class="tarjeta-muestra__rotulo"
+                                      [style.color]="acentoTarjeta">Tarjeta Crédito</span>
+                                <b [style.color]="letraTarjeta">$160,90</b>
+                                <del [style.color]="letraFlojaTarjeta">$181,82</del>
+                              </div>
+                              <div class="tarjeta-muestra__precio"
+                                   [style.border-left-color]="lineaTarjeta">
+                                <span class="tarjeta-muestra__rotulo"
+                                      [style.color]="acentoTarjeta">Crédito Directo</span>
+                                <span [style.color]="letraFlojaTarjeta">Cuotas desde</span>
+                                <b [style.color]="letraTarjeta">$13,41</b>
+                              </div>
+                            </div>
+                          </div>
+
+                          <div class="tarjeta-colores__campos">
+                            @for (c of coloresTarjeta; track c.campo) {
+                              <div class="tarjeta-color">
+                                <span class="boton-color__que" [title]="c.ayuda">{{ c.texto }}</span>
+
+                                <!-- La etiqueta es la única que lleva palabras: el
+                                     descuento las saca de los precios y el fondo y
+                                     el borde no llevan nada escrito. Va primero
+                                     porque sin texto no hay etiqueta, así que elegir
+                                     color antes no sirve de nada -->
+                                @if (c.campoRotulo) {
+                                  <app-campoTexto
+                                    [control]="$any(formulario.controls[c.campoRotulo])"
+                                    label="QUÉ DICE"
+                                    placeholder="Ej.: NUEVO, LIQUIDACIÓN"
+                                    [maxLength]="30"
+                                    [trimEspacios]="true">
+                                  </app-campoTexto>
+                                  <p class="campo-hint mb-0">
+                                    <i class="fa-solid fa-circle-info"></i>
+                                    Vacío, no sale la pastilla. Sale en todas las
+                                    tarjetas de esta sección.
+                                  </p>
+                                }
+
+                                <app-campoColor [idCampo]="c.campo"
+                                                [valor]="colorBoton(c)"
+                                                [propio]="botonPropio(c)"
+                                                porDefecto="El de la tienda"
+                                                [etiqueta]="c.texto"
+                                                [paleta]="colores"
+                                                [deshabilitado]="!puedeEditar"
+                                                (cambia)="ponerColorBoton(c, $event)" />
+
+                                <!-- Sólo el cartel tiene letra: el fondo y el borde
+                                     de la tarjeta no llevan nada escrito -->
+                                @if (c.campoTexto) {
+                                  <span class="boton-color__que">Letra</span>
+                                  <app-campoColor [idCampo]="c.campoTexto"
+                                                  [valor]="textoBoton(c)"
+                                                  [propio]="textoPropio(c)"
+                                                  porDefecto="La que se lea"
+                                                  [etiqueta]="'Letra del ' + c.texto"
+                                                  [paleta]="colores"
+                                                  [deshabilitado]="!puedeEditar"
+                                                  (cambia)="ponerTextoBoton(c, $event)" />
+
+                                  @if (botonFlojo(c)) {
+                                    <p class="campo-hint campo-hint--aviso mb-0">
+                                      <i class="fa-solid fa-triangle-exclamation"></i>
+                                      Así cuesta leerlo ({{ contrasteBotonTexto(c) }} a
+                                      1, y lo mínimo son 4,5 a 1). Se guarda igual.
+                                    </p>
+                                  }
+                                }
+
+                                <!-- Que no se lea la letra es una cosa; que el cartel
+                                     entero se pierda dentro de la tarjeta, otra -->
+                                @if (cartelSeConfunde(c)) {
+                                  <p class="campo-hint campo-hint--aviso mb-0">
+                                    <i class="fa-solid fa-triangle-exclamation"></i>
+                                    Con ese fondo, el cartel casi no se distingue de
+                                    la tarjeta. Se guarda igual.
+                                  </p>
+                                }
+                              </div>
+                            }
+                          </div>
+                        </div>
+
+                        <p class="campo-hint">
+                          <i class="fa-solid fa-circle-info"></i>
+                          El nombre y los precios no se eligen: la tienda los aclara
+                          o los oscurece sola para que se lean encima del fondo que
+                          pongas. Sin elegir nada, la tarjeta se queda blanca con su
+                          borde gris, como hoy.
+                        </p>
+                      </div>
+                    }
+                  }
+
+                  }
+
+                  <!-- ==================================================================
+                       LOS TRECE DE LA ETAPA 5: el editor genérico.
+                       ==================================================================
+                       LA PANTALLA NO SABE QUÉ AJUSTES TIENE CADA TIPO. Los recorre de la
+                       plantilla y pone un app-campo-plantilla por cada uno, que se pinta
+                       según su tipo. Un tipo nuevo —o un ajuste nuevo en uno que ya
+                       existe— es una fila en la base y aquí no se toca nada.
+
+                       SON 305 AJUSTES entre los trece. Escribirlos a mano no es que fuera
+                       largo: es que cada tipo nuevo volvería a ser una tanda de HTML, que
+                       es justo lo que el motor venía a quitar. -->
+                  @if (esDelMotor) {
+
+                    <!-- ---------------------- CONTENIDO ---------------------- -->
+                    @if (enPestana('contenido')) {
+
+                      <div class="col-12">
+                        <label class="seccion-rotulo" for="sec-nombre-m">
+                          CÓMO SE LLAMA AQUÍ DENTRO
+                        </label>
+                        <input type="text" class="form-control form-control-sm"
+                               id="sec-nombre-m" formControlName="nombre"
+                               maxlength="100" placeholder="Ej.: Cinta de marcas de arriba"
+                               [attr.disabled]="puedeEditar ? null : ''">
+                        <p class="campo-hint">
+                          <i class="fa-solid fa-circle-info"></i>
+                          Es para reconocerla en el árbol; el cliente no lo lee.
+                        </p>
+                      </div>
+
+                      <!-- DE DÓNDE COME, cuando come de otra pantalla. Un grupo de
+                           productos y un producto con giro son pantallas con vida
+                           propia: aquí se dice cuál, y se explica dónde se cambia. -->
+                      @if (esDeGrupo || ficha?.seccion?.producto_id) {
+                        <div class="col-12">
+                          <div class="seccion-enlace">
+                            <i class="fa-solid"
+                               [ngClass]="esDeGrupo ? 'fa-basket-shopping' : 'fa-arrows-rotate'"></i>
+                            <div>
+                              @if (esDeGrupo) {
+                                <b>Enseña el grupo «{{ ficha?.seccion?.grupo || '—' }}».</b>
+                                Los productos y su orden se cambian en «Grupos de productos»;
+                                esta sección enseña lo que ese grupo tenga.
+                              } @else {
+                                <b>Enseña el giro de «{{ ficha?.seccion?.producto || '—' }}».</b>
+                                Las 36 fotos son del producto, no de esta sección: se cambian
+                                en «Giros 360°» y se notan en todas las páginas donde salga.
+                              }
+                            </div>
+                          </div>
+                        </div>
+                      }
+
+                      <!-- LAS LISTAS QUE LLEVA POR DENTRO -->
+                      @for (k of contenidos; track k.id) {
+                        <div class="col-12">
+                          <app-elementos-seccion
+                            [seccionId]="laElegida!.id"
+                            [contenido]="k"
+                            [elementos]="elementos"
+                            [puedeCrear]="puedeCrear"
+                            [puedeEditar]="puedeEditar"
+                            [puedeEliminar]="puedeEliminar"
+                            (cambiada)="elementosCambiados($event)">
+                          </app-elementos-seccion>
+                        </div>
+                      }
+
+                      <!-- Y los ajustes que son de contenido (los enlaces, los
+                           textos alternativos de la propia sección).
+                           A TODO EL ANCHO: `col-md-6` mide la ventana, y aquí
+                           dentro media fila son 190 px para una dirección. -->
+                      @for (c of camposPestana('contenido'); track c.id) {
+                        <div class="col-12">
+                          <app-campo-plantilla
+                            [campo]="c"
+                            [control]="$any(formulario!.controls[c.clave])"
+                            prefijo="sec"
+                            [deshabilitado]="!puedeEditar"
+                            (cambio)="revisarCambios()">
+                          </app-campo-plantilla>
+                        </div>
+                      }
+                    }
+
+                    <!-- ------------------------ TEXTO ------------------------ -->
+                    @if (enPestana('texto')) {
+                      @for (c of camposPestana('texto'); track c.id) {
+                        <div class="col-12">
+                          <app-campo-plantilla
+                            [campo]="c"
+                            [control]="$any(formulario!.controls[c.clave])"
+                            prefijo="sec"
+                            [deshabilitado]="!puedeEditar"
+                            (cambio)="revisarCambios()">
+                          </app-campo-plantilla>
+                        </div>
+                      }
+                    }
+
+                    <!-- ------------------------ DISEÑO ------------------------ -->
+                    <!-- LOS CAMPOS VAN AGRUPADOS POR SU PIEZA: «el título», «el
+                         botón», «las flechas». Con cuarenta colores seguidos en una
+                         sola columna no se encuentra ninguno, y la pieza es justo
+                         la pregunta que se hace quien busca («¿dónde cambio el
+                         botón?»). -->
+                    @if (enPestana('diseno')) {
+                      @for (g of gruposDeDiseno; track g.pieza; let i = $index) {
+                        <div class="col-12">
+                          <div class="grupo-pieza"
+                               [class.is-plegado]="!grupoAbierto(g.pieza, i)">
+                            <!-- SE PLIEGA. Con cuarenta ajustes en diez grupos,
+                                 abiertos todos no se ve ni qué grupos hay. -->
+                            <button type="button" class="grupo-pieza__rotulo"
+                                    [attr.aria-expanded]="grupoAbierto(g.pieza, i)"
+                                    (click)="alternarGrupo(g.pieza, i)">
+                              <i class="fa-solid grupo-pieza__flecha"
+                                 [ngClass]="grupoAbierto(g.pieza, i) ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
+                              <span>{{ g.texto }}</span>
+                              <span class="grupo-pieza__cuenta">{{ g.campos.length }}</span>
+                            </button>
+                            <!-- LA REJILLA MIDE EL PANEL, NO LA VENTANA. Con
+                                 `col-xl-4` eran tres por fila porque la
+                                 PANTALLA es ancha, y el panel tiene 380 px:
+                                 cada ajuste salía de 90 px, con el rótulo
+                                 partido en tres líneas y la paleta de colores
+                                 en dos columnas. -->
+                            <div class="grupo-pieza__rejilla"
+                                 [hidden]="!grupoAbierto(g.pieza, i)">
+                              @for (c of g.campos; track c.id) {
+                                <div [class.es-ancho]="c.tipo === 'texto_formato'">
+                                  <app-campo-plantilla
+                                    [campo]="c"
+                                    [control]="$any(formulario!.controls[c.clave])"
+                                    prefijo="sec"
+                                    [deshabilitado]="!puedeEditar"
+                                    (cambio)="revisarCambios()">
+                                  </app-campo-plantilla>
+                                </div>
+                              }
+                            </div>
+                          </div>
+                        </div>
+                      }
+
+                      <!-- Y los de su tarjeta de producto, que son de OTRA
+                           plantilla y por eso van en su propio bloque. -->
+                      @if (camposDeTarjeta.length) {
+                        <div class="col-12">
+                          <div class="grupo-pieza"
+                               [class.is-plegado]="!grupoAbierto('_tarjeta', 9)">
+                            <button type="button" class="grupo-pieza__rotulo"
+                                    [attr.aria-expanded]="grupoAbierto('_tarjeta', 9)"
+                                    (click)="alternarGrupo('_tarjeta', 9)">
+                              <i class="fa-solid grupo-pieza__flecha"
+                                 [ngClass]="grupoAbierto('_tarjeta', 9) ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
+                              <span>
+                                La tarjeta de producto
+                                <span class="grupo-pieza__nota">
+                                  — {{ ficha?.plantilla?.tarjeta?.nombre }}
+                                </span>
+                              </span>
+                              <span class="grupo-pieza__cuenta">{{ camposDeTarjeta.length }}</span>
+                            </button>
+                            <div class="grupo-pieza__rejilla"
+                                 [hidden]="!grupoAbierto('_tarjeta', 9)">
+                              @for (c of camposDeTarjeta; track c.id) {
+                                <div [class.es-ancho]="c.tipo === 'texto_formato'">
+                                  <app-campo-plantilla
+                                    [campo]="c"
+                                    [control]="$any(formulario!.controls[c.clave])"
+                                    prefijo="tar"
+                                    [deshabilitado]="!puedeEditar"
+                                    (cambio)="revisarCambios()">
+                                  </app-campo-plantilla>
+                                </div>
+                              }
+                            </div>
+                          </div>
+                        </div>
+                      }
+                    }
+
+                    <!-- Y los que son de «Cuándo»: las fechas propias del tipo
+                         (hasta cuándo cuenta un contador). Van junto a la
+                         vigencia de la sección, que es donde se buscan. -->
+                    @if (enPestana('cuando')) {
+                      @for (c of camposPestana('cuando'); track c.id) {
+                        <div class="col-12">
+                          <app-campo-plantilla
+                            [campo]="c"
+                            [control]="$any(formulario!.controls[c.clave])"
+                            prefijo="sec"
+                            [deshabilitado]="!puedeEditar"
+                            (cambio)="revisarCambios()">
+                          </app-campo-plantilla>
+                        </div>
+                      }
+                    }
+                  }
+
+                  <!-- ======================= CUÁNDO SE VE ======================
+                       Entre qué fechas sale sola. Las tienen TODAS: son de la
+                       sección, no de su plantilla. -->
+                  @if (enPestana('cuando')) {
+                    <div class="col-12">
+                      <label class="seccion-rotulo">
+                        ENTRE QUÉ FECHAS SE VE <span>opcional</span>
+                      </label>
+                      <div class="row g-2">
+                        <div class="col-6">
+                          <input type="date" class="form-control form-control-sm"
+                                 formControlName="desde" aria-label="Desde">
+                          <small class="seccion-pie">Desde</small>
+                        </div>
+                        <div class="col-6">
+                          <input type="date" class="form-control form-control-sm"
+                                 formControlName="hasta" aria-label="Hasta">
+                          <small class="seccion-pie">Hasta</small>
+                        </div>
+                      </div>
+                      <p class="campo-hint">
+                        <i class="fa-solid fa-circle-info"></i>
+                        Para dejar lista la sección de una campaña: se enciende y se
+                        apaga sola. Vacías, se ve siempre —mientras su interruptor
+                        esté encendido—.
+                      </p>
+                    </div>
+                  }
+
+                  </div>
+
+                  @if (ficha?.seccion?.updated_at) {
+                    <small class="seccion-pie">
+                      Último cambio: {{ ficha!.seccion.updated_at }} ·
+                      {{ ficha!.seccion.updated_by || '—' }}
+                    </small>
+                  }
+                </div>
+              } @else {
+                <div class="inicio-vacio">
+                  <i class="fa-solid fa-spinner fa-spin"></i>
+                  <p class="mb-0">Cargando los ajustes…</p>
+                </div>
+              }
+            } @else {
+              <div class="inicio-elige">
+                <i class="fa-solid fa-palette"></i>
+                <p class="mb-0">Elige una sección para editarla.</p>
+              </div>
+            }
+          </div>
+        </aside>
+      }
+
+      <!-- ---------- LA PESTAÑA LATERAL DE LOS ESTILOS ----------
+           Con el panel cerrado, la previa se lleva todo el sitio y esta tira
+           es la manera de volver. Igual que la tira del árbol: la tira ES el
+           botón. -->
+      @if (!panelAbierto) {
+        <div class="estilos-tira-zona">
+          <button type="button" class="inicio-tira" (click)="alternarPanel()"
+                  title="Abrir los estilos para editar la sección">
+            <i class="fa fa-palette inicio-tira__flecha"></i>
+            <span class="inicio-tira__texto">Estilos</span>
+            @if (hayCambios) {
+              <span class="inicio-tira__chapa" title="Hay cambios sin guardar">!</span>
+            }
+          </button>
+        </div>
+      }
 
       </div>
     </div>

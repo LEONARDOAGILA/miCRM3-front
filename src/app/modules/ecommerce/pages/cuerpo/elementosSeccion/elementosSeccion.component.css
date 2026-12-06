@@ -1,0 +1,346 @@
+/*
+  UNA DE LAS LISTAS QUE LLEVA UNA SECCIÓN POR DENTRO.
+
+  CADA FILA ES UNA REJILLA DE TRES: la imagen a la izquierda, los campos en
+  medio y los botones a la derecha. Los botones van PEGADOS AL BORDE y no
+  flotando: aquí las filas son altas y hay sitio, al revés que en el árbol de
+  páginas.
+*/
+:host {
+  display: block;
+}
+
+.lista-el {
+  border: 1px solid var(--bs-border-color, rgba(0, 0, 0, .12));
+  border-radius: .5rem;
+  padding: .6rem .7rem .7rem;
+  background-color: var(--bs-tertiary-bg, rgba(0, 0, 0, .02));
+}
+
+.lista-el + .lista-el {
+  margin-top: .75rem;
+}
+
+.lista-el__cabecera {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  margin-bottom: .3rem;
+}
+
+.lista-el__titulo {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  font-size: .78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .02em;
+}
+
+.lista-el__cuenta {
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--bs-secondary-color, #6c757d);
+}
+
+/* Lo que falta para poder encenderla. En ámbar y no en rojo: no está mal
+   hecho, está a medias. */
+.lista-el__falta {
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 500;
+  font-size: .72rem;
+  color: var(--bs-warning-text-emphasis, #997404);
+}
+
+.lista-el__todos {
+  flex: 0 0 auto;
+  padding: 0;
+  font-size: .72rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.lista-el__tope {
+  font-size: .72rem;
+  color: var(--bs-secondary-color, #6c757d);
+}
+
+.lista-el__ayuda {
+  margin: 0 0 .5rem;
+  font-size: .72rem;
+  line-height: 1.35;
+  color: var(--bs-secondary-color, #6c757d);
+}
+
+.lista-el__vacia {
+  margin: 0;
+  padding: .6rem .2rem;
+  font-size: .78rem;
+  color: var(--bs-secondary-color, #6c757d);
+}
+
+.lista-el__filas {
+  display: flex;
+  flex-direction: column;
+  gap: .5rem;
+}
+
+/* ------------------------------------------------------------------ la fila */
+
+.el-fila {
+  padding: .5rem;
+  border: 1px solid var(--bs-border-color, rgba(0, 0, 0, .1));
+  border-radius: .4rem;
+  background-color: var(--bs-body-bg, #fff);
+}
+
+/* La cabecera es lo ÚNICO que se ve con la fila plegada. */
+.el-fila__cabecera {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+}
+
+/* El número abre y cierra. Es el blanco de clic de la oficina: grande, a la
+   izquierda del todo y en la misma columna en todas las filas. */
+.el-fila__abrir,
+.el-fila__numero {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: .25rem;
+  min-width: 2.3rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: .78rem;
+  font-weight: 600;
+  color: var(--bs-secondary-color, #6c757d);
+}
+
+.el-fila__abrir {
+  cursor: pointer;
+}
+
+.el-fila__abrir:hover {
+  color: var(--bs-body-color, #212529);
+}
+
+/* Plegada, la foto es una miniatura: está para reconocerla, no para mirarla. */
+.el-fila.is-plegada .el-fila__imagen {
+  width: 3.2rem;
+  height: 2.4rem;
+}
+
+.el-fila.is-plegada .el-fila__cambiar,
+.el-fila.is-plegada .el-fila__quitar {
+  width: 1.15rem;
+  height: 1.15rem;
+  font-size: .58rem;
+}
+
+/* Lo escrito, en una línea. Si no cabe se corta: la fila no crece por el
+   resumen —para leerlo entero se abre—. */
+.el-fila__resumen {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: .35rem;
+  font-size: .8rem;
+}
+
+.el-fila__resumen.es-clicable {
+  cursor: pointer;
+}
+
+.el-fila__texto {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.el-fila__texto.es-vacio {
+  font-style: italic;
+  color: var(--bs-secondary-color, #6c757d);
+}
+
+/* El color de la frase, en cuadrado y con borde: un cuadro blanco sin borde
+   sobre fondo blanco no se ve, y es justo el que hay que poder ver. */
+.el-fila__color {
+  flex: 0 0 auto;
+  width: .9rem;
+  height: .9rem;
+  border-radius: .15rem;
+  border: 1px solid var(--bs-border-color, rgba(0, 0, 0, .25));
+}
+
+.el-fila__oculto {
+  flex: 0 0 auto;
+  padding: .05rem .3rem;
+  border-radius: .25rem;
+  font-size: .65rem;
+  color: var(--bs-body-bg, #fff);
+  background-color: var(--bs-secondary-color, #6c757d);
+}
+
+/* Mientras se guarda, la fila se apaga a medias: se ve que está pasando algo
+   sin que los campos salten de sitio. */
+.el-fila.is-trabajando {
+  opacity: .65;
+}
+
+.el-fila__imagen {
+  position: relative;
+  flex: 0 0 auto;
+  width: 5.5rem;
+  height: 4.5rem;
+  border-radius: .35rem;
+  overflow: hidden;
+  background-color: var(--bs-secondary-bg, #e9ecef);
+}
+
+.el-fila__imagen img {
+  width: 100%;
+  height: 100%;
+  /* CONTAIN Y NO COVER: un logo de marca recortado por los lados deja de ser
+     ese logo. Aquí se está comprobando QUÉ imagen es, no cómo queda. */
+  object-fit: contain;
+}
+
+.el-fila__sin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  font-size: 1.3rem;
+  color: var(--bs-secondary-color, #adb5bd);
+}
+
+.el-fila__cambiar {
+  position: absolute;
+  right: .2rem;
+  bottom: .2rem;
+  margin: 0;
+  width: 1.5rem;
+  height: 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: .25rem;
+  font-size: .7rem;
+  cursor: pointer;
+  color: #fff;
+  background-color: rgba(0, 0, 0, .55);
+}
+
+.el-fila__cambiar:hover {
+  background-color: rgba(0, 0, 0, .78);
+}
+
+/* Quitar el ícono de una pieza: arriba, lejos del de cambiarlo. */
+.el-fila__quitar {
+  position: absolute;
+  top: .2rem;
+  right: .2rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: .25rem;
+  font-size: .7rem;
+  color: #fff;
+  background-color: rgba(176, 42, 55, .75);
+}
+
+.el-fila__quitar:hover:not(:disabled) {
+  background-color: rgba(176, 42, 55, .95);
+}
+
+/* Los campos, debajo de la cabecera y separados por una raya: así se ve de un
+   vistazo dónde acaba una fila y empieza la siguiente aunque esté abierta. */
+.el-fila__campos {
+  min-width: 0;
+  margin-top: .5rem;
+  padding-top: .5rem;
+  border-top: 1px solid var(--bs-border-color, rgba(0, 0, 0, .08));
+}
+
+/* Los ajustes del elemento: tantas columnas como quepan EN LA FILA. Las de
+   Bootstrap miden la ventana, y este panel es igual de estrecho en todas. */
+.el-fila__rejilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: .5rem;
+}
+
+.el-fila__rejilla > .es-ancho {
+  grid-column: 1 / -1;
+}
+
+.el-fila__botones {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: .2rem;
+}
+
+.el-fila__spinner {
+  font-size: .75rem;
+  margin-right: .15rem;
+  color: var(--bs-secondary-color, #6c757d);
+}
+
+/* ------------------------------------------------------- la de celular */
+
+.el-fila__movil {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .4rem;
+  margin-top: .4rem;
+  padding-top: .4rem;
+  border-top: 1px dashed var(--bs-border-color, rgba(0, 0, 0, .12));
+  font-size: .72rem;
+}
+
+.el-fila__movil-rotulo {
+  font-weight: 600;
+  color: var(--bs-secondary-color, #6c757d);
+}
+
+.el-fila__movil-foto {
+  width: 2.2rem;
+  height: 2.8rem;
+  object-fit: cover;
+  border-radius: .25rem;
+}
+
+.el-fila__movil-nota {
+  flex: 1 1 100%;
+  font-size: .68rem;
+}
+
+/* En pantalla estrecha la cabecera se apila y los botones bajan a su propia
+   línea, alineados a la derecha. Nada se queda flotando encima. */
+@media (max-width: 575.98px) {
+  .el-fila__cabecera {
+    flex-wrap: wrap;
+  }
+
+  .el-fila__resumen {
+    flex: 1 1 60%;
+  }
+
+  .el-fila__botones {
+    margin-left: auto;
+  }
+}

@@ -9,18 +9,26 @@ import {
 
 import { SeguridadService } from '../../../seguridad/services/seguridad.service';
 import { AccesoModel } from '../../../seguridad/interfaces/accesoModel';
-import { InicioService } from '../../services/inicio.service';
+import { SeccionService } from '../../services/seccion.service';
 import {
-  SeccionInicioModel, VistaSeccion, AltoSeccion, Dispositivo,
-  ESTADOS_SECCION, VISTA_SECCIONES, VISTA_POR_DEFECTO, vistaDeProductos, vistaDeBanner,
+  VistaSeccion, AltoSeccion, Dispositivo, EstadoSeccion,
+  ESTADOS_SECCION, VISTA_SECCIONES, VISTA_POR_DEFECTO, vistaDeProductos,
   ALTOS_SECCION, PAGINA, ALTO_CONTENIDO, CONTENIDO_DESCONOCIDO, CONTENIDO_SECCION_PRODUCTOS,
 } from '../../interfaces/inicioModel';
+import { SeccionModel } from '../../interfaces/seccionModel';
 
 import { PanelComponent } from '../../../../components/panel/panel.component';
 
 /** Lo que dura un estirón, mientras no se suelta el ratón. */
 interface Estiron {
-  clave: string;
+  /**
+   * CUÁL se está estirando, por su id.
+   *
+   * Antes iba por la clave, y con el motor de plantillas la clave dejó de ser
+   * única dentro de una página: tres banners comparten el código
+   * `banner_simple`, y estirar uno habría estirado los tres.
+   */
+  id: number;
   /** Dónde empezó, en píxeles de la pantalla. */
   desdeY: number;
   /** El aire que tenía al empezar, en píxeles de la tienda. */
@@ -75,7 +83,7 @@ export class ModeladoComponent implements OnInit {
   public accesoModel!: AccesoModel;
 
   /** Todas, en el orden guardado. Es de donde sale el orden que se manda. */
-  public secciones: SeccionInicioModel[] = [];
+  public secciones: SeccionModel[] = [];
 
   /**
    * Las dos columnas del dibujo.
@@ -84,12 +92,12 @@ export class ModeladoComponent implements OnInit {
    * DENTRO del array que le das, y un getter devolvería uno nuevo en cada
    * ciclo, así que el cambio se perdería al repintar.
    */
-  public enLaPortada: SeccionInicioModel[] = [];
-  public fuera: SeccionInicioModel[] = [];
+  public enLaPortada: SeccionModel[] = [];
+  public fuera: SeccionModel[] = [];
 
   public cargando = true;
   public trabajando = false;
-  public elegida: string | null = null;
+  public elegida: number | null = null;
 
   public dispositivo: Dispositivo = 'computadora';
   /** 1 es el tamaño de trabajo; los otros dos para caber o para ver de cerca. */
@@ -113,7 +121,7 @@ export class ModeladoComponent implements OnInit {
     celular: 240,
   };
 
-  private _inicioService = inject(InicioService);
+  private _seccionService = inject(SeccionService);
   private _seguridadService = inject(SeguridadService);
   private _toastr = inject(ToastrService);
   private activeRoute = inject(ActivatedRoute);
@@ -129,7 +137,7 @@ export class ModeladoComponent implements OnInit {
   async cargar(): Promise<void> {
     this.cargando = true;
     try {
-      const res: any = await firstValueFrom(this._inicioService.allInicio());
+      const res: any = await firstValueFrom(this._seccionService.allSecciones());
       this.pintar(res?.data);
     } catch (e: any) {
       this._toastr.error(e?.error?.message ?? 'No se pudo cargar la portada', 'Error',
@@ -139,11 +147,13 @@ export class ModeladoComponent implements OnInit {
     }
   }
 
-  private pintar(data: SeccionInicioModel[] | null | undefined): void {
-    if (!data) { return; }
-    this.secciones = data;
-    this.enLaPortada = data.filter(s => s.activo);
-    this.fuera = data.filter(s => !s.activo);
+  /** El arbol que devuelve el servidor: `{ cuerpo, secciones, plantillas }`. */
+  private pintar(data: any): void {
+    const lista: SeccionModel[] = data?.secciones;
+    if (!lista) { return; }
+    this.secciones = lista;
+    this.enLaPortada = lista.filter(s => s.visible);
+    this.fuera = lista.filter(s => !s.visible);
   }
 
   // ================================================================
@@ -161,16 +171,30 @@ export class ModeladoComponent implements OnInit {
     return Math.round(this.ANCHO_DIBUJO[this.dispositivo] * this.zoom);
   }
 
-  vista(s: SeccionInicioModel): VistaSeccion {
-    // Las de productos y los banners no están en el catálogo de claves: las
-    // suyas las fabrica el servidor al crearlas.
-    if (s.grupo_productos_id) { return vistaDeProductos(s.nombre); }
-    if (s.es_banner) { return vistaDeBanner(); }
-    return VISTA_SECCIONES[s.clave] ?? VISTA_POR_DEFECTO;
+  vista(s: SeccionModel): VistaSeccion {
+    // Las de productos no estan en el catalogo de caras: su nombre es el del
+    // grupo, y lo pone quien lo creo.
+    if (s.fuente === 'grupo') { return vistaDeProductos(s.nombre); }
+    return VISTA_SECCIONES[s.codigo] ?? VISTA_POR_DEFECTO;
   }
 
-  comoSeLlama(s: SeccionInicioModel): string {
+  comoSeLlama(s: SeccionModel): string {
     return (s.titulo ?? '').trim() || s.nombre;
+  }
+
+  /** El estado de hoy: encendida, apagada, programada o terminada. */
+  estadoDe(s: SeccionModel): EstadoSeccion {
+    if (!s.visible) { return 'oculta'; }
+    if (!s.vigente) {
+      const hoy = new Date().toISOString().slice(0, 10);
+      return (s.desde ?? '').slice(0, 10) > hoy ? 'programada' : 'terminada';
+    }
+    return 'visible';
+  }
+
+  /** Si tiene algo que enseñar. `cuantas` en null = su fuente sale sola. */
+  conContenido(s: SeccionModel): boolean {
+    return s.cuantas === null || s.cuantas > 0;
   }
 
   /**
@@ -181,25 +205,21 @@ export class ModeladoComponent implements OnInit {
    * banner. Todas las de productos comparten un dibujo —una rejilla de
    * tarjetas—, que es lo que son.
    */
-  dibujoDe(s: SeccionInicioModel): string {
-    if (s.grupo_productos_id) { return 'productos'; }
-    // Las marcas en promoción son los MISMOS carteles que el mosaico, con
+  dibujoDe(s: SeccionModel): string {
+    if (s.fuente === 'grupo') { return 'productos'; }
+    // Las marcas en promocion son los MISMOS carteles que el mosaico, con
     // otros datos: se dibujan igual en vez de tener un dibujo repetido
-    if (s.clave === 'marcas_promocion') { return 'mosaico'; }
-    return s.clave;
+    if (s.codigo === 'marcas_promocion') { return 'mosaico'; }
+    return s.codigo;
   }
 
-  private contenidoDe(s: SeccionInicioModel) {
-    if (s.grupo_productos_id) { return CONTENIDO_SECCION_PRODUCTOS; }
-    // Todos los banners miden lo mismo que el de siempre: son la misma pieza
-    // con otras imágenes. Sin esto caerían en la medida por defecto y el
-    // dibujo diría que ocupan el doble de lo que ocupan.
-    if (s.es_banner) { return ALTO_CONTENIDO['banner_simple']; }
-    return ALTO_CONTENIDO[s.clave] ?? CONTENIDO_DESCONOCIDO;
+  private contenidoDe(s: SeccionModel) {
+    if (s.fuente === 'grupo') { return CONTENIDO_SECCION_PRODUCTOS; }
+    return ALTO_CONTENIDO[s.codigo] ?? CONTENIDO_DESCONOCIDO;
   }
 
   /** Si su alto está medido en la tienda o es una estimación. */
-  medido(s: SeccionInicioModel): boolean {
+  medido(s: SeccionModel): boolean {
     return this.contenidoDe(s).medido;
   }
 
@@ -213,8 +233,10 @@ export class ModeladoComponent implements OnInit {
   }
 
   /** El alto que se está enseñando: el del estirón si se está estirando. */
-  altoDe(s: SeccionInicioModel): AltoSeccion {
-    return this.estiron?.clave === s.clave ? this.estiron.alto : (s.alto ?? 'normal');
+  altoDe(s: SeccionModel): AltoSeccion {
+    return this.estiron?.id === s.id
+      ? this.estiron.alto
+      : ((s.alto as AltoSeccion) ?? 'normal');
   }
 
   /**
@@ -224,22 +246,22 @@ export class ModeladoComponent implements OnInit {
    * dentro de `.ae-seccion`. Es la tienda la que es así, no una excepción
    * inventada aquí.
    */
-  aireArriba(s: SeccionInicioModel): number {
-    if (s.clave === 'banner_principal') { return 0; }
+  aireArriba(s: SeccionModel): number {
+    if (s.codigo === 'banner_principal') { return 0; }
     return Math.round(this.medidas.aireBase * this.escalaDelAlto(this.altoDe(s)));
   }
 
   /** El de abajo: sólo el que sobra de «normal», que es como está la tienda hoy. */
-  aireAbajo(s: SeccionInicioModel): number {
+  aireAbajo(s: SeccionModel): number {
     return Math.max(0, Math.round(this.medidas.aireBase * (this.escalaDelAlto(this.altoDe(s)) - 1)));
   }
 
-  contenido(s: SeccionInicioModel): number {
+  contenido(s: SeccionModel): number {
     return this.contenidoDe(s)[this.dispositivo];
   }
 
   /** Lo que ocupa entera, en píxeles de la tienda. */
-  altoTotal(s: SeccionInicioModel): number {
+  altoTotal(s: SeccionModel): number {
     return this.aireArriba(s) + this.contenido(s) + this.aireAbajo(s);
   }
 
@@ -247,19 +269,19 @@ export class ModeladoComponent implements OnInit {
   px(pixelesDeLaTienda: number): number { return Math.round(pixelesDeLaTienda * this.escala); }
 
   /** El cuerpo nunca baja de 26 px dibujados: por debajo no se puede ni agarrar. */
-  cuerpoPx(s: SeccionInicioModel): number {
+  cuerpoPx(s: SeccionModel): number {
     return Math.max(26, this.px(this.contenido(s)));
   }
 
-  cajaPx(s: SeccionInicioModel): number {
+  cajaPx(s: SeccionModel): number {
     return this.px(this.aireArriba(s)) + this.cuerpoPx(s) + this.px(this.aireAbajo(s));
   }
 
   /** Dónde empieza cada sección en la página, contando el encabezado. */
-  desdeArriba(s: SeccionInicioModel): number {
+  desdeArriba(s: SeccionModel): number {
     let y = this.medidas.cabecera;
     for (const otra of this.enLaPortada) {
-      if (otra.clave === s.clave) { break; }
+      if (otra.id === s.id) { break; }
       y += this.altoTotal(otra);
     }
     return y;
@@ -276,7 +298,7 @@ export class ModeladoComponent implements OnInit {
    * Es la pregunta que trae a esta pantalla: lo que está debajo de la raya
    * sólo lo ve quien se moleste en bajar.
    */
-  bajoLaRaya(s: SeccionInicioModel): boolean {
+  bajoLaRaya(s: SeccionModel): boolean {
     return this.desdeArriba(s) >= this.medidas.ventana;
   }
 
@@ -286,26 +308,28 @@ export class ModeladoComponent implements OnInit {
   }
 
   /** Si hoy sale de verdad: encendida, en fecha y con algo que enseñar. */
-  sale(s: SeccionInicioModel): boolean {
-    return s.estado === 'visible' && s.con_contenido;
+  sale(s: SeccionModel): boolean {
+    return this.estadoDe(s) === 'visible' && this.conContenido(s);
   }
 
   /** Por qué una encendida no sale. */
-  porQueNoSale(s: SeccionInicioModel): string {
-    if (s.estado === 'programada') { return 'Todavía no: está programada'; }
-    if (s.estado === 'terminada') { return 'Ya pasó su fecha'; }
-    if (!s.con_contenido) {
-      return s.fuente.tipo === 'pendiente' ? 'Falta ' + (s.fuente.falta ?? 'su fuente') : 'Está vacía';
-    }
+  porQueNoSale(s: SeccionModel): string {
+    const estado = this.estadoDe(s);
+    if (estado === 'programada') { return 'Todavía no: está programada'; }
+    if (estado === 'terminada') { return 'Ya pasó su fecha'; }
+    if (!this.conContenido(s)) { return 'Está vacía'; }
     return '';
   }
 
-  elegir(clave: string): void {
-    this.elegida = this.elegida === clave ? null : clave;
+  elegir(id: number): void {
+    this.elegida = this.elegida === id ? null : id;
   }
 
-  configurar(s: SeccionInicioModel): void {
-    this.router.navigate(['/ecommerce/editInicio'], { queryParams: { seccion: s.clave } });
+  configurar(s: SeccionModel): void {
+    // Por ID y no por clave: con el motor, la clave ya no es unica dentro de
+    // una pagina y la pantalla abriria la primera que coincidiera.
+    this.router.navigate(['/ecommerce/editInicio'],
+                         { queryParams: { cuerpo: s.cuerpo_id, seccion: s.id } });
   }
 
   // ================================================================
@@ -318,7 +342,7 @@ export class ModeladoComponent implements OnInit {
    * Dentro de la página es un cambio de orden. De una columna a la otra es
    * encenderla o apagarla, que es lo que significa estar en la portada.
    */
-  async soltar(evento: CdkDragDrop<SeccionInicioModel[]>): Promise<void> {
+  async soltar(evento: CdkDragDrop<SeccionModel[]>): Promise<void> {
     if (!this.puedeEditar || this.trabajando) { await this.cargar(); return; }
 
     const mismaColumna = evento.previousContainer === evento.container;
@@ -342,18 +366,18 @@ export class ModeladoComponent implements OnInit {
     await this.encender(s, aLaPortada);
   }
 
-  private async encender(s: SeccionInicioModel, activo: boolean): Promise<void> {
+  private async encender(s: SeccionModel, activo: boolean): Promise<void> {
     if (this._seguridadService.isexpired()) { return; }
 
     this.trabajando = true;
     try {
-      const res: any = await firstValueFrom(this._inicioService.activarSeccion(s.id, activo));
+      const res: any = await firstValueFrom(this._seccionService.visibleSeccion(s.id, activo));
       this._toastr.success(res?.message ?? 'Listo', 'Listo');
 
       // Encender no dice dónde: el sitio es donde se soltó, así que va detrás
       if (activo) {
         const ids = this.ordenConLaMovida(s.id);
-        const orden: any = await firstValueFrom(this._inicioService.ordenarSecciones(ids));
+        const orden: any = await firstValueFrom(this._seccionService.ordenarSecciones(ids));
         this.pintar(orden?.data);
       } else {
         this.pintar(res?.data);
@@ -373,7 +397,7 @@ export class ModeladoComponent implements OnInit {
     this.trabajando = true;
     try {
       const res: any = await firstValueFrom(
-        this._inicioService.ordenarSecciones(this.ordenConLaMovida(id)));
+        this._seccionService.ordenarSecciones(this.ordenConLaMovida(id)));
       this.pintar(res?.data);
     } catch (e: any) {
       this._toastr.error(e?.error?.message ?? 'No se pudo guardar el orden', 'Error',
@@ -418,14 +442,14 @@ export class ModeladoComponent implements OnInit {
    * y si se cayera dejaría el estirón sin empezar, que es peor que estirar
    * sólo mientras el ratón esté encima.
    */
-  empezarEstiron(s: SeccionInicioModel, evento: PointerEvent): void {
+  empezarEstiron(s: SeccionModel, evento: PointerEvent): void {
     if (!this.puedeEditar || this.trabajando) { return; }
 
     this.estiron = {
-      clave: s.clave,
+      id: s.id,
       desdeY: evento.clientY,
       aire: this.aireArriba(s) + this.aireAbajo(s),
-      alto: s.alto ?? 'normal',
+      alto: (s.alto as AltoSeccion) ?? 'normal',
     };
 
     try { (evento.target as HTMLElement).setPointerCapture(evento.pointerId); } catch { /* da igual */ }
@@ -443,7 +467,7 @@ export class ModeladoComponent implements OnInit {
   @HostListener('document:pointercancel')
   async alSoltarEnCualquierParte(): Promise<void> {
     if (!this.estiron) { return; }
-    const s = this.secciones.find(x => x.clave === this.estiron!.clave);
+    const s = this.secciones.find(x => x.id === this.estiron!.id);
     if (s) { await this.soltarEstiron(s); } else { this.estiron = null; }
   }
 
@@ -457,7 +481,7 @@ export class ModeladoComponent implements OnInit {
     if (!this.estiron) { return; }
 
     const base = this.medidas.aireBase;
-    const esElBanner = this.estiron.clave === 'banner_principal';
+    const esElBanner = this.secciones.find(x => x.id === this.estiron!.id)?.codigo === 'banner_principal';
     const aireDe = (alto: AltoSeccion) => {
       const e = this.escalaDelAlto(alto);
       return (esElBanner ? 0 : base * e) + Math.max(0, base * (e - 1));
@@ -474,32 +498,35 @@ export class ModeladoComponent implements OnInit {
     this.estiron.alto = elegido;
   }
 
-  async soltarEstiron(s: SeccionInicioModel): Promise<void> {
+  async soltarEstiron(s: SeccionModel): Promise<void> {
     const estiron = this.estiron;
     this.estiron = null;
-    if (!estiron || estiron.clave !== s.clave) { return; }
-    if (estiron.alto === (s.alto ?? 'normal')) { return; }
+    if (!estiron || estiron.id !== s.id) { return; }
+    if (estiron.alto === ((s.alto as AltoSeccion) ?? 'normal')) { return; }
 
     await this.guardarAlto(s, estiron.alto);
   }
 
   /** Con el teclado, para quien no pueda arrastrar. */
-  async conElTeclado(s: SeccionInicioModel, paso: number): Promise<void> {
+  async conElTeclado(s: SeccionModel, paso: number): Promise<void> {
     if (!this.puedeEditar || this.trabajando) { return; }
 
-    const i = this.altos.findIndex(a => a.valor === (s.alto ?? 'normal'));
+    const i = this.altos.findIndex(a => a.valor === ((s.alto as AltoSeccion) ?? 'normal'));
     const siguiente = this.altos[Math.min(this.altos.length - 1, Math.max(0, i + paso))];
     if (!siguiente || siguiente.valor === s.alto) { return; }
 
     await this.guardarAlto(s, siguiente.valor);
   }
 
-  private async guardarAlto(s: SeccionInicioModel, alto: AltoSeccion): Promise<void> {
+  private async guardarAlto(s: SeccionModel, alto: AltoSeccion): Promise<void> {
     if (this._seguridadService.isexpired()) { return; }
 
     this.trabajando = true;
     try {
-      const res: any = await firstValueFrom(this._inicioService.altoSeccion(s.id, alto));
+      // UN SOLO AJUSTE: `editSeccion` escribiria los valores enteros y se
+      // llevaria por delante todo lo demas de la seccion.
+      const res: any = await firstValueFrom(
+        this._seccionService.campoSeccion(s.id, 'alto', alto));
       this._toastr.success(res?.message ?? 'Listo', 'Listo');
       this.pintar(res?.data);
     } catch (e: any) {
@@ -511,7 +538,7 @@ export class ModeladoComponent implements OnInit {
     }
   }
 
-  textoDelAlto(s: SeccionInicioModel): string {
+  textoDelAlto(s: SeccionModel): string {
     const alto = this.altoDe(s);
     return (this.altos.find(a => a.valor === alto) ?? this.altos[1]).texto;
   }

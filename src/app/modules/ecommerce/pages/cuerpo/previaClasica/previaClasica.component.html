@@ -1,0 +1,271 @@
+<!-- COPIA DEL DIBUJO DE LA TIENDA (home.component.html + banner-rotativo +
+     promo-categorias + carrusel-marcas). Si cambia allá, hay que volver a
+     pasarlo. Lo que se le quita: los enlaces (aquí un clic no puede llevarse
+     al operador de la pantalla sin guardar) y el movimiento solo. -->
+
+<!-- EL ENVOLTORIO LLEVA EL AIRE que el CRM le puso a la sección, igual que el
+     `.ae-bloque` de la tienda. -->
+<div class="ae-bloque" [class]="claseDelBloque">
+
+  @switch (clave) {
+
+  <!-- ====================== BANNER PRINCIPAL ======================
+       De borde a borde. -->
+  @case ('banner_principal') {
+    <ng-container [ngTemplateOutlet]="banner" [ngTemplateOutletContext]="{ simple: false }" />
+  }
+
+  <!-- ====================== BANNER SIMPLE ======================
+       Tres formas de verse, como en la tienda: en carteles, del ancho del
+       contenido, o de borde a borde. -->
+  @case ('banner_simple') {
+    @if (vista === 'carteles') {
+      <ng-container [ngTemplateOutlet]="cartelera"
+                    [ngTemplateOutletContext]="{ pelada: true, carteles: cartelesDeImagenes }" />
+    } @else {
+      <ng-container [ngTemplateOutlet]="banner"
+                    [ngTemplateOutletContext]="{ simple: vista !== 'completo' }" />
+    }
+  }
+
+  <!-- ====================== CATEGORÍAS DESTACADAS ====================== -->
+  @case ('categorias_destacadas') {
+    @if (categorias.length) {
+      <section class="ae-seccion ae-destacadas">
+        <div class="ae-contenedor">
+          <div class="ae-seccion__cabecera">
+            <h2 class="ae-seccion__titulo" [class]="clasesRotulo"
+                [style.color]="colorRotulo">{{ titulo || 'Categorías Destacadas' }}</h2>
+          </div>
+
+          <div class="ae-carril">
+            <ng-container [ngTemplateOutlet]="flechas"
+                          [ngTemplateOutletContext]="{ cuantas: paginasDestacadas, indice: pagina() }" />
+
+            <!-- EL CARRUSEL ES UNA FILA, sin Swiper: en la tienda las medidas
+                 se las pone Swiper por JavaScript, y aquí se las pone el CSS
+                 con los mismos seis (cinco en cuadrado) por página. -->
+            <div class="previa-fila" [class.previa-fila--cuadradas]="forma === 'cuadrado'">
+              @for (c of destacadasDeLaPagina; track c.id) {
+                <div class="previa-fila__hueco">
+                  @if (forma === 'cuadrado') {
+                    <span class="ae-categoria ae-categoria--cuadrada">
+                      <span class="ae-categoria__cuadro">
+                        @if (c.imagen) {
+                          <img class="ae-categoria__foto" [src]="c.imagen" alt="" loading="lazy">
+                        } @else {
+                          <span class="ae-categoria__inicial" aria-hidden="true">{{ inicial(c.nombre) }}</span>
+                        }
+                        <span class="ae-categoria__rotulo">{{ c.nombre }}</span>
+                      </span>
+                    </span>
+                  } @else {
+                    <span class="ae-categoria">
+                      <span class="ae-categoria__circulo">
+                        @if (c.imagen) {
+                          <img class="ae-categoria__imagen" [src]="c.imagen" [alt]="c.nombre" loading="lazy">
+                        } @else {
+                          <span class="ae-categoria__inicial" aria-hidden="true">{{ inicial(c.nombre) }}</span>
+                        }
+                      </span>
+                      <span class="ae-categoria__nombre">{{ c.nombre }}</span>
+                    </span>
+                  }
+                </div>
+              }
+            </div>
+          </div>
+
+          <ng-container [ngTemplateOutlet]="puntos"
+                        [ngTemplateOutletContext]="{ cuantas: paginasDestacadas, clase: '' }" />
+        </div>
+      </section>
+    }
+  }
+
+  <!-- ====================== CATEGORÍAS EN PROMOCIÓN (mosaico) ====================== -->
+  @case ('mosaico') {
+    <ng-container [ngTemplateOutlet]="cartelera"
+                  [ngTemplateOutletContext]="{ pelada: false, carteles: cartelesDeCategorias }" />
+  }
+
+  <!-- ====================== MARCAS EN PROMOCIÓN ======================
+       Los MISMOS carteles que las categorías: en la tienda es la misma pieza
+       con otro `tipo`. -->
+  @case ('marcas_promocion') {
+    <ng-container [ngTemplateOutlet]="cartelera"
+                  [ngTemplateOutletContext]="{ pelada: false, carteles: cartelesDeMarcas }" />
+  }
+
+  <!-- ====================== NUESTRAS MARCAS ====================== -->
+  @case ('marcas') {
+    @if (marcasConLogo.length) {
+      <section class="ae-seccion ae-marcas">
+        <div class="ae-contenedor">
+          @if (titulo) {
+            <h2 class="ae-carrusel-marcas__titulo" [class]="clasesRotulo"
+                [style.color]="colorRotulo">{{ titulo }}</h2>
+          }
+          <div class="ae-carril">
+            <ng-container [ngTemplateOutlet]="flechas"
+                          [ngTemplateOutletContext]="{ cuantas: paginasMarcas, indice: pagina() }" />
+            <div class="previa-fila previa-fila--marcas">
+              @for (m of marcasDeLaPagina; track m.id) {
+                <div class="previa-fila__hueco">
+                  <span class="ae-marca" [title]="m.nombre">
+                    <img [src]="m.imagen" [alt]="m.nombre" width="240" height="120" loading="lazy">
+                  </span>
+                </div>
+              }
+            </div>
+          </div>
+          <ng-container [ngTemplateOutlet]="puntos"
+                        [ngTemplateOutletContext]="{ cuantas: paginasMarcas, clase: '' }" />
+        </div>
+      </section>
+    }
+  }
+
+  }
+
+  <!-- LO QUE FALTA SE DICE, no se deja en blanco: una previa vacía se lee como
+       «esto está roto», y casi siempre es que la galería no tiene imágenes o
+       que ninguna está en fecha. -->
+  @if (vacia) {
+    <p class="previa-clasica__vacia">
+      <i class="fa-solid fa-circle-info"></i> {{ porQueVacia }}
+    </p>
+  }
+</div>
+
+
+<!-- ===========================================================================
+     LAS PIEZAS QUE SE REPITEN
+     =========================================================================== -->
+
+<!-- ---------- EL BANNER QUE ROTA ----------
+     Aquí NO rota solo: en una pantalla donde se está ajustando un color, algo
+     que se mueve cada cinco segundos estorba. Se pasa de imagen con las
+     flechas y con los puntitos, que son los mismos de la tienda. -->
+<ng-template #banner let-simple="simple">
+  @if (imagenesVisibles.length) {
+    <div [class.ae-banner-simple]="simple">
+      <section class="ae-banner" [class]="claseAltoImagen">
+        <div class="ae-banner__pista">
+          @for (img of imagenesVisibles; track $index) {
+            <div class="ae-banner__slide" [class.activo]="$index === actual()">
+              <picture>
+                @if (img.imagen_movil) {
+                  <source media="(max-width: 575.98px)" [srcset]="img.imagen_movil">
+                }
+                <img class="ae-banner__imagen" [src]="img.imagen" [alt]="img.nombre || ''" loading="lazy">
+              </picture>
+            </div>
+          }
+        </div>
+
+        @if (imagenesVisibles.length > 1) {
+          <button type="button" class="ae-banner__flecha ae-banner__flecha--anterior"
+                  aria-label="Imagen anterior" (click)="mover(-1, imagenesVisibles.length)">
+            <i class="fa-solid fa-chevron-left"></i>
+          </button>
+          <button type="button" class="ae-banner__flecha ae-banner__flecha--siguiente"
+                  aria-label="Imagen siguiente" (click)="mover(1, imagenesVisibles.length)">
+            <i class="fa-solid fa-chevron-right"></i>
+          </button>
+
+          @if (imagenesVisibles.length > 8) {
+            <p class="ae-banner__contador" aria-hidden="true">
+              {{ actual() + 1 }} / {{ imagenesVisibles.length }}
+            </p>
+          } @else {
+            <div class="ae-hero__puntos ae-puntos">
+              @for (img of imagenesVisibles; track $index) {
+                <button type="button" class="swiper-pagination-bullet"
+                        [class.swiper-pagination-bullet-active]="$index === actual()"
+                        [attr.aria-label]="'Ir a la imagen ' + ($index + 1)"
+                        (click)="irA($index)"></button>
+              }
+            </div>
+          }
+        }
+      </section>
+    </div>
+  }
+</ng-template>
+
+
+<!-- ---------- LA CARTELERA ----------
+     La misma de las categorías en promoción, las marcas en promoción y los
+     banners en carteles: en la tienda es UNA pieza con un `tipo`. -->
+<ng-template #cartelera let-pelada="pelada" let-carteles="carteles">
+  @if (carteles.length) {
+    <section class="ae-seccion ae-cartelera"
+             [class.ae-cartelera--carrusel]="paginasDe(carteles, pelada) > 1"
+             [class.ae-cartelera--pelada]="pelada">
+      <div class="ae-contenedor">
+        <h2 class="ae-seccion__titulo ae-cartelera__titulo" [class]="clasesRotulo"
+            [class.previa-oculto]="!titulo" [style.color]="colorRotulo">
+          {{ titulo || tituloDeFabrica }}
+        </h2>
+
+        <div class="ae-carril">
+          <ng-container [ngTemplateOutlet]="flechas"
+                        [ngTemplateOutletContext]="{ cuantas: paginasDe(carteles, pelada), indice: pagina() }" />
+
+          <div class="ae-cartelera__carril">
+            <div class="ae-cartelera__grilla">
+              @for (c of paginaDe(carteles, pelada); track c.id) {
+                <span [class]="c.clase">
+                  <img class="ae-cartelera__foto" [src]="c.imagen" [alt]="c.nombre" loading="lazy">
+                </span>
+              }
+            </div>
+          </div>
+        </div>
+
+        @if (paginasDe(carteles, pelada) > 1) {
+          <div class="ae-cartelera__controles">
+            <ng-container [ngTemplateOutlet]="puntos"
+                          [ngTemplateOutletContext]="{ cuantas: paginasDe(carteles, pelada),
+                                                       clase: 'ae-cartelera__puntos' }" />
+          </div>
+        }
+      </div>
+    </section>
+  }
+</ng-template>
+
+
+<!-- ---------- LAS FLECHAS DE LOS LADOS ---------- -->
+<ng-template #flechas let-cuantas="cuantas" let-indice="indice">
+  @if (cuantas > 1) {
+    <div class="ae-carril__flechas">
+      <button type="button" class="ae-carril__flecha ae-carril__flecha--anterior"
+              aria-label="Ver los anteriores" [disabled]="indice === 0"
+              (click)="mover(-1, cuantas)">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+      <button type="button" class="ae-carril__flecha ae-carril__flecha--siguiente"
+              aria-label="Ver los siguientes" [disabled]="indice >= cuantas - 1"
+              (click)="mover(1, cuantas)">
+        <i class="fa-solid fa-chevron-right"></i>
+      </button>
+    </div>
+  }
+</ng-template>
+
+
+<!-- ---------- LOS PUNTITOS ---------- -->
+<ng-template #puntos let-cuantas="cuantas" let-clase="clase">
+  @if (cuantas > 1) {
+    <div class="ae-puntos" [class]="clase">
+      @for (n of cuenta(cuantas); track $index) {
+        <button type="button" class="swiper-pagination-bullet"
+                [class.swiper-pagination-bullet-active]="$index === pagina()"
+                [attr.aria-label]="'Ir a la página ' + ($index + 1)"
+                (click)="irA($index)"></button>
+      }
+    </div>
+  }
+</ng-template>
