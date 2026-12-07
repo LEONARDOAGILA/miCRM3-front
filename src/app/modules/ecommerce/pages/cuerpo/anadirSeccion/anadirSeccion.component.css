@@ -50,9 +50,17 @@
    de la pantalla y el botón de «Añadir» quedaría fuera. */
 .tipos {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(12.5rem, 1fr));
+  /* 12rem y no 12.5: con el modal ancho son SIETE por fila en vez de seis, y
+     los veintiún tipos caben en tres filas justas. Media columna más decide
+     entre verlos todos de una vez o tener que desplazar por una fila. */
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
   gap: .75rem;
-  max-height: 46vh;
+  /* CON EL MODAL ANCHO (ver `.catalogo-secciones` en styles.css) caben seis o
+     siete por fila, así que con este alto los veintiún tipos entran sin
+     desplazar en una pantalla normal. Se deja el tope porque abajo está el
+     nombre de la sección y el botón de añadir, y ésos no pueden quedar fuera
+     de la pantalla en un portátil. */
+  max-height: 56vh;
   overflow-y: auto;
   padding: .25rem;
   margin: -.25rem;

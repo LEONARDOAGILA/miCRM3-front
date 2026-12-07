@@ -24,11 +24,6 @@ export class Producto360Service {
   private _http = inject(HttpClient);
   private readonly URL = environment.URL_SERVICIOS + 'ecommerce/producto360/';
 
-  /** La lista: un producto por fila, con cuántas lleva y si está completo. */
-  all360(): Observable<any> {
-    return this._http.get(this.URL + 'all360');
-  }
-
   /** Las 36 casillas de un producto, LLENAS O VACÍAS. */
   get360(productoId: number): Observable<any> {
     return this._http.get(this.URL + 'get360/' + productoId);

@@ -412,7 +412,7 @@ export class CuerpoPrincipalComponent
   async nuevoCuerpo(): Promise<void> {
     if (!this.puedeCrear || !await this.confirmarDescarte()) { return; }
 
-    const ref = this.modalService.open(SaveCuerpoComponent, { size: 'lg', backdrop: 'static' });
+    const ref = this.modalService.open(SaveCuerpoComponent, { size: 'xl', backdrop: 'static' });
     ref.componentInstance.cuerpo = null;
 
     const creado = await ref.result.catch(() => null);
@@ -429,7 +429,7 @@ export class CuerpoPrincipalComponent
     evento?.stopPropagation();
     if (!this.puedeEditar) { return; }
 
-    const ref = this.modalService.open(SaveCuerpoComponent, { size: 'lg', backdrop: 'static' });
+    const ref = this.modalService.open(SaveCuerpoComponent, { size: 'xl', backdrop: 'static' });
     ref.componentInstance.cuerpo = c;
 
     const guardado = await ref.result.catch(() => null);
@@ -437,6 +437,28 @@ export class CuerpoPrincipalComponent
     await this.cargarCuerpos();
     // La casilla del catálogo crea o apaga una sección: el árbol ya no vale
     if (this.cuerpoElegido === c.id) { await this.cargar(); }
+  }
+
+  /**
+   * COPIAR UNA PÁGINA ENTERA, con las secciones que se elijan.
+   *
+   * Es el mismo diálogo de siempre con el origen puesto: nombre y dirección se
+   * proponen («Inicio (copia)»), lo demás sale de aquélla y debajo se eligen
+   * las secciones. No toca a la página abierta ni cambia de página: la copia
+   * queda en la lista y se entra a ella cuando se quiera.
+   */
+  async clonarCuerpo(c: CuerpoModel, evento?: Event): Promise<void> {
+    evento?.stopPropagation();
+    if (!this.puedeCrear) { return; }
+
+    const ref = this.modalService.open(SaveCuerpoComponent, { size: 'xl', backdrop: 'static' });
+    ref.componentInstance.cuerpo = null;
+    ref.componentInstance.origen = c;
+
+    const creada = await ref.result.catch(() => null);
+    if (!creada) { return; }
+
+    await this.cargarCuerpos();
   }
 
   /** El interruptor de la página. No cambia la que está abierta. */
@@ -546,12 +568,28 @@ export class CuerpoPrincipalComponent
   // borraban: las de fábrica nacían con la página y las de productos se armaban
   // en «Grupos de productos». Ahora la página arranca vacía y se monta aquí.
 
-  async anadirSeccion(): Promise<void> {
-    if (!this.puedeCrear || this.cuerpoElegido === null) { return; }
+  /**
+   * @param c La página a la que se le añade. Va en los botones de CADA fila,
+   *   así que puede no ser la que está abierta: entonces se abre primero. Sin
+   *   eso, el botón de una página cerrada le metería la sección a otra —a la
+   *   abierta—, que es el peor error posible aquí y encima silencioso.
+   */
+  async anadirSeccion(c?: CuerpoModel, evento?: Event): Promise<void> {
+    evento?.stopPropagation();
+    if (!this.puedeCrear) { return; }
+
+    if (c && this.cuerpoElegido !== c.id) {
+      await this.alternarCuerpo(c);
+      // `alternarCuerpo` pregunta por lo que esté sin guardar: si el usuario
+      // dijo que no, no se ha movido de sitio y aquí no se sigue.
+      if (this.cuerpoElegido !== c.id) { return; }
+    }
+    if (this.cuerpoElegido === null) { return; }
     if (!await this.confirmarDescarte()) { return; }
 
     const ref = this.modalService.open(AnadirSeccionComponent,
-                                       { size: 'lg', backdrop: 'static' });
+                                       { size: 'xl', backdrop: 'static',
+                                         windowClass: 'catalogo-secciones' });
     ref.componentInstance.plantillas = this.plantillas;
     ref.componentInstance.cuerpoId = this.cuerpoElegido;
     ref.componentInstance.cuerpoNombre = this.elCuerpo?.nombre ?? '';
@@ -2203,7 +2241,7 @@ export class CuerpoPrincipalComponent
 
     if (!this.puedeCrear) { return; }
 
-    const ref = this.modalService.open(SaveCuerpoComponent, { size: 'lg', backdrop: 'static' });
+    const ref = this.modalService.open(SaveCuerpoComponent, { size: 'xl', backdrop: 'static' });
     ref.componentInstance.cuerpo = null;
     ref.componentInstance.categoriaInicial = categoria;
     ref.componentInstance.marcaInicial = marca;

@@ -268,6 +268,42 @@ body {
   max-width: min(1600px, 96vw);
 }
 
+/* ============================================================
+   EL CATÁLOGO DE TIPOS DE SECCIÓN (ecommerce/cuerpo/anadirSeccion)
+   Se abre con NgbModal y es una REJILLA DE ESQUEMAS: cada tipo
+   enseña dibujada la forma que va a tener en la tienda, porque un
+   nombre no distingue «Banner lateral + texto» de «Banner lateral
+   + carrusel». Con los 1140px de un modal-xl salían tres por fila
+   y veintiún tipos eran siete filas dentro de un marco con barra
+   propia: se elegía a ciegas, desplazando.
+   Más ancho caben seis o siete por fila y el catálogo se abarca de
+   una vez, que es justo para lo que está.
+   La clase la pone ng-bootstrap en SU div, fuera del componente,
+   así que el css con alcance de la pantalla no llega hasta aquí.
+   ============================================================ */
+.catalogo-secciones .modal-dialog {
+  max-width: min(1500px, 95vw);
+}
+
+/* ============================================================
+   EL GLOBO DE LAS AYUDAS (app-ayuda)
+   ============================================================
+   El globo lo pinta ng-bootstrap colgado del <body> con esta clase, fuera
+   del componente, asi que su estilo tiene que ser global.
+
+   SE ENSANCHA A PROPOSITO: el tooltip de Bootstrap mide 200px de fabrica y
+   una explicacion de dos frases sale en ocho renglones de tres palabras. Y
+   el texto va a la IZQUIERDA, que es como se lee un parrafo; centrado es
+   como se lee una etiqueta de una palabra.
+   ============================================================ */
+.tooltip-ayuda .tooltip-inner {
+  max-width: 24rem;
+  padding: .5rem .65rem;
+  text-align: left;
+  font-size: .75rem;
+  line-height: 1.45;
+}
+
 /* ================================================================
    NÚMEROS QUE NINGUNA EXTENSIÓN DEBE TOCAR
    ================================================================

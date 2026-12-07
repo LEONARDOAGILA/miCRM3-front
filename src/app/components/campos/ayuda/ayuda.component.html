@@ -1,0 +1,17 @@
+@if (texto) {
+  <!-- Es un <button> y no un <i>: hay que poder llegar con el tabulador, y un
+       icono suelto con tabindex no lo anuncia ningún lector de pantalla.
+       type="button" para que dentro de un formulario no lo envíe. -->
+  <button type="button"
+          class="ayuda"
+          [class.ayuda--aviso]="tono === 'aviso'"
+          [ngbTooltip]="texto"
+          [placement]="lado"
+          container="body"
+          tooltipClass="tooltip-ayuda"
+          [openDelay]="120"
+          triggers="hover focus"
+          [attr.aria-label]="texto">
+    <i class="fa-solid" [ngClass]="icono" aria-hidden="true"></i>
+  </button>
+}

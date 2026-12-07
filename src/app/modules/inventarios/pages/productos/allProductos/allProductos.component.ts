@@ -335,6 +335,9 @@ export class AllProductosComponent implements OnInit, OnDestroy {
     codigo: 'texto', nombre: 'texto', marca_nombre: 'texto',
     // Se filtra por lo que SE VE en la celda: «Sí» / «No»
     impuesto: 'texto',
+    // Y el giro, igual: «Completo» o «12 de 36». Escribir «de 36» saca los
+    // que están a medias, que es para lo que sirve la columna.
+    giro_360: 'texto',
     categoria_nombre: 'texto', modelo: 'texto', updated_by: 'texto',
     // Las fechas, como texto sobre lo que se ve: «2026-10» busca el mes
     created_at: 'texto', updated_at: 'texto',
@@ -534,6 +537,29 @@ export class AllProductosComponent implements OnInit, OnDestroy {
         cellRenderer: (params: any) => {
           const n = Number(params.value ?? 0);
           return n ? `<i class="fa fa-images me-1 text-muted"></i>${n}` : '';
+        },
+      },
+      {
+        // EL GIRO 360°, Y SOBRE TODO SI ESTÁ A MEDIAS.
+        //
+        // Un giro de 20 de 36 es invisible: la tienda simplemente no ofrece
+        // la sección y nadie se entera de por qué. Aquí se ve en ámbar, que
+        // es donde ya se buscan los productos. Las 36 se suben en la pestaña
+        // «Giro 360°» de la ficha.
+        headerName: 'Giro 360°',
+        field: 'giro_360',
+        cellStyle: { textAlign: 'center' },
+        minWidth: 110,
+        maxWidth: 130,
+        sortable: false,
+        cellRenderer: (params: any) => {
+          const n = Number(params.value ?? 0);
+          if (!n) { return ''; }
+          if (n >= 36) {
+            return '<i class="fa fa-arrows-rotate me-1 text-success"></i>Completo';
+          }
+          return `<span class="text-warning-emphasis" title="Le faltan ${36 - n}: la tienda `
+               + `todavía no lo ofrece"><i class="fa fa-arrows-rotate me-1"></i>${n} de 36</span>`;
         },
       },
       {

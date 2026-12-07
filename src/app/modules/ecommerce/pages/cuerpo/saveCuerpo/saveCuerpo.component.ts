@@ -9,6 +9,7 @@ import { CuerpoService } from '../../../services/cuerpo.service';
 import { CategoriaWebService } from '../../../services/categoriaWeb.service';
 import { MarcaWebService } from '../../../services/marcaWeb.service';
 import { GrupoProductosService } from '../../../services/grupoProductos.service';
+import { SeccionService } from '../../../services/seccion.service';
 import { CuerpoModel, DESTINOS, DestinoCuerpo } from '../../../interfaces/cuerpoModel';
 import { contrasteEntre } from '../../../interfaces/inicioModel';
 
@@ -17,6 +18,10 @@ import { CampoTextoAreaComponent } from '../../../../../components/campos/campoT
 import { CheckboxComponent } from '../../../../../components/campos/checkbox/checkbox.component';
 import { ComboComponent } from '../../../../../components/campos/combo/combo.component';
 import { CampoColorComponent } from '../../../../../components/campos/campoColor/campoColor.component';
+import { AyudaComponent } from '../../../../../components/campos/ayuda/ayuda.component';
+import { ModalHeaderComponent } from '../../../../../components/modal/modal-header/modal-header.component';
+import { ModalFooterComponent } from '../../../../../components/modal/modal-footer/modal-footer.component';
+import { PanelComponent } from '../../../../../components/panel/panel.component';
 
 /** Una categoría o una marca, ya aplanada para el desplegable. */
 interface Opcion { id: number; nombre: string; }
@@ -69,6 +74,7 @@ interface OpcionSeccionProductos extends Opcion { etiqueta: string; }
   imports: [
     CommonModule, ReactiveFormsModule,
     CampoTextoComponent, CampoTextoAreaComponent, CheckboxComponent, ComboComponent, CampoColorComponent,
+    AyudaComponent, ModalHeaderComponent, ModalFooterComponent, PanelComponent,
   ],
 })
 export class SaveCuerpoComponent implements OnInit {
@@ -86,6 +92,27 @@ export class SaveCuerpoComponent implements OnInit {
    */
   @Input() categoriaInicial: number | null = null;
   @Input() marcaInicial: number | null = null;
+
+  /**
+   * LA PÁGINA DE LA QUE SE COPIA. Con ella, esto es un clon: se crea una
+   * página nueva con la ficha del origen y las secciones que se elijan.
+   *
+   * NO VIENE CON SU CATEGORÍA NI CON SU MARCA, a propósito: de una categoría
+   * hay una sola página, así que heredarlas sería crear algo que la base
+   * rechaza. La copia nace suelta y se le pone destino aquí si se quiere.
+   */
+  @Input() origen: CuerpoModel | null = null;
+
+  /**
+   * Las secciones del origen, con la palomita de si se copian.
+   *
+   * SE ELIGEN una a una porque copiar una página suele ser querer su esqueleto
+   * —el encabezado, los banners, el pie de la página— sin la promoción que ya
+   * se acabó.
+   */
+  public secciones: { id: number; nombre: string; plantilla: string;
+                      visible: boolean; copiar: boolean }[] = [];
+  public cargandoSecciones = false;
 
   public form!: FormGroup;
   public guardando = false;
@@ -115,15 +142,34 @@ export class SaveCuerpoComponent implements OnInit {
   private _categoriaService = inject(CategoriaWebService);
   private _marcaService = inject(MarcaWebService);
   private _grupoService = inject(GrupoProductosService);
+  private _seccionService = inject(SeccionService);
   private _toastr = inject(ToastrService);
   public activeModal = inject(NgbActiveModal);
 
   get esNuevo(): boolean { return this.cuerpo === null; }
   get esPrincipal(): boolean { return this.cuerpo?.principal === true; }
 
+  /** Copiando otra página: es un alta, pero con la ficha y las secciones de aquélla. */
+  get esClon(): boolean { return this.cuerpo === null && this.origen !== null; }
+
   get titulo(): string {
+    if (this.esClon) { return 'Copiar «' + this.origen!.nombre + '»'; }
     if (this.esNuevo) { return 'Nuevo cuerpo'; }
     return this.esPrincipal ? 'El cuerpo principal' : 'Modificar cuerpo';
+  }
+
+  /** Cuántas secciones se van a copiar. */
+  get cuantasCopia(): number {
+    return this.secciones.filter(s => s.copiar).length;
+  }
+
+  get todasMarcadas(): boolean {
+    return this.secciones.length > 0 && this.cuantasCopia === this.secciones.length;
+  }
+
+  /** La palomita de todas, que con quince secciones es la que se usa. */
+  marcarTodas(copiar: boolean): void {
+    this.secciones.forEach(s => s.copiar = copiar);
   }
 
   get ctrlCatalogo(): FormControl { return this.form.controls['catalogo'] as FormControl; }
@@ -163,7 +209,9 @@ export class SaveCuerpoComponent implements OnInit {
 
   /** La sección sólo se ofrece al crear una página suelta. */
   get ofreceSeccionProductos(): boolean {
-    return this.esNuevo && this.destino === 'libre';
+    // Copiando no: la copia nace con las secciones del origen, y una sección
+    // de productos de regalo encima de ellas no la pidió nadie.
+    return this.esNuevo && !this.esClon && this.destino === 'libre';
   }
 
   /** Alguien tocó la casilla: a partir de ahí manda él, no el destino. */
@@ -404,38 +452,62 @@ export class SaveCuerpoComponent implements OnInit {
 
   ngOnInit(): void {
     const c = this.cuerpo;
+    // COPIANDO, LA FICHA SALE DEL ORIGEN pero la página es nueva: `cuerpo`
+    // sigue siendo null —no se está modificando nada— y de aquél se toman los
+    // valores con los que nace el formulario.
+    const o = this.origen;
 
     // Uno nuevo que llega con su categoría o su marca ya elegida nace
-    // apuntando ahí; si no, a una categoría, que es lo más habitual
+    // apuntando ahí; si no, a una categoría, que es lo más habitual.
+    // LA COPIA NACE SUELTA: de una categoría hay una página y la del origen ya
+    // la tiene, así que heredarla sería pedirle a la base algo que rechaza.
     const destino: DestinoCuerpo = c
       ? (c.destino === 'inicio' ? 'libre' : c.destino)
+      : o ? 'libre'
       : this.marcaInicial ? 'marca' : 'categoria';
 
+    // «Inicio» → «Inicio (copia)»: se ve de dónde salió y no choca con
+    // ninguna. Se cambia antes de guardar, y la dirección sigue al nombre.
+    const nombreInicial = c?.nombre ?? (o ? (o.nombre + ' (copia)').slice(0, 100) : '');
+
     this.form = this.fb.group({
-      nombre:       [c?.nombre ?? '', [Validators.required, Validators.maxLength(100)]],
-      ruta:         [c?.ruta ?? '',   [Validators.required, Validators.maxLength(60)]],
+      nombre:       [nombreInicial, [Validators.required, Validators.maxLength(100)]],
+      // LA DIRECCIÓN SE CALCULA AQUÍ Y NO LA DEJA EL SUSCRIPTOR DEL NOMBRE:
+      // ése sólo salta cuando el nombre CAMBIA, y copiando el nombre ya viene
+      // puesto. Sin esto la copia nacía sin dirección, el formulario quedaba
+      // inválido y Guardar no hacía nada sin decir por qué.
+      ruta:         [c?.ruta ?? (o ? this.comoDireccion(nombreInicial) : ''),
+                     [Validators.required, Validators.maxLength(60)]],
       destino:      [destino],
       categoria_id: [c?.categoria_id ?? this.categoriaInicial ?? null],
       marca_id:     [c?.marca_id ?? this.marcaInicial ?? null],
-      titulo:       [c?.titulo ?? '', [Validators.maxLength(120)]],
-      descripcion:  [c?.descripcion ?? '', [Validators.maxLength(4000)]],
+      titulo:       [c?.titulo ?? o?.titulo ?? '', [Validators.maxLength(120)]],
+      descripcion:  [c?.descripcion ?? o?.descripcion ?? '', [Validators.maxLength(4000)]],
       // El fondo de ESTA página; vacío, blanco
-      fondo:        [c?.fondo ?? ''],
+      fondo:        [c?.fondo ?? o?.fondo ?? ''],
       // Si las secciones dejan ver la imagen de fondo en vez de taparla con
       // su propio color. Las IMÁGENES no están en el formulario: van por su
       // propia puerta, o guardar la página las borraría.
-      fondo_transparente: [c?.fondo_transparente ?? false],
+      fondo_transparente: [c?.fondo_transparente ?? o?.fondo_transparente ?? false],
       // UNA PÁGINA NUEVA DE UNA CATEGORÍA O DE UNA MARCA NACE CON SUS
       // PRODUCTOS: es a lo que va. Una suelta no, que ahí el catálogo es el
       // entero y eso se pide a propósito
-      catalogo:     [c?.catalogo ?? (destino !== 'libre')],
+      // COPIANDO NO SE DECIDE AQUÍ: la casilla del catálogo es el reflejo de
+      // si hay una sección de catálogo, y eso lo deciden las secciones que se
+      // copien. La base la pone sola al terminar.
+      catalogo:     [c?.catalogo ?? (o ? false : destino !== 'libre')],
       // Con el que nace, si se elige. Sólo al crear una página suelta
       seccion_productos_id: [null],
-      activo:       [c?.activo ?? true],
+      activo:       [c?.activo ?? o?.activo ?? true],
     });
 
-    // Los fondos que ya tiene, con la dirección que armó el servidor
-    this.fondoUrl = { pc: c?.fondo_imagen_url ?? null, movil: c?.fondo_imagen_movil_url ?? null };
+    // Los fondos que ya tiene, con la dirección que armó el servidor. Los del
+    // origen se enseñan igual —son los que va a tener la copia—, pero no se
+    // pueden cambiar desde aquí: se copian tal cual y se cambian después.
+    this.fondoUrl = {
+      pc:    c?.fondo_imagen_url ?? o?.fondo_imagen_url ?? null,
+      movil: c?.fondo_imagen_movil_url ?? o?.fondo_imagen_movil_url ?? null,
+    };
 
     // Modificando, la dirección ya está puesta: no se toca sola
     this.rutaAMano = !this.esNuevo;
@@ -450,6 +522,34 @@ export class SaveCuerpoComponent implements OnInit {
     });
 
     this.cargarListas();
+    if (this.esClon) { this.cargarSeccionesDelOrigen(); }
+  }
+
+  /**
+   * Las secciones de la página que se copia, todas marcadas.
+   *
+   * MARCADAS DE ENTRADA porque lo normal es querer la página entera; las que
+   * sobran se desmarcan, que son menos. Si no se pueden leer, se avisa y se
+   * copia la página entera igual: la lista es para elegir, no un requisito.
+   */
+  private async cargarSeccionesDelOrigen(): Promise<void> {
+    this.cargandoSecciones = true;
+    try {
+      const res: any = await firstValueFrom(this._seccionService.allSecciones(this.origen!.id));
+      this.secciones = (res?.data?.secciones ?? []).map((s: any) => ({
+        id: s.id,
+        nombre: s.nombre,
+        plantilla: s.plantilla,
+        visible: s.visible === true,
+        copiar: true,
+      }));
+    } catch (e: any) {
+      this._toastr.warning('No se pudieron leer las secciones de «' + this.origen!.nombre
+                           + '»: se copiarán todas.', 'Aviso', { timeOut: 10000 });
+      this.secciones = [];
+    } finally {
+      this.cargandoSecciones = false;
+    }
   }
 
   /**
@@ -464,7 +564,8 @@ export class SaveCuerpoComponent implements OnInit {
       const [cats, marcas, seccionesProductos]: any[] = await Promise.all([
         firstValueFrom(this._categoriaService.allCategoriasWeb()),
         firstValueFrom(this._marcaService.allMarcasWeb()),
-        this.esNuevo ? firstValueFrom(this._grupoService.allGrupos()) : Promise.resolve(null),
+        this.esNuevo && !this.esClon ? firstValueFrom(this._grupoService.allGrupos())
+                                     : Promise.resolve(null),
       ]);
 
       // El árbol llega plano y en su orden: la sangría de `nivel` es lo que
@@ -537,7 +638,7 @@ export class SaveCuerpoComponent implements OnInit {
 
     // Mientras nadie haya tocado la casilla, la pone el destino: con categoría
     // o con marca, encendida. Es lo mismo que hace la dirección con el nombre
-    if (this.esNuevo && !this.catalogoAMano) {
+    if (this.esNuevo && !this.esClon && !this.catalogoAMano) {
       this.ctrlCatalogo.setValue(valor !== 'libre');
     }
 
@@ -584,11 +685,18 @@ export class SaveCuerpoComponent implements OnInit {
       activo:       this.esPrincipal ? true : v.activo !== false,
     };
 
+    // COPIANDO, LAS SECCIONES ELEGIDAS VIAJAN EN SU ORDEN. Si la lista no se
+    // pudo leer no se manda nada, y el servidor las copia todas.
+    if (this.esClon && this.secciones.length) {
+      payload.secciones = this.secciones.filter(s => s.copiar).map(s => s.id);
+    }
+
     this.guardando = true;
     try {
-      const res: any = await firstValueFrom(this.esNuevo
-        ? this._cuerpoService.addCuerpo(payload)
-        : this._cuerpoService.editCuerpo(this.cuerpo!.id, payload));
+      const res: any = await firstValueFrom(
+        this.esClon  ? this._cuerpoService.clonarCuerpo(this.origen!.id, payload)
+        : this.esNuevo ? this._cuerpoService.addCuerpo(payload)
+                       : this._cuerpoService.editCuerpo(this.cuerpo!.id, payload));
 
       this._toastr.success(res?.message ?? 'Guardado', 'Listo');
 

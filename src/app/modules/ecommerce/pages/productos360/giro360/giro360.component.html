@@ -1,0 +1,192 @@
+<!-- SIN PRODUCTO NO HAY DÓNDE COLGAR LAS FOTOS.
+     Pasa en la ficha de un producto que se está creando: todavía no tiene id. -->
+@if (!productoId) {
+  <div class="giro__vacio">
+    <i class="fa-solid fa-arrows-rotate"></i>
+    <p class="mb-1"><b>Guarda el producto primero.</b></p>
+    <p class="mb-0">
+      Las fotos se suben una a una contra el producto, así que hace falta que
+      exista. Guarda y vuelve a esta pestaña.
+    </p>
+  </div>
+} @else {
+
+  <div class="giro__cabecera">
+    @if (conCabecera && (nombre || codigo)) {
+      <div>
+        <h5 class="giro__titulo mb-0">{{ nombre }}</h5>
+        <small class="text-muted">{{ codigo }}</small>
+      </div>
+    }
+
+    <div class="giro__botones">
+      @if (completo) {
+        <span class="giro__estado giro__estado--ok">
+          <i class="fa-solid fa-check"></i> Completo
+        </span>
+      } @else {
+        <span class="giro__estado giro__estado--falta">
+          {{ cuantasTiene }} de 36 — la tienda todavía no lo ofrece
+        </span>
+      }
+
+      @if (ordenando) {
+        <span class="giro__estado giro__estado--trabajando">
+          <i class="fa-solid fa-spinner fa-spin"></i> Guardando el orden…
+        </span>
+      }
+
+      @if (puedeEditar && cuantasTiene > 0 && !completo) {
+        <button type="button" class="btn btn-xs btn-outline-secondary"
+                title="Deja las fotos seguidas, sin huecos" (click)="compactar()">
+          <i class="fa fa-compress"></i> Juntar
+        </button>
+      }
+
+      @if (puedeCrear) {
+        <label class="btn btn-xs btn-primary mb-0" [class.disabled]="deSubida > 0">
+          @if (deSubida > 0) {
+            <i class="fa-solid fa-spinner fa-spin"></i> {{ subiendo }} de {{ deSubida }}
+          } @else {
+            <i class="fa fa-upload"></i> Subir fotos
+          }
+          <!-- VARIAS DE GOLPE: se eligen las 36 en el explorador y la
+               pantalla las manda en fila, una detrás de otra. -->
+          <input type="file" class="d-none" accept="image/*" multiple
+                 [disabled]="deSubida > 0" (change)="subir($event)">
+        </label>
+      }
+
+      @if (puedeEliminar && cuantasTiene > 0) {
+        <button type="button" class="btn btn-xs btn-outline-danger" (click)="borrarTodo()">
+          <i class="fa fa-trash"></i> Borrar el giro
+        </button>
+      }
+
+      @if (conCerrar) {
+        <button type="button" class="btn btn-xs btn-outline-secondary" (click)="cerrado.emit()">
+          <i class="fa fa-times"></i>
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (enUso) {
+    <p class="giro__aviso">
+      <i class="fa-solid fa-link"></i>
+      Hay secciones de la tienda enseñando este giro. Cambiar una foto se nota
+      en todas, y no se puede borrar hasta quitarlas.
+    </p>
+  }
+
+  @if (cargando) {
+    <p class="giro__nota"><i class="fa-solid fa-spinner fa-spin me-1"></i> Cargando…</p>
+  } @else {
+
+    <!-- ====================== CÓMO VA A QUEDAR ======================
+         GIRANDO, no en miniaturas: la rejilla de abajo dice si están todas,
+         y esto dice lo único que no se ve de otra manera —si el giro va
+         suave, si el producto baila en el encuadre o si hay un salto—.
+
+         Es el VISOR DE LA TIENDA, el mismo de la vista previa de los
+         cuerpos. Con las fotos que haya: a medio subir también se nota si
+         la cámara se movió. -->
+    @if (hayQueEnsenar) {
+      <div class="giro__previa">
+        <button type="button" class="giro__previa-rotulo"
+                [attr.aria-expanded]="previaAbierta"
+                (click)="previaAbierta = !previaAbierta">
+          <i class="fa-solid fa-fw"
+             [class.fa-chevron-down]="previaAbierta"
+             [class.fa-chevron-right]="!previaAbierta"></i>
+          Cómo va a quedar
+          @if (!completo) {
+            <span class="giro__previa-aviso">con las {{ cuantasTiene }} que hay</span>
+          }
+        </button>
+
+        @if (previaAbierta) {
+          <div class="giro__previa-caja">
+            <app-previa-motor [seccion]="seccionDeLaPrevia" />
+          </div>
+        }
+      </div>
+    }
+
+    <!-- LAS 36 SIEMPRE, LLENAS O VACÍAS: así se ve de un vistazo cuál falta.
+         Con una lista de «las que hay», «la 7 está vacía» y «la 7 no existe»
+         serían la misma cosa. -->
+    <!-- SE ARRASTRA PARA CAMBIAR EL ORDEN. El orden ES el giro: dos fotos
+         cambiadas de sitio son un tirón en medio de la vuelta, y la cámara
+         casi nunca numera como gira el producto.
+
+         `mixed` porque esto es una rejilla que da la vuelta de línea: con la
+         orientación de fábrica el CDK calcula el hueco sólo en vertical y la
+         foto se cuela en la fila de al lado.
+
+         Los huecos del FINAL no aceptan (soltarSoloEntreLasFotos): el orden se
+         guarda seguido, así que soltar en la casilla 20 de un giro de cuatro
+         no la pone ahí. -->
+    <div class="casillas" [class.is-ordenando]="ordenando"
+         cdkDropList cdkDropListOrientation="mixed"
+         [cdkDropListData]="casillas"
+         [cdkDropListDisabled]="!sePuedeArrastrar"
+         [cdkDropListSortPredicate]="soltarSoloEntreLasFotos"
+         (cdkDropListDropped)="soltar($event)">
+      @for (c of casillas; track c.orden) {
+        <div class="casilla" [class.is-vacia]="!c.imagen"
+             [class.is-movible]="sePuedeArrastrar && !!c.imagen"
+             cdkDrag [cdkDragDisabled]="!sePuedeArrastrar || !c.imagen">
+
+          <!-- El sitio que va a ocupar, mientras se arrastra -->
+          <div class="casilla__fantasma" *cdkDragPlaceholder></div>
+
+          <span class="casilla__numero">{{ c.orden }}</span>
+
+          @if (c.imagen_url) {
+            <img [src]="c.imagen_url" [alt]="'Foto ' + c.orden + ' del giro'" loading="lazy"
+                 draggable="false">
+            @if (sePuedeArrastrar) {
+              <span class="casilla__asa" title="Arrastra esta foto para cambiarla de sitio">
+                <i class="fa-solid fa-up-down-left-right"></i>
+              </span>
+            }
+            @if (puedeEditar) {
+              <button type="button" class="casilla__quitar" title="Quitar esta foto"
+                      (click)="quitar(c)">
+                <i class="fa fa-times"></i>
+              </button>
+            }
+          } @else if (puedeCrear) {
+            <label class="casilla__poner" [title]="'Poner la foto ' + c.orden">
+              <i class="fa fa-plus"></i>
+              <!-- Desde ESTA casilla en adelante: se puede rellenar un hueco
+                   suelto o seguir desde donde se quedó. -->
+              <input type="file" class="d-none" accept="image/*" multiple
+                     [disabled]="deSubida > 0" (change)="subir($event, c.orden)">
+            </label>
+          }
+        </div>
+      }
+    </div>
+
+    @if (sePuedeArrastrar) {
+      <p class="giro__pie">
+        <i class="fa-solid fa-up-down-left-right"></i>
+        <b>Arrastra una foto para cambiarla de sitio</b> — las demás corren un
+        lugar y el orden se guarda solo. El orden es el giro: una foto fuera de
+        su vuelta se nota como un tirón.
+        @if (cuantasTiene !== 36) {
+          Al reordenar, las fotos quedan seguidas y los números se recalculan.
+        }
+      </p>
+    }
+
+    <p class="giro__pie">
+      <i class="fa-solid fa-circle-info"></i>
+      Cada foto, hasta 500 KB: son 36 y se descargan todas para que el giro no
+      dé tirones. WebP de unos 1200 × 900, el producto siempre del mismo tamaño
+      y en el mismo sitio del encuadre — si baila, el giro parece que cojea.
+    </p>
+  }
+}

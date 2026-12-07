@@ -1,0 +1,300 @@
+/*
+  LAS 36 CASILLAS DEL GIRO. Las usan la pantalla de giros y la pestaña «Giro
+  360°» de la ficha del producto, así que los estilos viven AQUÍ y no en
+  ninguna de las dos: con una copia en cada sitio, el día que cambie el tamaño
+  de la casilla cambiaría sólo en una.
+*/
+:host {
+  display: block;
+}
+
+.giro__vacio {
+  margin: auto;
+  max-width: 28rem;
+  padding: 2rem 1rem;
+  text-align: center;
+  font-size: .85rem;
+  color: var(--bs-secondary-color, #6c757d);
+}
+
+.giro__vacio > i {
+  display: block;
+  margin-bottom: .6rem;
+  font-size: 2.2rem;
+  opacity: .4;
+}
+
+.giro__cabecera {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: .75rem;
+  flex-wrap: wrap;
+  margin-bottom: .6rem;
+}
+
+/* Sin nombre a la izquierda, los botones se van a la derecha igual */
+.giro__botones {
+  display: flex;
+  align-items: center;
+  gap: .35rem;
+  flex-wrap: wrap;
+  margin-left: auto;
+}
+
+.giro__titulo {
+  font-size: .95rem;
+  font-weight: 600;
+}
+
+.giro__estado {
+  padding: .15rem .55rem;
+  border-radius: 999px;
+  font-size: .72rem;
+  font-weight: 600;
+}
+
+.giro__estado--ok {
+  color: var(--bs-success-text-emphasis, #0a3622);
+  background-color: var(--bs-success-bg-subtle, #d1e7dd);
+}
+
+.giro__estado--falta {
+  color: var(--bs-warning-text-emphasis, #997404);
+  background-color: var(--bs-warning-bg-subtle, #fff3cd);
+}
+
+.giro__aviso {
+  margin: 0 0 .6rem;
+  padding: .4rem .6rem;
+  border-radius: .35rem;
+  font-size: .76rem;
+  color: var(--bs-info-text-emphasis, #055160);
+  background-color: var(--bs-info-bg-subtle, #cff4fc);
+}
+
+.giro__nota {
+  margin: 0;
+  padding: 1rem .2rem;
+  font-size: .8rem;
+  color: var(--bs-secondary-color, #6c757d);
+}
+
+/* ------------------------------------------------------ la vista previa */
+
+.giro__previa {
+  margin-bottom: .75rem;
+  border: 1px solid var(--bs-border-color, rgba(0, 0, 0, .12));
+  border-radius: .4rem;
+  overflow: hidden;
+}
+
+.giro__previa-rotulo {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  width: 100%;
+  padding: .4rem .6rem;
+  border: 0;
+  font-size: .78rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  color: var(--bs-body-color, #212529);
+  background-color: var(--bs-tertiary-bg, rgba(0, 0, 0, .03));
+}
+
+.giro__previa-aviso {
+  font-weight: 400;
+  color: var(--bs-secondary-color, #6c757d);
+}
+
+/* EL FONDO BLANCO ES A PROPÓSITO, en los dos temas del CRM: blanco es el
+   fondo de la sección en la tienda, y con el tema oscuro detrás las fotos se
+   verían recortadas sobre un color que no es el que van a tener. */
+.giro__previa-caja {
+  padding: .5rem;
+  background-color: #fff;
+  color-scheme: light;
+}
+
+/* --------------------------------------------------------- las casillas */
+
+.casillas {
+  display: grid;
+  /* SEIS POR FILA en pantalla ancha: 36 fotos en seis filas de seis es una
+     rejilla que se abarca de un vistazo, y es como se piensa un giro (seis
+     vueltas de sesenta grados). */
+  grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+  gap: .5rem;
+}
+
+.casilla {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  border-radius: .35rem;
+  overflow: hidden;
+  background-color: var(--bs-secondary-bg, #e9ecef);
+}
+
+.casilla.is-vacia {
+  border: 1px dashed var(--bs-border-color, rgba(0, 0, 0, .2));
+  background-color: transparent;
+}
+
+.casilla img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.casilla__numero {
+  position: absolute;
+  top: .15rem;
+  left: .25rem;
+  font-size: .65rem;
+  font-weight: 700;
+  line-height: 1;
+  padding: .1rem .25rem;
+  border-radius: .2rem;
+  background-color: rgba(0, 0, 0, .55);
+  color: #fff;
+}
+
+.casilla.is-vacia .casilla__numero {
+  background-color: transparent;
+  color: var(--bs-secondary-color, #adb5bd);
+}
+
+.casilla__quitar {
+  position: absolute;
+  top: .15rem;
+  right: .15rem;
+  width: 1.2rem;
+  height: 1.2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: .2rem;
+  font-size: .62rem;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity .12s;
+  background-color: rgba(0, 0, 0, .6);
+  color: #fff;
+}
+
+/* La ✕ sale al pasar por encima: con 36 casillas, 36 cruces siempre visibles
+   son 36 cosas que se pueden pulsar por error. En táctil no hay «encima», así
+   que ahí se dejan puestas. */
+.casilla:hover .casilla__quitar,
+.casilla:focus-within .casilla__quitar {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .casilla__quitar { opacity: 1; }
+}
+
+.casilla__poner {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  font-size: .9rem;
+  cursor: pointer;
+  color: var(--bs-secondary-color, #adb5bd);
+}
+
+.casilla__poner:hover {
+  color: var(--bs-primary, #0d6efd);
+  background-color: rgba(var(--bs-primary-rgb, 13, 110, 253), .07);
+}
+
+.giro__pie {
+  margin: .8rem 0 0;
+  font-size: .72rem;
+  line-height: 1.4;
+  color: var(--bs-secondary-color, #6c757d);
+}
+
+/* ------------------------------------------------- arrastrar para ordenar */
+
+/* La casilla con foto se puede coger; las vacías no, y la mano lo dice antes
+   de intentarlo. */
+.casilla.is-movible {
+  cursor: grab;
+  touch-action: none;   /* en el teléfono, el gesto gira la foto de sitio y no
+                           desplaza la página */
+}
+
+.casilla.is-movible:active { cursor: grabbing; }
+
+/* El asa es un AVISO, no un sitio por donde haya que coger: se arrastra desde
+   cualquier punto de la foto. Con 36 casillas, obligar a acertar un tirador de
+   20 píxeles es pelearse con el ratón. */
+.casilla__asa {
+  position: absolute;
+  bottom: .15rem;
+  right: .15rem;
+  width: 1.2rem;
+  height: 1.2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: .2rem;
+  font-size: .6rem;
+  pointer-events: none;   /* o el asa se come el arrastre de la foto */
+  opacity: 0;
+  transition: opacity .12s;
+  background-color: rgba(0, 0, 0, .45);
+  color: #fff;
+}
+
+.casilla:hover .casilla__asa { opacity: 1; }
+
+@media (hover: none) {
+  .casilla__asa { opacity: .85; }
+}
+
+/* EL HUECO QUE VA A OCUPAR. Con `inset: 0` sobre la casilla, que el CDK deja
+   con su tamaño: así las demás corren un sitio y se ve dónde va a caer. */
+.casilla__fantasma {
+  position: absolute;
+  inset: 0;
+  border: 1px dashed var(--bs-app-theme, #00acac);
+  border-radius: .35rem;
+  background-color: rgba(var(--bs-app-theme-rgb, 0, 172, 172), .12);
+}
+
+/* La casilla que hace de hueco se queda vacía por dentro: sólo el fantasma */
+.casilla.cdk-drag-placeholder > *:not(.casilla__fantasma) { visibility: hidden; }
+.casilla.cdk-drag-placeholder { background-color: transparent; border: 0; }
+
+/* La copia que viaja con el ratón */
+::ng-deep .casilla.cdk-drag-preview {
+  border-radius: .35rem;
+  box-shadow: 0 5px 5px -3px rgba(0, 0, 0, .2),
+              0 8px 10px 1px rgba(0, 0, 0, .14),
+              0 3px 14px 2px rgba(0, 0, 0, .12);
+}
+
+::ng-deep .casilla.cdk-drag-preview .casilla__quitar,
+::ng-deep .casilla.cdk-drag-preview .casilla__asa { display: none; }
+
+/* Las que se apartan para dejar sitio, y la que vuelve si se suelta en falso */
+::ng-deep .casilla.cdk-drag-animating,
+.casillas.cdk-drop-list-dragging .casilla:not(.cdk-drag-placeholder) {
+  transition: transform 180ms cubic-bezier(0, 0, .2, 1);
+}
+
+/* Mientras el orden nuevo va a la base, la rejilla no se toca */
+.casillas.is-ordenando { opacity: .6; pointer-events: none; }
+
+.giro__estado--trabajando {
+  color: var(--bs-secondary-color, #6c757d);
+  background-color: var(--bs-secondary-bg, #e9ecef);
+}

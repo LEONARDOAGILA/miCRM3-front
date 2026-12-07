@@ -601,6 +601,51 @@
             </panel>
           }
 
+          <!-- ===== EL GIRO 360° =====
+               Las 36 fotos que hacen girar el producto en la tienda, una cada
+               diez grados.
+
+               EN SU PROPIA PESTAÑA Y NO EN LA GALERÍA: no son fotos que se
+               miren una a una, son UNA sola cosa —el producto girando— y o
+               están las 36 o la tienda no lo ofrece. Mezcladas con las demás
+               se perderían y no se vería cuál falta.
+
+               LA REJILLA ES LA MISMA PIEZA que usa la pantalla «Giros 360°»
+               del ecommerce: el giro es del producto y se puede llegar a él
+               por los dos lados. -->
+          @if (pestana === 'giro360') {
+            <panel
+              headerClass="bg-gray-800"
+              title="Giro 360°"
+              noButton="true"
+              noBody="true"
+              panelClass="mb-0"
+              icono="arrows-rotate"
+              fondoGris="true">
+
+              <div header class="panel-acciones">
+                @if (cuantasDelGiro) {
+                  <span class="chip" [class.chip-info]="cuantasDelGiro === 36"
+                        [class.chip-muted]="cuantasDelGiro !== 36">
+                    <i class="fa-solid fa-arrows-rotate"></i> {{ cuantasDelGiro }} de 36
+                  </span>
+                }
+              </div>
+
+              <ng-container outsideBody>
+                <div class="form-card__body">
+                  <app-giro360
+                    [productoId]="productoIdActual"
+                    [conCabecera]="false"
+                    [puedeCrear]="!esView"
+                    [puedeEditar]="!esView"
+                    [puedeEliminar]="!esView"
+                    (cambiado)="giroCambiado($event)" />
+                </div>
+              </ng-container>
+            </panel>
+          }
+
           <!-- ===== PRECIO Y EXISTENCIAS =====
                Juntos en una pestaña: los dos son cortos y se contestan de
                corrido —a cuánto se compra, a cuánto se vende y cuánto se

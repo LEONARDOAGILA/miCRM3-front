@@ -41,6 +41,20 @@ export class CuerpoService {
   }
 
   /**
+   * CLONA UNA PÁGINA ENTERA, con las secciones que se le digan.
+   *
+   * `datos` es la ficha —nombre y dirección son los dos únicos datos que no se
+   * pueden repetir; el resto sale del origen— y `secciones` los ids a copiar
+   * EN SU ORDEN. Sin esa lista se copian todas.
+   *
+   * Las imágenes se copian de verdad en el servidor: la copia y el original
+   * quedan independientes.
+   */
+  clonarCuerpo(id: number, datos: Partial<CuerpoModel> & { secciones?: number[] }): Observable<any> {
+    return this._http.post(this.URL_SERVICIOS + 'clonarCuerpo/' + id, datos);
+  }
+
+  /**
    * EL FONDO DE LA PÁGINA: una imagen para PC y otra para celular.
    *
    * VA POR SU PROPIA PUERTA, no con `editCuerpo`: aquélla escribe la fila

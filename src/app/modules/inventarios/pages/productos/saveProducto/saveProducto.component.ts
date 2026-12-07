@@ -36,6 +36,10 @@ import { CampoNumeroEnteroComponent } from '../../../../../components/campos/cam
 import { CheckboxComponent } from '../../../../../components/campos/checkbox/checkbox.component';
 import { FilasEstirablesDirective } from '../../../../../core/directives/filasEstirables.directive';
 import { TabPanelComponent, PestanaTab } from '../../../../../components/campos/tabPanel/tabPanel.component';
+// Las 36 fotos del giro son DEL PRODUCTO, así que se suben desde su ficha. La
+// rejilla es la misma pieza que usa la pantalla «Giros 360°» del ecommerce:
+// dos caminos al mismo sitio, un solo editor.
+import { Giro360Component } from '../../../../ecommerce/pages/productos360/giro360/giro360.component';
 
 /** Acciones con las que se abre el modal desde allProductos. */
 type AccionProducto = 'add' | 'edit' | 'clon' | 'view';
@@ -65,7 +69,7 @@ type AccionProducto = 'add' | 'edit' | 'clon' | 'view';
     CommonModule, ReactiveFormsModule, AgGridModule, FilasEstirablesDirective, PanelComponent,
     ModalHeaderComponent, ModalFooterComponent, ComboComponent,
     CampoTextoComponent, CampoNgxEditorComponent, CampoNumeroEnteroComponent,
-    CheckboxComponent, TabPanelComponent,
+    CheckboxComponent, TabPanelComponent, Giro360Component,
   ],
 })
 export class SaveProductoComponent implements OnInit, OnDestroy {
@@ -86,7 +90,17 @@ export class SaveProductoComponent implements OnInit, OnDestroy {
   @Output() registrosE: EventEmitter<any> = new EventEmitter();
 
   /** La pestaña abierta. */
-  public pestana: 'identificacion' | 'caracteristicas' | 'descripcion' | 'imagenes' | 'precio' = 'identificacion';
+  public pestana: 'identificacion' | 'caracteristicas' | 'descripcion' | 'imagenes'
+                | 'giro360' | 'precio' = 'identificacion';
+
+  /**
+   * Cuántas de las 36 fotos del giro lleva, para el contador de la pestaña.
+   *
+   * Lo dice la propia rejilla al cargar y en cada cambio. Vale `null` hasta
+   * que se abre la pestaña: no se pide nada al entrar en la ficha, que un
+   * giro es cosa de pocos productos y serían 1001 peticiones para nada.
+   */
+  public cuantasDelGiro: number | null = null;
 
   /** En qué pestaña se rellena cada campo, para poder llevar allí al que
    *  no deja guardar: repartido el formulario, el campo en rojo puede estar
@@ -298,6 +312,15 @@ export class SaveProductoComponent implements OnInit, OnDestroy {
 
   /** El producto ya existe, así que la galería puede trabajar contra el servidor. */
   get galeriaEnVivo(): boolean { return this.productoId !== null && !this.esView; }
+
+  /**
+   * El id del producto para la rejilla del giro.
+   *
+   * `null` mientras se está creando: las 36 fotos se suben una a una contra
+   * el producto, así que hasta que exista no hay dónde colgarlas. La propia
+   * rejilla lo dice en vez de salir vacía.
+   */
+  get productoIdActual(): number | null { return this.productoId; }
 
   /** Cuántas imágenes hay en total, guardadas más pendientes. */
   get totalImagenes(): number { return this.imagenes.length + this.imagenesPendientes.length; }
@@ -681,9 +704,23 @@ export class SaveProductoComponent implements OnInit, OnDestroy {
         insignia: this.totalImagenes || null,
         ayuda: 'Las fotos del producto' },
 
+      // LAS 36 FOTOS DEL GIRO, aparte de las imágenes de siempre: no son
+      // fotos que se miran una a una, son una sola cosa —el producto
+      // girando— y o están las 36 o la tienda no lo ofrece. Mezcladas en la
+      // galería se perderían entre las demás y no se vería cuál falta.
+      { id: 'giro360', texto: 'Giro 360°', icono: 'fa-arrows-rotate',
+        insignia: this.cuantasDelGiro ? this.cuantasDelGiro + '/36' : null,
+        tonoInsignia: this.cuantasDelGiro === 36 ? 'apagada' : 'peligro',
+        ayuda: 'Las 36 fotos que hacen girar el producto en la tienda' },
+
       { id: 'precio', texto: 'Precio y existencias', icono: 'fa-dollar-sign',
         ayuda: 'Costo, precio, garantía y cuánto se quiere tener' },
     ];
+  }
+
+  /** Lo que diga la rejilla del giro: alimenta el contador de su pestaña. */
+  giroCambiado(info: { cuantas: number; completo: boolean }): void {
+    this.cuantasDelGiro = info.cuantas;
   }
 
   /** Abre la pestaña donde está ese campo. */

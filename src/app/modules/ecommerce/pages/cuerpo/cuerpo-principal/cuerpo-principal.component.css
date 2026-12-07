@@ -1908,10 +1908,6 @@
   flex-direction: column;
 }
 
-.arbol-secciones__pie {
-  padding: .15rem 0 .25rem;
-}
-
 /* La fila de una seccion. Lo mismo que la `.seccion` de antes, pero mas
    compacta: ahora vive dentro del arbol y no en una columna para ella sola. */
 .seccion-fila {
@@ -2307,10 +2303,52 @@
   display: flex;
 }
 
-.cuerpo__acciones .btn {
-  padding: .1rem .3rem;
-  font-size: 11px;
-  line-height: 1.2;
+/* LOS BOTONES, COMO EN TODO EL CRM (app-action-buttons).
+   Iconos de colores sobre la pastilla blanca, no botones de Bootstrap: el
+   color es lo que dice qué hace cada uno, y tiene que significar aquí lo
+   mismo que en las otras pantallas.
+
+   NO SE PUEDE USAR EL BLOQUE GLOBAL de styles.css: ése va acotado a
+   .ag-cell a propósito, y esto no es una rejilla. Se repiten aquí la
+   forma y los colores, con los mismos nombres de clase para que se vea que
+   son los mismos. */
+.cuerpo__acciones .btn-icon {
+  padding: .15rem .4rem;
+  font-size: .8rem;
+  line-height: 1;
+  border: 1px solid transparent;
+  border-radius: .25rem;
+  background: none;
+  cursor: pointer;
+  transition: background-color .15s ease, color .15s ease;
+}
+
+/* El realce sale del color del TEXTO del tema: sobre el panel oscuro un
+   rgba(0,0,0,.06) no se vería. */
+.cuerpo__acciones .btn-icon:hover:not(:disabled):not(.btn-fijo) {
+  background-color: rgba(var(--bs-body-color-rgb, 33, 37, 41), .08);
+}
+
+.cuerpo__acciones .btn-icon:disabled {
+  opacity: .35;
+  cursor: not-allowed;
+  background: none;
+}
+
+/* Los colores del estándar: verde añadir, azul editar, lila copiar, morado
+   auditoría, rojo borrar. Van fijos y no al tema, para que signifiquen
+   siempre lo mismo. */
+.cuerpo__acciones .btn-add    { color: #408004; }
+.cuerpo__acciones .btn-edit   { color: #22669f; }
+.cuerpo__acciones .btn-clone  { color: #9575cd; }
+.cuerpo__acciones .btn-audit  { color: #63289b; }
+.cuerpo__acciones .btn-delete { color: #fa5252; }
+
+/* EL CANDADO NO ES UN BOTÓN: es un aviso de que la tienda necesita esta
+   página. En gris y sin realce, para que no invite a pulsarlo. */
+.cuerpo__acciones .btn-fijo {
+  color: var(--bs-secondary-color, #6c757d);
+  cursor: default;
 }
 
 /* ---------- Las secciones: lista plana, no tarjetas ----------

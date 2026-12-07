@@ -1,0 +1,28 @@
+/* El icono ocupa lo que una letra y no empuja nada: va en la misma línea que
+   el rótulo del campo, o pegado a su caja. */
+.ayuda {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.15rem;
+  height: 1.15rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background-color: transparent;
+  color: var(--bs-app-theme, var(--bs-primary, #00acac));
+  font-size: .8rem;
+  line-height: 1;
+  cursor: help;
+  vertical-align: middle;
+}
+
+.ayuda:hover,
+.ayuda:focus-visible {
+  background-color: rgba(var(--bs-body-color-rgb, 33, 37, 41), .12);
+}
+
+/* El naranja del resto de los avisos de la casa, que se lee en los dos temas. */
+.ayuda--aviso {
+  color: #b54708;
+}

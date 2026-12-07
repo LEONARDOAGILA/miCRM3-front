@@ -211,28 +211,54 @@
                   }
                 </div>
 
-                <!-- Flotando sobre la fila, no dentro: así no estiran la lista -->
+                <!-- Flotando sobre la fila, no dentro: así no estiran la lista.
+                     LOS MISMOS NOMBRES DE CLASE QUE `app-action-buttons`
+                     (btn-icon + btn-add / btn-edit / btn-audit / btn-delete):
+                     son los del resto del CRM, y así el color de cada acción
+                     significa aquí lo mismo que en cualquier otra pantalla. -->
                 <div class="cuerpo__acciones" (click)="$event.stopPropagation()">
                   @if (c.fijo) {
-                    <span class="btn btn-xs btn-ver disabled"
+                    <span class="btn-icon btn-fijo"
                           title="La tienda necesita esta página: no se puede borrar ni mudar">
                       <i class="fa fa-lock"></i>
                     </span>
                   }
-                  @if (puedeEditar) {
-                    <button type="button" class="btn btn-xs btn-editar"
-                            title="Su nombre, su dirección, su fondo y a dónde apunta"
-                            [disabled]="trabajando" (click)="editarCuerpo(c, $event)">
-                      <i class="fa fa-pen"></i>
+                  <!-- AÑADIR SECCIÓN, EL PRIMERO: es lo que más se hace con una
+                       página, y estaba al final de su lista de secciones —fuera
+                       de la vista en cuanto la página tenía unas cuantas—.
+                       Desde una página cerrada, la abre antes de preguntar
+                       nada: así se ve a cuál se le está añadiendo. -->
+                  @if (puedeCrear) {
+                    <button type="button" class="btn-icon btn-add"
+                            title="Añadirle una sección"
+                            [disabled]="trabajando" (click)="anadirSeccion(c, $event)">
+                      <i class="fa fa-plus"></i>
                     </button>
                   }
-                  <button type="button" class="btn btn-xs btn-ver"
+                  @if (puedeEditar) {
+                    <button type="button" class="btn-icon btn-edit"
+                            title="Su nombre, su dirección, su fondo y a dónde apunta"
+                            [disabled]="trabajando" (click)="editarCuerpo(c, $event)">
+                      <i class="fa fa-pen-to-square"></i>
+                    </button>
+                  }
+                  <!-- COPIARLA ENTERA, con las secciones que se elijan: armar
+                       «Navidad 2027» a partir de «Navidad 2026» era repetir a
+                       mano quince secciones con sus colores y sus imágenes. -->
+                  @if (puedeCrear) {
+                    <button type="button" class="btn-icon btn-clone"
+                            title="Copiarla con sus secciones"
+                            [disabled]="trabajando" (click)="clonarCuerpo(c, $event)">
+                      <i class="fa fa-clone"></i>
+                    </button>
+                  }
+                  <button type="button" class="btn-icon btn-audit"
                           title="Quién la tocó y qué cambió"
                           (click)="auditarCuerpo(c, $event)">
                     <i class="fa fa-clock-rotate-left"></i>
                   </button>
                   @if (puedeEliminar && !c.principal && !c.fijo) {
-                    <button type="button" class="btn btn-xs btn-borrar"
+                    <button type="button" class="btn-icon btn-delete"
                             title="Enviarla a la papelera con sus secciones"
                             [disabled]="trabajando" (click)="borrarCuerpo(c, $event)">
                       <i class="fa fa-trash"></i>
@@ -322,21 +348,27 @@
                              no, parece que no se creó bien. -->
                         <div class="inicio-vacio">
                           <i class="fa-solid fa-layer-group"></i>
-                          <p class="mb-0">
+                          <p class="mb-2">
                             Esta página está vacía. Añádele secciones una a una.
                           </p>
+                          <!-- AQUÍ SÍ SIGUE HABIENDO BOTÓN: el de arriba es un
+                               «+» pequeño entre otros tres, y una página recién
+                               creada es justo cuando todavía no se sabe dónde
+                               mirar. Con secciones ya no hace falta. -->
+                          @if (puedeCrear) {
+                            <button type="button" class="btn btn-sm btn-outline-theme"
+                                    [disabled]="trabajando" (click)="anadirSeccion(c, $event)">
+                              <i class="fa fa-plus"></i> Añadir la primera
+                            </button>
+                          }
                         </div>
                       }
                     </div>
 
-                    @if (puedeCrear) {
-                      <div class="arbol-secciones__pie">
-                        <button type="button" class="btn btn-sm btn-outline-theme w-100"
-                                [disabled]="trabajando" (click)="anadirSeccion()">
-                          <i class="fa fa-plus"></i> Añadir sección
-                        </button>
-                      </div>
-                    }
+                    <!-- EL BOTÓN DE AÑADIR YA NO VA AQUÍ (06/12/2026): se subió
+                         a los botones de la fila de la página, junto al lápiz y
+                         la auditoría. Al final de la lista se perdía de vista en
+                         cuanto la página tenía unas cuantas secciones. -->
                   }
                 </div>
               }

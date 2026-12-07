@@ -15,7 +15,6 @@ import { ModeladoComponent } from './pages/modelado/modelado.component';
 import { GrupoProductosComponent } from './pages/grupo-productos/grupo-productos.component';
 import { AllDecoracionesComponent } from './pages/decoraciones/allDecoraciones/allDecoraciones.component';
 import { AllVentanasEmergentesComponent } from './pages/ventanas-emergentes/allVentanasEmergentes/allVentanasEmergentes.component';
-import { AllProductos360Component } from './pages/productos360/allProductos360/allProductos360.component';
 
 // ============================================================================
 // MÓDULO ECOMMERCE: la administración de la página web.
@@ -183,22 +182,16 @@ export const ECOMMERCE_ROUTES: Routes = [
         resolve: { access: AccessResolver },
       },
 
-      // Los giros 360° de los productos: las 36 fotos que hacen girar un
-      // producto en la tienda.
+      // LOS GIROS 360° NO TIENEN PANTALLA PROPIA (06/12/2026).
       //
-      // SON DEL PRODUCTO, NO DE LA SECCIÓN. En el CRM de la oficina son 36
-      // elementos de la sección: el mismo producto en dos páginas son 72
-      // subidas y dos juegos que se pueden desincronizar. Por eso aquí tienen
-      // pantalla propia.
+      // Las 36 fotos son DEL PRODUCTO, así que se suben en la pestaña «Giro
+      // 360°» de su ficha (inventarios), que es donde se está cuando se
+      // acaban de hacer. La pantalla suelta que hubo aquí sólo repetía ese
+      // mismo editor; lo único que aportaba —ver quién lo tiene a medias— se
+      // fue a la columna «Giro 360°» de la lista de productos.
       //
-      // El `path` lleva guiones, como ventanas-emergentes: el programa sale de
-      // este tramo tal cual (PRODUCTOS-360) y el menú tiene que decir lo mismo.
-      {
-        path: 'productos-360',
-        component: AllProductos360Component,
-        canActivate: [AuthGuard],
-        resolve: { access: AccessResolver },
-      },
+      // La rejilla sigue viviendo en `pages/productos360/giro360`: es de
+      // ecommerce porque el giro existe para las secciones de la tienda.
 
       { path: '**', redirectTo: 'home' },
     ],

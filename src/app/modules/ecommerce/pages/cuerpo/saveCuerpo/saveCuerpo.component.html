@@ -1,385 +1,529 @@
-<div class="modal-header bg-gray-800 text-white">
-  <h5 class="modal-title">
-    <i class="fa-solid fa-layer-group me-2"></i>{{ titulo }}
-  </h5>
-  <button type="button" class="btn-close btn-close-white" aria-label="Cerrar"
-          (click)="activeModal.dismiss()"></button>
-</div>
+<!-- ===================== CABECERA ===================== -->
+<app-modal-header [title]="titulo" (onClose)="activeModal.dismiss()">
+</app-modal-header>
 
-<form [formGroup]="form" (ngSubmit)="guardar()" novalidate>
-  <div class="modal-body">
+<!-- ===================== CUERPO =====================
+     EN DOS COLUMNAS DE PANELES, como «Un usuario»: lo que describe la página
+     a la izquierda y lo que decide su aspecto y sus productos a la derecha.
+     Antes era una sola columna con diez párrafos de ayuda intercalados y el
+     formulario medía el doble de alto que la pantalla: para llegar a Guardar
+     había que recorrerlo entero.
+
+     LAS AYUDAS SE LEEN AL PASAR EL RATÓN, en el icono de información de cada
+     campo (app-ayuda). Hacen falta la primera vez, no todas las veces. -->
+<div class="modal-body cuerpo-modal-body">
+  <form [formGroup]="form" (ngSubmit)="guardar()" novalidate>
     <div class="row g-3">
 
-      <div class="col-12 col-md-6">
-        <app-campoTexto
-          [control]="$any(form.controls['nombre'])"
-          label="CÓMO SE LLAMA"
-          placeholder="Movilidad"
-          [maxLength]="100"
-          [trimEspacios]="true">
-        </app-campoTexto>
-        <!-- El texto va dentro de UN <span>: `.campo-hint` es flex, así que
-             cada trozo suelto sería un item distinto -->
-        <p class="campo-hint mb-0">
-          <i class="fa-solid fa-circle-info"></i>
-          <span>Es el nombre de aquí, para reconocerlo en la lista. No se ve en la tienda.</span>
-        </p>
-      </div>
+      <!-- ============ IZQUIERDA ============ -->
+      <div class="col-lg-6">
 
-      <div class="col-12 col-md-6">
-        @if (esPrincipal) {
-          <label class="seccion-rotulo">DIRECCIÓN</label>
-          <p class="direccion direccion--fija">
-            <i class="fa-solid fa-house"></i> <code>/</code>
-          </p>
-          <p class="campo-hint mb-0">
-            <i class="fa-solid fa-circle-info"></i>
-            <span>Es el cuerpo principal: vive en la entrada de la tienda y su dirección no se cambia.</span>
-          </p>
-        } @else {
-          <app-campoTexto
-            [control]="$any(form.controls['ruta'])"
-            label="DIRECCIÓN"
-            placeholder="movilidad"
-            [maxLength]="60"
-            [noEspacios]="true"
-            [trimEspacios]="true">
-          </app-campoTexto>
-          <p class="direccion">
-            La página va a estar en <code>{{ direccion }}</code>
-          </p>
-        }
-      </div>
+        <!-- -------- La página -------- -->
+        <panel
+          headerClass="bg-gray-800"
+          title="La página"
+          noButton="true"
+          noBody="true"
+          panelClass="mb-3"
+          icono="file"
+          fondoGris="true">
 
-      <!-- ---------- A dónde apunta ----------
-           Es lo que hace que los enlaces salgan solos: sin esto habría que
-           enlazar la página a mano en el menú, en las destacadas y en el
-           mosaico, y el que se olvidara dejaría una página inalcanzable. -->
-      @if (!esPrincipal) {
-        <div class="col-12">
-          <label class="seccion-rotulo">A DÓNDE APUNTA</label>
+          <ng-container outsideBody>
+            <div class="form-card__body">
 
-          <div class="destinos">
-            @for (d of destinos; track d.valor) {
-              <button type="button" class="destino"
-                      [class.is-activo]="destino === d.valor"
-                      [attr.aria-pressed]="destino === d.valor"
-                      [title]="d.ayuda"
-                      (click)="ponerDestino(d.valor)">
-                <i class="fa-solid" [ngClass]="d.valor === 'categoria' ? 'fa-sitemap'
-                                             : d.valor === 'marca' ? 'fa-tag' : 'fa-file'"></i>
-                {{ d.texto }}
-              </button>
-            }
-          </div>
+              <div class="campo">
+                <app-campoTexto
+                  [control]="$any(form.controls['nombre'])"
+                  label="Cómo se llama"
+                  placeholder="Movilidad"
+                  [maxLength]="100"
+                  [trimEspacios]="true">
+                </app-campoTexto>
+                <app-ayuda texto="Es el nombre de aquí, para reconocerla en la lista. No se ve en la tienda.">
+                </app-ayuda>
+              </div>
 
-          <p class="campo-hint">
-            <i class="fa-solid fa-circle-info"></i>
-            <span>{{ ayudaDestino }}</span>
-          </p>
+              @if (esPrincipal) {
+                <div class="rotulo-fila">
+                  <span class="seccion-rotulo">Dirección</span>
+                  <app-ayuda texto="Es el cuerpo principal: vive en la entrada de la tienda y su dirección no se cambia.">
+                  </app-ayuda>
+                </div>
+                <p class="direccion direccion--fija">
+                  <i class="fa-solid fa-house"></i> <code>/</code>
+                </p>
+              } @else {
+                <div class="campo">
+                  <app-campoTexto
+                    [control]="$any(form.controls['ruta'])"
+                    label="Dirección"
+                    placeholder="movilidad"
+                    [maxLength]="60"
+                    [noEspacios]="true"
+                    [trimEspacios]="true">
+                  </app-campoTexto>
+                  <app-ayuda texto="Lo que se lee en la barra del navegador. Se propone sola a partir del nombre y deja de proponerse en cuanto la escribes tú.">
+                  </app-ayuda>
+                </div>
+                <p class="direccion">
+                  La página va a estar en <code>{{ direccion }}</code>
+                </p>
+              }
 
-          @if (cargandoListas) {
-            <p class="text-muted mb-0">
-              <i class="fa-solid fa-spinner fa-spin me-1"></i> Cargando categorías y marcas…
-            </p>
-          } @else if (destino === 'categoria') {
-            <app-combo
-              formControlName="categoria_id"
-              label="LA CATEGORÍA"
-              [items]="categorias"
-              bindLabel="nombre"
-              bindValue="id">
-            </app-combo>
-            <p class="campo-hint mb-0">
-              <i class="fa-solid fa-circle-info"></i>
-              <span>Sólo salen las que la tienda enseña: una oculta haría una página a la que nadie llega.</span>
-            </p>
-          } @else if (destino === 'marca') {
-            <app-combo
-              formControlName="marca_id"
-              label="LA MARCA"
-              [items]="marcas"
-              bindLabel="nombre"
-              bindValue="id">
-            </app-combo>
-          }
-        </div>
-      }
-
-      <!-- ---------- Lo que lee el visitante ---------- -->
-      <div class="col-12">
-        <app-campoTexto
-          [control]="$any(form.controls['titulo'])"
-          label="TÍTULO DE LA PÁGINA (OPCIONAL)"
-          placeholder="Motos, scooters y bicicletas"
-          [maxLength]="120"
-          [trimEspacios]="true">
-        </app-campoTexto>
-        <p class="campo-hint mb-0">
-          <i class="fa-solid fa-circle-info"></i>
-          <span>Lo que se lee arriba, antes de las secciones. Vacío, la página empieza por su primera sección.</span>
-        </p>
-      </div>
-
-      <div class="col-12">
-        <app-campoTextoArea
-          [control]="$any(form.controls['descripcion'])"
-          label="TEXTO DE ARRIBA (OPCIONAL)"
-          placeholder="Encuentra motos, scooters y bicicletas de las mejores marcas, con financiación inmediata."
-          [maxLength]="4000"
-          [alto]="90">
-        </app-campoTextoArea>
-        <p class="campo-hint mb-0">
-          <i class="fa-solid fa-circle-info"></i>
-          <span>Un párrafo debajo del título. Es lo que lee quien llega de Google.</span>
-        </p>
-      </div>
-
-      <!-- ---------- El fondo de la página ----------
-           Es de ESTA página: el rojo de los botones y del encabezado se elige
-           una sola vez en «Encabezado» y vale para todas. Un fondo oscuro no
-           se prohíbe, se avisa: los rótulos de las secciones se escriben en
-           negro y encima de un fondo oscuro desaparecen, pero puede ser justo
-           lo que se busca para una campaña. -->
-      <div class="col-12">
-        <label class="seccion-rotulo">EL FONDO DE LA PÁGINA</label>
-
-        <app-campoColor idCampo="fondo-cuerpo"
-                        [valor]="fondoQueSeVe" [propio]="hayFondoPropio"
-                        porDefecto="Blanco, el de siempre"
-                        etiqueta="Fondo"
-                        [paleta]="paletaFondo"
-                        [deshabilitado]="guardando"
-                        (cambia)="ponerFondo($event)">
-        </app-campoColor>
-
-        <!-- Cómo va a quedar: el papel con un rótulo y una tarjeta encima, que
-             es lo que de verdad se ve en una página de la tienda -->
-        <div class="fondo-muestra" [style.background-color]="fondoQueSeVe" aria-hidden="true">
-          <span class="fondo-muestra__rotulo">Categorías destacadas</span>
-          <span class="fondo-muestra__tarjeta">Un producto</span>
-        </div>
-
-        @if (fondoIlegible) {
-          <p class="campo-hint campo-hint--aviso">
-            <i class="fa-solid fa-triangle-exclamation"></i>
-            <span>
-              Encima de este fondo, los rótulos en negro quedan en
-              <b>{{ contrasteTexto }}:1</b> y no se leen (hace falta 4,5:1). Se
-              puede usar igual, pero entonces dale a cada sección un color de
-              rótulo claro.
-            </span>
-          </p>
-        } @else {
-          <p class="campo-hint mb-0">
-            <i class="fa-solid fa-circle-info"></i>
-            <span>
-              El papel sobre el que se pinta esta página. Vacío, blanco. No cambia
-              el encabezado ni el pie, que son de toda la tienda.
-            </span>
-          </p>
-        }
-      </div>
-
-      <!-- ---------- El fondo EN IMAGEN ----------
-           Dos y no una: una foto pensada para 1920 × 1080 en un celular sale
-           recortada por el centro y no se reconoce. La de celular es un
-           reemplazo de la de PC, así que su hueco está apagado hasta que haya
-           una de PC.
-
-           Creando la página todavía no hay dónde subirlas: se enseña una
-           previa del propio navegador y se suben en cuanto la página existe,
-           para no dejar ficheros de páginas que al final no se crearon. -->
-      <div class="col-12">
-        <label class="seccion-rotulo">UNA IMAGEN DE FONDO <span>opcional</span></label>
-
-        <div class="fondos">
-          @for (f of fondos; track f.cual) {
-            @let apagado = f.cual === 'movil' && !puedeFondoMovil;
-
-            <div class="fondo" [class.fondo--apagado]="apagado">
-              <span class="fondo__que">{{ f.etiqueta }}</span>
-
-              <div class="fondo__caja">
-                <div class="fondo__muestra"
-                     [class.fondo__muestra--vertical]="f.cual === 'movil'"
-                     [style.background-image]="hayFondo(f.cual)
-                                                 ? 'url(' + fondoQueSeEnsena(f.cual) + ')' : null">
-                  @if (!hayFondo(f.cual)) {
-                    <i class="fa-solid fa-image" aria-hidden="true"></i>
-                  }
+              <!-- ---------- A dónde apunta ----------
+                   Es lo que hace que los enlaces salgan solos: sin esto habría
+                   que enlazar la página a mano en el menú, en las destacadas y
+                   en el mosaico, y el que se olvidara dejaría una página
+                   inalcanzable. -->
+              @if (!esPrincipal) {
+                <div class="rotulo-fila">
+                  <span class="seccion-rotulo">A dónde apunta</span>
+                  <!-- La ayuda es la del destino elegido: cambia con el botón -->
+                  <app-ayuda [texto]="ayudaDestino"></app-ayuda>
                 </div>
 
-                <div class="fondo__botones">
-                  <!-- El <input type="file"> va dentro de la etiqueta: el nativo
-                       no se puede pintar y cambia por navegador -->
-                  <label class="btn btn-sm btn-outline-theme"
-                         [class.disabled]="guardando || apagado || subiendoFondo !== null">
-                    @if (subiendoFondo === f.cual) {
-                      <i class="fa-solid fa-spinner fa-spin"></i> Subiendo…
-                    } @else {
-                      <i class="fa-solid fa-upload"></i>
-                      {{ hayFondo(f.cual) ? 'Cambiar' : 'Subir' }}
-                    }
-                    <input type="file" [id]="f.id"
-                           accept="image/webp,image/jpeg,image/png"
-                           [disabled]="guardando || apagado || subiendoFondo !== null"
-                           (change)="elegirFondo(f.cual, $event)" hidden>
-                  </label>
-
-                  @if (hayFondo(f.cual)) {
-                    <button type="button" class="btn btn-sm btn-link rotulo-quitar"
-                            [disabled]="guardando || subiendoFondo !== null"
-                            (click)="quitarFondo(f.cual)">
-                      <i class="fa-solid fa-xmark"></i> Quitar
+                <div class="destinos">
+                  @for (d of destinos; track d.valor) {
+                    <button type="button" class="destino"
+                            [class.is-activo]="destino === d.valor"
+                            [attr.aria-pressed]="destino === d.valor"
+                            [title]="d.ayuda"
+                            (click)="ponerDestino(d.valor)">
+                      <i class="fa-solid" [ngClass]="d.valor === 'categoria' ? 'fa-sitemap'
+                                                   : d.valor === 'marca' ? 'fa-tag' : 'fa-file'"></i>
+                      {{ d.texto }}
                     </button>
                   }
                 </div>
+
+                @if (cargandoListas) {
+                  <p class="nota">
+                    <i class="fa-solid fa-spinner fa-spin me-1"></i> Cargando categorías y marcas…
+                  </p>
+                } @else if (destino === 'categoria') {
+                  <div class="campo">
+                    <app-combo
+                      formControlName="categoria_id"
+                      label="La categoría"
+                      [items]="categorias"
+                      bindLabel="nombre"
+                      bindValue="id">
+                    </app-combo>
+                    <app-ayuda texto="Sólo salen las que la tienda enseña: una oculta haría una página a la que nadie llega.">
+                    </app-ayuda>
+                  </div>
+                } @else if (destino === 'marca') {
+                  <div class="campo">
+                    <app-combo
+                      formControlName="marca_id"
+                      label="La marca"
+                      [items]="marcas"
+                      bindLabel="nombre"
+                      bindValue="id">
+                    </app-combo>
+                  </div>
+                }
+              }
+
+              <!-- ---------- Se ve o no se ve ----------
+                   El interruptor de la casa: el mismo de «Un usuario» y de los
+                   permisos de archivo. -->
+              @if (esPrincipal) {
+                <div class="estado-miswitch is-on estado-miswitch--fijo">
+                  <span class="estado-miswitch__icon"><i class="fa-solid fa-house"></i></span>
+                  <div class="estado-miswitch__text">
+                    <span class="estado-miswitch__label">Es la entrada de la tienda</span>
+                    <span class="estado-miswitch__hint">No se puede apagar</span>
+                  </div>
+                  <app-ayuda tono="aviso"
+                             texto="El cuerpo principal no se puede apagar: la tienda se quedaría sin página de entrada.">
+                  </app-ayuda>
+                </div>
+              } @else {
+                <div class="estado-miswitch" [class.is-on]="ctrlActivo.value">
+                  <span class="estado-miswitch__icon"><i class="fa-solid fa-power-off"></i></span>
+                  <div class="estado-miswitch__text">
+                    <span class="estado-miswitch__label">Estado de la página</span>
+                    <span class="estado-miswitch__hint">
+                      {{ ctrlActivo.value ? 'Se ve en la tienda' : 'Apagada' }}
+                    </span>
+                  </div>
+                  <app-checkbox class="estado-miswitch__switch"
+                    [control]="ctrlActivo"
+                    [label]="ctrlActivo.value ? 'Activa' : 'Inactiva'"
+                    [id]="'ck-cuerpo-activo'">
+                  </app-checkbox>
+                  <app-ayuda texto="Apagada, su dirección no existe para el visitante y la categoría o la marca vuelven a llevar al catálogo de siempre.">
+                  </app-ayuda>
+                </div>
+              }
+
+            </div>
+          </ng-container>
+        </panel>
+
+        <!-- -------- Lo que lee el visitante -------- -->
+        <panel
+          headerClass="bg-gray-800"
+          title="Lo que lee el visitante"
+          noButton="true"
+          noBody="true"
+          panelClass="mb-3 mb-lg-0"
+          icono="editar"
+          fondoGris="true">
+
+          <ng-container outsideBody>
+            <div class="form-card__body">
+
+              <div class="campo">
+                <app-campoTexto
+                  [control]="$any(form.controls['titulo'])"
+                  label="Título de la página (opcional)"
+                  placeholder="Motos, scooters y bicicletas"
+                  [maxLength]="120"
+                  [trimEspacios]="true">
+                </app-campoTexto>
+                <app-ayuda texto="Lo que se lee arriba, antes de las secciones. Vacío, la página empieza por su primera sección.">
+                </app-ayuda>
               </div>
 
-              <small class="fondo__pista">
-                Hasta 2 MB. Recomendado: {{ f.medida }}. {{ f.pista }}
-              </small>
+              <div class="campo">
+                <app-campoTextoArea
+                  [control]="$any(form.controls['descripcion'])"
+                  label="Texto de arriba (opcional)"
+                  placeholder="Encuentra motos, scooters y bicicletas de las mejores marcas, con financiación inmediata."
+                  [maxLength]="4000"
+                  [alto]="80">
+                </app-campoTextoArea>
+                <app-ayuda texto="Un párrafo debajo del título. Es lo que lee quien llega de Google.">
+                </app-ayuda>
+              </div>
+
             </div>
-          }
-        </div>
+          </ng-container>
+        </panel>
 
-        <!-- LA PALANCA SÓLO CON IMAGEN: sin ella no decide nada, y la base la
-             apaga sola. Enseñarla apagada sería ofrecer algo que no hace nada. -->
-        @if (hayFondo('pc')) {
-          <app-checkbox [control]="ctrlTransparente"
-                        id="fondo-transparente"
-                        label="Las secciones dejan ver la imagen">
-          </app-checkbox>
-          <p class="campo-hint">
-            <i class="fa-solid fa-circle-info"></i>
-            <span>
-              <b>Hace falta para que la imagen se vea.</b> Las piezas de la tienda
-              —la franja de la miga de pan, el gris de la rejilla, las tarjetas—
-              traen su propio fondo y entre todas la taparían. Encendida se
-              vuelven transparentes y la imagen se ve a través de ellas; apagada,
-              la imagen sólo asoma por los bordes.
-            </span>
-          </p>
-        } @else {
-          <p class="campo-hint mb-0">
-            <i class="fa-solid fa-circle-info"></i>
-            <span>
-              Queda fija detrás de las secciones. <b>Lo que menos pesa es WebP</b>:
-              una foto de 1920 × 1080 baja de 4 MB a unos 200 KB, y el fondo se
-              descarga antes que nada en cada visita.
-            </span>
-          </p>
-        }
       </div>
 
-      <!-- ---------- Qué productos enseña ----------
-           Con categoría o marca, la casilla nace encendida: una página de
-           «Línea Blanca» sin un producto de línea blanca no es lo que nadie
-           quería. Sin categoría ni marca el catálogo es el ENTERO —eso es
-           /shop— y además se ofrece empezar con una sección de productos. -->
-      <div class="col-12">
-        <label class="seccion-rotulo">QUÉ PRODUCTOS ENSEÑA</label>
+      <!-- ============ DERECHA ============ -->
+      <div class="col-lg-6">
 
-        <app-checkbox class="palanca"
-          [control]="ctrlCatalogo"
-          [label]="rotuloCatalogo"
-          [id]="'ck-cuerpo-catalogo'"
-          (valueChange)="catalogoTocado()">
-        </app-checkbox>
+        <!-- -------- El fondo ----------
+             Es de ESTA página: el rojo de los botones y del encabezado se
+             elige una sola vez en «Encabezado» y vale para todas. Un fondo
+             oscuro no se prohíbe, se avisa: los rótulos de las secciones se
+             escriben en negro y encima de un fondo oscuro desaparecen, pero
+             puede ser justo lo que se busca para una campaña. -->
+        <panel
+          headerClass="bg-gray-800"
+          title="El fondo de la página"
+          noButton="true"
+          noBody="true"
+          panelClass="mb-3"
+          icono="image"
+          fondoGris="true">
 
-        <p class="campo-hint mb-0">
-          <i class="fa-solid fa-circle-info"></i>
-          @if (destino === 'libre') {
-            <span>
-              La rejilla con <b>todos</b> los productos de la tienda, con filtros,
-              orden y paginación. Es lo que es la página <code>/shop</code>. Va al
-              final, después de lo que montes arriba.
-            </span>
-          } @else {
-            <span>
-              La rejilla de productos de su categoría o su marca —con los de las
-              subcategorías—, con filtros, orden y paginación, igual que en la
-              tienda. Va al final, después de lo que montes arriba. Apagarla no
-              borra nada: los colores que le pongas se quedan.
-            </span>
-          }
-        </p>
-      </div>
+          <ng-container outsideBody>
+            <div class="form-card__body">
 
-      <!-- ---------- Con qué sección nace ----------
-           Sólo al CREAR una página suelta: ahí no hay categoría de la que
-           sacar productos, y entrar después al editor a añadir la sección
-           es el paso que se olvida. En una página que ya existe no sale: los
-           secciones de productos se ponen y se quitan en el editor de la página, y
-           tenerlo en dos sitios es tener dos sitios donde mirar. -->
-      @if (ofreceSeccionProductos) {
-        <div class="col-12">
-          @if (cargandoListas) {
-            <p class="text-muted mb-0">
-              <i class="fa-solid fa-spinner fa-spin me-1"></i> Cargando las secciones de productos…
-            </p>
-          } @else if (seccionesProductos.length) {
-            <app-combo
-              formControlName="seccion_productos_id"
-              label="EMPIEZA CON UNA SECCIÓN DE PRODUCTOS (OPCIONAL)"
-              [items]="seccionesProductos"
-              bindLabel="etiqueta"
-              bindValue="id">
-            </app-combo>
-            <p class="campo-hint mb-0">
-              <i class="fa-solid fa-circle-info"></i>
-              <span>
-                Una sección de productos es una lista armada a mano en <b>Productos por
-                sección</b> («Los más vendidos», «Ofertas»). La página nace con
-                él dentro, encendido. Después puedes añadirle más desde el
-                editor de la página.
-              </span>
-            </p>
-          } @else {
-            <p class="campo-hint mb-0">
-              <i class="fa-solid fa-circle-info"></i>
-              <span>
-                Todavía no hay secciones de productos. Se arman en <b>Productos por
-                sección</b>, y desde ahí o desde el editor de esta página se le
-                pueden añadir después.
-              </span>
-            </p>
-          }
-        </div>
-      }
+              <div class="rotulo-fila">
+                <span class="seccion-rotulo">El color</span>
+                @if (fondoIlegible) {
+                  <!-- EL AVISO NO SE ESCONDE EN EL GLOBO: el contraste se mide
+                       con el fondo ya elegido, así que se enseña el número y el
+                       porqué queda en la ayuda. -->
+                  <app-ayuda tono="aviso"
+                             texto="Los rótulos de las secciones se escriben en negro. Encima de este fondo no se leen: hace falta 4,5:1. Se puede usar igual, pero entonces dale a cada sección un color de rótulo claro.">
+                  </app-ayuda>
+                } @else {
+                  <app-ayuda texto="El papel sobre el que se pinta esta página. Vacío, blanco. No cambia el encabezado ni el pie, que son de toda la tienda.">
+                  </app-ayuda>
+                }
+              </div>
 
-      <div class="col-12">
-        @if (esPrincipal) {
-          <p class="campo-hint mb-0">
-            <i class="fa-solid fa-triangle-exclamation"></i>
-            <span>El cuerpo principal no se puede apagar: la tienda se quedaría sin página de entrada.</span>
-          </p>
+              <app-campoColor idCampo="fondo-cuerpo"
+                              [valor]="fondoQueSeVe" [propio]="hayFondoPropio"
+                              porDefecto="Blanco, el de siempre"
+                              etiqueta="Fondo"
+                              [paleta]="paletaFondo"
+                              [deshabilitado]="guardando"
+                              (cambia)="ponerFondo($event)">
+              </app-campoColor>
+
+              <!-- Cómo va a quedar: el papel con un rótulo y una tarjeta
+                   encima, que es lo que de verdad se ve en una página -->
+              <div class="fondo-muestra" [style.background-color]="fondoQueSeVe" aria-hidden="true">
+                <span class="fondo-muestra__rotulo">Categorías destacadas</span>
+                <span class="fondo-muestra__tarjeta">Un producto</span>
+              </div>
+
+              @if (fondoIlegible) {
+                <p class="aviso-corto">
+                  <i class="fa-solid fa-triangle-exclamation"></i>
+                  Los rótulos en negro quedan en <b>{{ contrasteTexto }}:1</b> y no se leen.
+                </p>
+              }
+
+              <!-- ---------- La imagen de fondo ----------
+                   Dos y no una: una foto pensada para 1920 × 1080 en un celular
+                   sale recortada por el centro y no se reconoce. La de celular
+                   es un reemplazo de la de PC, así que su hueco está apagado
+                   hasta que haya una de PC.
+
+                   Creando la página todavía no hay dónde subirlas: se enseña
+                   una previa del propio navegador y se suben en cuanto la
+                   página existe, para no dejar ficheros de páginas que al final
+                   no se crearon. -->
+              <div class="rotulo-fila rotulo-fila--separado">
+                <span class="seccion-rotulo">Una imagen de fondo <span class="opcional">opcional</span></span>
+                <app-ayuda texto="Queda fija detrás de las secciones. Hasta 2 MB cada una; lo que menos pesa es WebP: una foto de 1920 × 1080 baja de 4 MB a unos 200 KB, y el fondo se descarga antes que nada en cada visita.">
+                </app-ayuda>
+              </div>
+
+              <!-- COPIANDO NO SE SUBE NADA: la página todavía no existe y sus
+                   dos fondos son los del origen, que el servidor copia en
+                   disco. Se enseñan para que se vea qué va a tener; cambiarlos
+                   es abrir la copia después. -->
+              @if (esClon) {
+                <div class="fondos">
+                  @for (f of fondos; track f.cual) {
+                    @if (hayFondo(f.cual)) {
+                      <div class="fondo">
+                        <span class="fondo__que">{{ f.etiqueta }}</span>
+                        <div class="fondo__muestra"
+                             [class.fondo__muestra--vertical]="f.cual === 'movil'"
+                             [style.background-image]="'url(' + fondoQueSeEnsena(f.cual) + ')'">
+                        </div>
+                      </div>
+                    }
+                  }
+                </div>
+                <p class="nota">
+                  <i class="fa-solid fa-copy me-1"></i>
+                  @if (hayFondo('pc')) {
+                    Se copian con la página: la copia tiene las suyas y cambiarlas no toca al original.
+                  } @else {
+                    «{{ origen!.nombre }}» no tiene imagen de fondo. Se le pone a la copia al abrirla.
+                  }
+                </p>
+              } @else {
+
+              <div class="fondos">
+                @for (f of fondos; track f.cual) {
+                  @let apagado = f.cual === 'movil' && !puedeFondoMovil;
+
+                  <div class="fondo" [class.fondo--apagado]="apagado">
+                    <span class="fondo__que">
+                      {{ f.etiqueta }}
+                      <app-ayuda [texto]="'Recomendado: ' + f.medida + '. ' + f.pista" lado="bottom">
+                      </app-ayuda>
+                    </span>
+
+                    <div class="fondo__caja">
+                      <div class="fondo__muestra"
+                           [class.fondo__muestra--vertical]="f.cual === 'movil'"
+                           [style.background-image]="hayFondo(f.cual)
+                                                       ? 'url(' + fondoQueSeEnsena(f.cual) + ')' : null">
+                        @if (!hayFondo(f.cual)) {
+                          <i class="fa-solid fa-image" aria-hidden="true"></i>
+                        }
+                      </div>
+
+                      <div class="fondo__botones">
+                        <!-- El <input type="file"> va dentro de la etiqueta: el
+                             nativo no se puede pintar y cambia por navegador -->
+                        <label class="btn btn-sm btn-outline-theme"
+                               [class.disabled]="guardando || apagado || subiendoFondo !== null">
+                          @if (subiendoFondo === f.cual) {
+                            <i class="fa-solid fa-spinner fa-spin"></i> Subiendo…
+                          } @else {
+                            <i class="fa-solid fa-upload"></i>
+                            {{ hayFondo(f.cual) ? 'Cambiar' : 'Subir' }}
+                          }
+                          <input type="file" [id]="f.id"
+                                 accept="image/webp,image/jpeg,image/png"
+                                 [disabled]="guardando || apagado || subiendoFondo !== null"
+                                 (change)="elegirFondo(f.cual, $event)" hidden>
+                        </label>
+
+                        @if (hayFondo(f.cual)) {
+                          <button type="button" class="btn btn-sm btn-link rotulo-quitar"
+                                  [disabled]="guardando || subiendoFondo !== null"
+                                  (click)="quitarFondo(f.cual)">
+                            <i class="fa-solid fa-xmark"></i> Quitar
+                          </button>
+                        }
+                      </div>
+                    </div>
+                  </div>
+                }
+              </div>
+
+              <!-- LA PALANCA SÓLO CON IMAGEN: sin ella no decide nada, y la
+                   base la apaga sola. Enseñarla apagada sería ofrecer algo que
+                   no hace nada. -->
+              @if (hayFondo('pc')) {
+                <div class="palanca-fila">
+                  <app-checkbox [control]="ctrlTransparente"
+                                id="fondo-transparente"
+                                label="Las secciones dejan ver la imagen">
+                  </app-checkbox>
+                  <app-ayuda tono="aviso"
+                             texto="Hace falta para que la imagen se vea. Las piezas de la tienda —la franja de la miga de pan, el gris de la rejilla, las tarjetas— traen su propio fondo y entre todas la taparían. Encendida se vuelven transparentes y la imagen se ve a través de ellas; apagada, la imagen sólo asoma por los bordes.">
+                  </app-ayuda>
+                </div>
+              }
+
+              }
+
+            </div>
+          </ng-container>
+        </panel>
+
+        <!-- -------- QUÉ SECCIONES SE COPIAN (sólo copiando) ----------
+             Marcadas todas: lo normal es querer la página entera, y lo que
+             sobra —la promoción que ya se acabó— se desmarca, que son menos.
+             Van EN SU ORDEN: una copia reordenada no es la misma página. -->
+        @if (esClon) {
+          <panel
+            headerClass="bg-gray-800"
+            [title]="'Qué secciones se copian (' + cuantasCopia + ' de ' + secciones.length + ')'"
+            noButton="true"
+            noBody="true"
+            panelClass="mb-0"
+            icono="images"
+            fondoGris="true">
+
+            <ng-container outsideBody>
+              <div class="form-card__body">
+
+                @if (cargandoSecciones) {
+                  <p class="nota">
+                    <i class="fa-solid fa-spinner fa-spin me-1"></i>
+                    Leyendo las secciones de «{{ origen!.nombre }}»…
+                  </p>
+                } @else if (secciones.length) {
+                  <div class="copiar-cabecera">
+                    <button type="button" class="btn btn-sm btn-outline-theme"
+                            (click)="marcarTodas(!todasMarcadas)">
+                      <i class="fa-solid" [ngClass]="todasMarcadas ? 'fa-square' : 'fa-square-check'"></i>
+                      {{ todasMarcadas ? 'Ninguna' : 'Todas' }}
+                    </button>
+                    <app-ayuda texto="Se copian con sus colores, sus textos, sus imágenes y sus fechas. Las imágenes se copian de verdad: cambiar una en la copia no toca a la original.">
+                    </app-ayuda>
+                  </div>
+
+                  <ul class="copiar-lista">
+                    @for (s of secciones; track s.id) {
+                      <li class="copiar">
+                        <label class="copiar__fila">
+                          <input type="checkbox" class="form-check-input copiar__marca"
+                                 [checked]="s.copiar" (change)="s.copiar = !s.copiar">
+                          <span class="copiar__texto">
+                            <span class="copiar__nombre">{{ s.nombre }}</span>
+                            <span class="copiar__tipo">{{ s.plantilla }}</span>
+                          </span>
+                          @if (!s.visible) {
+                            <span class="copiar__apagada">Apagada</span>
+                          }
+                        </label>
+                      </li>
+                    }
+                  </ul>
+                } @else {
+                  <p class="nota">
+                    <i class="fa-solid fa-circle-info me-1"></i>
+                    «{{ origen!.nombre }}» no tiene secciones: la copia nace vacía.
+                  </p>
+                }
+
+              </div>
+            </ng-container>
+          </panel>
         } @else {
-          <app-checkbox class="palanca"
-            [control]="ctrlActivo"
-            [label]="ctrlActivo.value ? 'La página se ve en la tienda' : 'Página apagada'"
-            [id]="'ck-cuerpo-activo'">
-          </app-checkbox>
-          <p class="campo-hint mb-0">
-            <i class="fa-solid fa-circle-info"></i>
-            <span>
-              Apagada, su dirección no existe para el visitante y la categoría o la
-              marca vuelven a llevar al catálogo de siempre.
-            </span>
-          </p>
+
+        <!-- -------- Qué productos enseña ----------
+             Con categoría o marca, la casilla nace encendida: una página de
+             «Línea Blanca» sin un producto de línea blanca no es lo que nadie
+             quería. Sin categoría ni marca el catálogo es el ENTERO —eso es
+             /shop— y además se ofrece empezar con una sección de productos. -->
+        <panel
+          headerClass="bg-gray-800"
+          title="Qué productos enseña"
+          noButton="true"
+          noBody="true"
+          panelClass="mb-0"
+          icono="box"
+          fondoGris="true">
+
+          <ng-container outsideBody>
+            <div class="form-card__body">
+
+              <div class="palanca-fila">
+                <app-checkbox class="palanca"
+                  [control]="ctrlCatalogo"
+                  [label]="rotuloCatalogo"
+                  [id]="'ck-cuerpo-catalogo'"
+                  (valueChange)="catalogoTocado()">
+                </app-checkbox>
+                @if (destino === 'libre') {
+                  <app-ayuda texto="La rejilla con todos los productos de la tienda, con filtros, orden y paginación. Es lo que es la página /shop. Va al final, después de lo que montes arriba.">
+                  </app-ayuda>
+                } @else {
+                  <app-ayuda texto="La rejilla de productos de su categoría o su marca —con los de las subcategorías—, con filtros, orden y paginación, igual que en la tienda. Va al final, después de lo que montes arriba. Apagarla no borra nada: los colores que le pongas se quedan.">
+                  </app-ayuda>
+                }
+              </div>
+
+              <!-- ---------- Con qué sección nace ----------
+                   Sólo al CREAR una página suelta: ahí no hay categoría de la
+                   que sacar productos, y entrar después al editor a añadir la
+                   sección es el paso que se olvida. En una página que ya existe
+                   no sale: las secciones de productos se ponen y se quitan en
+                   el editor de la página, y tenerlo en dos sitios es tener dos
+                   sitios donde mirar. -->
+              @if (ofreceSeccionProductos) {
+                @if (cargandoListas) {
+                  <p class="nota">
+                    <i class="fa-solid fa-spinner fa-spin me-1"></i> Cargando las secciones de productos…
+                  </p>
+                } @else if (seccionesProductos.length) {
+                  <div class="campo">
+                    <app-combo
+                      formControlName="seccion_productos_id"
+                      label="Empieza con una sección de productos (opcional)"
+                      [items]="seccionesProductos"
+                      bindLabel="etiqueta"
+                      bindValue="id">
+                    </app-combo>
+                    <app-ayuda texto="Una sección de productos es una lista armada a mano en «Productos por sección» («Los más vendidos», «Ofertas»). La página nace con ella dentro, encendida. Después puedes añadirle más desde el editor de la página.">
+                    </app-ayuda>
+                  </div>
+                } @else {
+                  <p class="nota">
+                    <i class="fa-solid fa-circle-info me-1"></i>
+                    Todavía no hay secciones de productos. Se arman en <b>Productos por sección</b>.
+                  </p>
+                }
+              }
+
+            </div>
+          </ng-container>
+        </panel>
+
         }
+
       </div>
 
     </div>
-  </div>
+  </form>
+</div>
 
-  <div class="modal-footer">
-    <button type="button" class="btn btn-danger" (click)="activeModal.dismiss()">
-      <i class="fa fa-times"></i> Salir
-    </button>
-    <button type="submit" class="btn btn-primary" [disabled]="guardando">
-      <i class="fa fa-save"></i> {{ guardando ? 'Guardando…' : 'Guardar' }}
-    </button>
-  </div>
-</form>
+<!-- ===================== PIE =====================
+     El de la casa. Va FUERA del <form> —como en las trece pantallas que lo
+     usan—, así que guarda por el (onSubmit) y no por el submit nativo. -->
+<app-modal-footer [isDisabled]="true"
+                  [cargando]="guardando"
+                  (onClose)="activeModal.dismiss()"
+                  (onSubmit)="guardar()">
+</app-modal-footer>

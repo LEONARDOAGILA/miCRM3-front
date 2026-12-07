@@ -1,14 +1,85 @@
 /* ============================================================
    UN CUERPO DE LA TIENDA (diálogo)
 
+   LA DISTRIBUCIÓN ES LA DE «UN USUARIO» (seguridad/users/saveUser): paneles
+   grises en dos columnas, cabecera y pie de la casa, y el hueco entre campos
+   dado una sola vez por `--su-gap`. Antes era una sola columna con un párrafo
+   de ayuda debajo de cada campo, y los párrafos sumaban más alto que los
+   campos: el formulario no cabía en la pantalla y para llegar a Guardar había
+   que recorrerlo entero.
+
+   LAS AYUDAS SE FUERON AL ICONO (app-ayuda): se leen al pasar el ratón y no
+   ocupan sitio el resto del tiempo.
+
    Los colores salen de las variables del tema: la caja del diálogo es oscura
    en modo oscuro y clara en el claro, y un hex escrito aquí se vería mal en
    uno de los dos.
    ============================================================ */
 
+:host {
+  display: block;
+
+  /* El mismo hueco único entre campos que en «Un usuario»: el mensaje de
+     validación se coloca DENTRO de este espacio, así que tiene que caber una
+     línea de 12px. Lo usa también `.estado-miswitch`, que es global. */
+  --su-gap: 1.25rem;
+}
+
+/* ---------- El cuerpo del modal y los paneles ---------- */
+.cuerpo-modal-body {
+  background-color: var(--bs-tertiary-bg, #f5f6f8);
+  padding: 1rem;
+}
+
+.form-card__body {
+  flex: 1 1 auto;
+  padding: 1rem .875rem .5rem;
+}
+
+/* ----------------------------------------------------------------------------
+   UN CAMPO CON SU AYUDA AL LADO
+   ----------------------------------------------------------------------------
+   El icono va FUERA de la caja del campo: dentro se solaparía con la × de
+   limpiar, que vive en ese mismo extremo. `margin-top` y no `align-items:
+   center` porque el campo arrastra debajo su línea de mensajes, y centrado
+   sobre el conjunto el icono quedaría por debajo del campo. */
+.campo {
+  display: flex;
+  align-items: flex-start;
+  gap: .35rem;
+}
+
+/* Los campos de la casa se pintan dentro de un `.col-md`, así que en una fila
+   flex hay que decirles que crezcan; `min-width: 0` para que un desplegable
+   largo no empuje al icono fuera del panel. */
+:host ::ng-deep .campo > app-campoTexto,
+:host ::ng-deep .campo > app-campoTextoArea,
+:host ::ng-deep .campo > app-combo {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.campo > app-ayuda {
+  flex: 0 0 auto;
+  /* A la altura del centro del campo (58px de alto real), no del conjunto */
+  margin-top: 1.1rem;
+}
+
+/* El rótulo de un bloque que no es un campo, con su ayuda en la misma línea */
+.rotulo-fila {
+  display: flex;
+  align-items: center;
+  gap: .35rem;
+  margin-bottom: .35rem;
+}
+
+.rotulo-fila--separado {
+  margin-top: .5rem;
+}
+
 .seccion-rotulo {
   display: block;
-  margin-bottom: .35rem;
+  margin: 0;
   font-size: 11px;
   font-weight: 600;
   letter-spacing: .04em;
@@ -16,9 +87,135 @@
   color: var(--bs-secondary-color, #6c757d);
 }
 
+.opcional {
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+/* Una casilla con su ayuda al lado: aquí sí centrado, que una casilla no
+   arrastra línea de mensajes debajo. */
+.palanca-fila {
+  display: flex;
+  align-items: center;
+  gap: .35rem;
+}
+
+/* El icono va PEGADO al texto de la casilla, no en el extremo del panel: con
+   `flex: 1` la casilla se estiraba y el icono se iba a quince centímetros de
+   lo que explica, y ahí ya no se sabe de qué habla. */
+:host ::ng-deep .palanca-fila > app-checkbox {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+/* Lo que se está cargando, y los avisos de una línea.
+   NO SE LLAMA `.cargando`: esa clase ya existe en `scss/angular.scss` y es el
+   cargador de pelotitas, 120 px de ancho y `display: flex`. Un párrafo con ese
+   nombre salía en una columna de 120 px y parecía que se desbordaba del panel. */
+.nota {
+  margin: 0 0 .5rem;
+  font-size: 12px;
+  color: var(--bs-secondary-color, #6c757d);
+}
+
+/* EL NÚMERO DEL CONTRASTE NO SE ESCONDE EN EL GLOBO: se mide con el fondo ya
+   elegido, así que se enseña, y el porqué queda en la ayuda. */
+.aviso-corto {
+  margin: 0 0 .5rem;
+  font-size: 12px;
+  line-height: 1.35;
+  color: #b54708;
+}
+
+/* En el bloque del principal no hay interruptor, así que el icono de la ayuda
+   es lo que se va al extremo (el `margin-left: auto` del global va al switch) */
+.estado-miswitch--fijo > app-ayuda {
+  margin-left: auto;
+}
+
+/* ----------------------------------------------------------------------------
+   QUÉ SECCIONES SE COPIAN (sólo copiando una página)
+   ----------------------------------------------------------------------------
+   Una lista con su palomita, no un desplegable de selección múltiple: se
+   marcan y se desmarcan de un vistazo, y con quince secciones eso es la
+   diferencia entre elegir y adivinar. Tiene tope de alto y se desplaza ella,
+   para que el botón de Guardar no se vaya de la pantalla. */
+.copiar-cabecera {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  margin-bottom: .5rem;
+}
+
+.copiar-lista {
+  max-height: 16rem;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--bs-border-color, #dee2e6);
+  border-radius: .375rem;
+}
+
+.copiar + .copiar {
+  border-top: 1px solid var(--bs-border-color, rgba(0, 0, 0, .1));
+}
+
+.copiar__fila {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  width: 100%;
+  margin: 0;
+  padding: .4rem .6rem;
+  cursor: pointer;
+}
+
+.copiar__fila:hover {
+  background-color: rgba(var(--bs-body-color-rgb, 33, 37, 41), .05);
+}
+
+.copiar__marca {
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+.copiar__texto {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+  line-height: 1.2;
+}
+
+.copiar__nombre {
+  font-size: .8125rem;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.copiar__tipo {
+  font-size: .6875rem;
+  color: var(--bs-secondary-color, #6c757d);
+}
+
+/* Una sección apagada se copia igual, y apagada: es lo que se espera de una
+   copia. Se dice para que no parezca que la copia salió mal. */
+.copiar__apagada {
+  flex: 0 0 auto;
+  padding: .1rem .4rem;
+  border-radius: .25rem;
+  font-size: .625rem;
+  color: var(--bs-secondary-color, #6c757d);
+  background-color: rgba(var(--bs-body-color-rgb, 33, 37, 41), .08);
+}
+
 /* ---------- La dirección, como se va a ver ---------- */
 .direccion {
-  margin: .35rem 0 0;
+  margin: .35rem 0 var(--su-gap);
   font-size: 12px;
   color: var(--bs-secondary-color, #6c757d);
 }
@@ -39,7 +236,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: .4rem;
-  margin-bottom: .35rem;
+  margin-bottom: .75rem;
 }
 .destino {
   display: inline-flex;
@@ -75,7 +272,7 @@
   align-items: center;
   gap: .75rem;
   margin: .5rem 0;
-  padding: .75rem;
+  padding: .6rem .75rem;
   border: 1px solid var(--bs-border-color, #dee2e6);
   border-radius: .375rem;
 }
@@ -91,7 +288,7 @@
 
 .fondo-muestra__tarjeta {
   flex: 1 1 auto;
-  padding: .5rem .75rem;
+  padding: .4rem .6rem;
   border: 1px solid rgba(0, 0, 0, .1);
   border-radius: .375rem;
   background-color: #fff;
@@ -99,17 +296,15 @@
   font-size: 12px;
 }
 
-/* El aviso de contraste, como el del color de la tienda */
-.campo-hint--aviso {
-  color: #b54708;
-}
-
 /* ----------------------------------------------------------------------------
    EL FONDO EN IMAGEN: una para PC y otra para celular
    ----------------------------------------------------------------------------
    Las dos una al lado de la otra y con la muestra de la forma que les toca
    —la de PC horizontal, la de celular vertical—: es lo que recuerda que no
-   son la misma foto en dos tamanos, sino dos encuadres distintos. */
+   son la misma foto en dos tamaños, sino dos encuadres distintos.
+
+   LA MEDIDA RECOMENDADA SE FUE AL GLOBO del rótulo: eran dos líneas de letra
+   pequeña debajo de cada hueco y sólo hacen falta al subir la primera. */
 .fondos {
   display: flex;
   flex-wrap: wrap;
@@ -121,7 +316,7 @@
   display: flex;
   flex-direction: column;
   gap: .3rem;
-  min-width: 13rem;
+  min-width: 11rem;
 }
 
 /* La de celular no va sola: hasta que haya una de PC, su hueco se apaga */
@@ -130,6 +325,9 @@
 }
 
 .fondo__que {
+  display: flex;
+  align-items: center;
+  gap: .3rem;
   font-size: 11px;
   font-weight: 600;
   letter-spacing: .04em;
@@ -143,15 +341,15 @@
   gap: .6rem;
 }
 
-/* Fondo BLANCO y no el del tema: lo que se enseña aqui es la foto tal cual,
-   y un papel oscuro detras cambiaria como se ve una imagen con transparencia. */
+/* Fondo BLANCO y no el del tema: lo que se enseña aquí es la foto tal cual, y
+   un papel oscuro detrás cambiaría cómo se ve una imagen con transparencia. */
 .fondo__muestra {
   display: flex;
   flex: none;
   align-items: center;
   justify-content: center;
-  width: 7rem;
-  height: 4rem;
+  width: 6rem;
+  height: 3.4rem;
   border: 1px solid var(--bs-border-color, #dee2e6);
   border-radius: .375rem;
   background: #fff center / cover no-repeat;
@@ -159,8 +357,8 @@
 }
 
 .fondo__muestra--vertical {
-  width: 3.4rem;
-  height: 6rem;
+  width: 3rem;
+  height: 5.3rem;
 }
 
 .fondo__botones {
@@ -168,10 +366,4 @@
   flex-direction: column;
   align-items: flex-start;
   gap: .25rem;
-}
-
-.fondo__pista {
-  font-size: .68rem;
-  line-height: 1.3;
-  color: rgba(var(--bs-body-color-rgb, 33, 37, 41), .75);
 }
